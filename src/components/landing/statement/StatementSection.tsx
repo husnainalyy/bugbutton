@@ -24,6 +24,10 @@ const VIDEO_SCRUB = 0.1;
    as 5px, and the scroll code divides out the scale so it stays 5px while it moves. */
 const VIDEO_RADIUS = 5;
 
+/* The film is white on a white page, so a hairline shows where it ends. It is an outline
+   drawn over the video's edge, and it stays 1px on screen the same way as the radius. */
+const VIDEO_BORDER = 1;
+
 function ArrowIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" className="size-[12px] shrink-0">
@@ -98,8 +102,10 @@ export function StatementSection() {
         x: (toCenterX - (from.left + from.width / 2)) * moveT,
         y: (toCenterY - (from.top + from.height / 2)) * moveT,
         scale: v,
-        // Radius scales with the transform, so divide the scale out to keep it on screen.
+        // These scale with the transform, so divide the scale out to keep them on screen.
         borderRadius: VIDEO_RADIUS / v,
+        outlineWidth: VIDEO_BORDER / v,
+        outlineOffset: -VIDEO_BORDER / v,
       });
     };
 
@@ -124,7 +130,7 @@ export function StatementSection() {
     return () => {
       gsap.ticker.remove(place);
       context.revert();
-      gsap.set(media, { clearProps: "transform,borderRadius" });
+      gsap.set(media, { clearProps: "transform,borderRadius,outlineWidth,outlineOffset" });
     };
   }, []);
 
@@ -187,7 +193,7 @@ export function StatementSection() {
                 playsInline
                 preload="auto"
                 disablePictureInPicture
-                className={`pointer-events-none absolute inset-0 size-full rounded-[5px] object-cover will-change-transform transition-opacity duration-[1400ms] ease-[var(--ease-soft)] motion-reduce:transition-none ${
+                className={`pointer-events-none absolute inset-0 size-full rounded-[5px] object-cover outline-1 -outline-offset-1 outline-[var(--border)] will-change-transform transition-opacity duration-[1400ms] ease-[var(--ease-soft)] motion-reduce:transition-none ${
                   playing ? "opacity-100" : "opacity-0"
                 }`}
               />
