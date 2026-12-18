@@ -1,0 +1,32 @@
+const DAY_MS = 86_400_000;
+
+export function relativeTime(iso: string, now = Date.now()): string {
+  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} h ago`;
+  const days = Math.floor(minutes / 1440);
+  return days === 1 ? "yesterday" : `${days} days ago`;
+}
+
+export function fullTime(iso: string): string {
+  return `${new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(iso))} UTC`;
+}
+
+/** How many of the given times fall on each of the last `days` UTC days, oldest first. */
+export function perDay(times: string[], days: number, now = Date.now()): number[] {
+  const today = Math.floor(now / DAY_MS);
+  const counts = Array.from({ length: days }, () => 0);
+  for (const time of times) {
+    const index = days - 1 - (today - Math.floor(new Date(time).getTime() / DAY_MS));
+    if (index >= 0 && index < days) counts[index] += 1;
+  }
+  return counts;
+}
