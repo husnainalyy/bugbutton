@@ -1,0 +1,13 @@
+{
+  "id": "recipe-500",
+  "why": "Save recipe returns 500 and the page still says the recipe was saved.",
+  "graders": ["json_valid", "quotes_evidence", "no_invented_files", "no_banned_advice", "cursor_task"],
+  "params": { "must_quote": ["Failed to save recipe", "500", "/api/recipes"] },
+  "input": {
+    "message": "I clicked Save and the recipe disappeared.",
+    "page_path": "/recipes/new",
+    "console_errors": ["Failed to save recipe"],
+    "failed_requests": [{ "method": "POST", "path": "/api/recipes", "status": 500 }],
+    "recent_clicks": [{ "text": "Save recipe" }]
+  }
+}
