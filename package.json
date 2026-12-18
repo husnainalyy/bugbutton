@@ -14,7 +14,8 @@
     "stripe:listen": "sh scripts/stripe-listen.sh",
     "build:widget": "node widget/build.mjs",
     "emails": "tsx scripts/preview-emails.ts",
-    "test": "tsx --test 'src/**/*.test.ts'"
+    "test": "tsx --test 'src/**/*.test.ts'",
+    "test:system": "node tests/system/run.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -46,6 +47,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "^16.5.3",
+    "playwright": "1.66.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"
