@@ -50,7 +50,7 @@ The brief judges, in order: a clear and polished user experience, a clear path t
 
 ## 5. Non-goals (do not build)
 
-Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, dark mode, other languages, analytics dashboards, annual billing, white label, on-premise.
+Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, annual billing, white label, on-premise.
 
 **Cut order if we fall behind** (drop first to last): GitHub "Fix it" PRs, element picker, Google sign-in, email alerts, prompt variants, delete report, `/privacy` polish. Never cut: demo, widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -122,6 +122,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | AUTH-3 | Log out. | P0 | Session cleared, redirect to `/`. |
 | AUTH-4 | Google sign-in. Publish the Google OAuth app "In production" with basic scopes only, so reviewers are not blocked by a test-user list. | P1 | A fresh Google account can sign in. |
 | AUTH-5 | Password reset by email. | P2 | Link arrives and works. |
+| AUTH-6 | GitHub sign-in (added 18 Dec). Sign-in only, separate from the GitHub "Fix it" App. | P1 | A fresh GitHub account can sign in. |
 
 ### Sites (SITE)
 | ID | Requirement | Pri | Done when |
