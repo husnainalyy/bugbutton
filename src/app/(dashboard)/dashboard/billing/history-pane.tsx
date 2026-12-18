@@ -71,7 +71,7 @@ export function HistoryPane({ history, period }: { history: History | null; peri
     <Pane
       i={2}
       title="Billing history"
-      className="px-0 pb-2 max-sm:px-0 xl:col-span-12 [&>header]:px-5 max-sm:[&>header]:px-4"
+      className="px-0 pb-2 max-sm:px-0 lg:col-span-3 [&>header]:px-5 max-sm:[&>header]:px-4"
       action={
         history?.more ? (
           <StripeButton offer={{ kind: "portal", intent: "manage", label: "See all on Stripe", note: "" }} period={period} className="app-btn min-h-11" />
