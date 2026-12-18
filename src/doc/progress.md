@@ -36,6 +36,8 @@ The test account is kept until the interview. Its email and password are in `.en
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
 - [x] Demo data on the test account: 4 sites, 91 made-up reports, Free plan. Dates are fixed, so the "this month" numbers are only full in December 2026
 - [x] Settings: name, light or dark, email choices, test email, password
+- [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read. Emails for new reports wait for step 4
+- [x] Site page: figures, reports, install line, and a phone preview of the button. The real widget (step 3) has to match that preview
 - [x] Help center with search
 - [x] Edit a site, export reports as CSV
 - [x] A lost Supabase connection no longer holds a page: a read is asked again after 4 seconds, a write stops after 15 and is never repeated

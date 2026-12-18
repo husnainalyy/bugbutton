@@ -1,4 +1,4 @@
-import { Check, Clock, Lock } from "lucide-react";
+import { ArrowLeft, Check, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { ReportStatus, Site } from "@/lib/dashboard/data";
@@ -6,6 +6,36 @@ import { fullTime, relativeTime } from "@/lib/dashboard/format";
 import { cn } from "@/lib/utils";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold">
+      <ArrowLeft size={16} aria-hidden="true" />
+      {children}
+    </Link>
+  );
+}
+
+type Figure = { label: string; value: number; note: string };
+
+/** Four plain numbers in a row. The first one is the one to look at. */
+export function FigureTiles({ label, figures }: { label: string; figures: Figure[] }) {
+  return (
+    <section aria-label={label} className="mb-4 grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
+      {figures.map((figure, i) => (
+        <div
+          key={figure.label}
+          className={`app-land grid gap-2 px-5 py-[18px] max-sm:p-4 ${i === 0 ? "app-tile app-tone-ink" : "app-pane"}`}
+          style={order(i)}
+        >
+          <p className="app-quiet text-[13px] font-semibold">{figure.label}</p>
+          <p className="text-[30px] leading-none font-semibold tracking-[-0.03em]">{figure.value}</p>
+          <p className="app-faint truncate text-[12.5px]">{figure.note}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
 
 /** `beside` sits right after the title, `action` at the other end of the row. The mint full stop is the landing page's. */
 export function PageTitle({ children, beside, action }: { children: ReactNode; beside?: ReactNode; action?: ReactNode }) {

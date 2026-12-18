@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getAccount, getReport } from "@/lib/dashboard/data";
 import { browserName } from "@/lib/dashboard/browser";
 import { readEvidence } from "@/lib/dashboard/evidence";
 import { AutoRefresh, CopyPrompt, DeleteReport, ResolveButton, RewritePrompt } from "../../_components/client";
-import { Pane, Paywall, StatusLabel, Time } from "../../_components/ui";
+import { BackLink, Pane, Paywall, StatusLabel, Time } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Report · BugButton" };
-
-function Back() {
-  return (
-    <Link href="/dashboard/reports" className="mb-5 inline-flex min-h-11 items-center gap-2 font-semibold">
-      <ArrowLeft size={16} aria-hidden="true" />
-      All reports
-    </Link>
-  );
-}
 
 function Evidence({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,7 +28,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
     const limit = account.limits.reportsPerMonth;
     return (
       <>
-        <Back />
+        <BackLink href="/dashboard/reports">All reports</BackLink>
         <p className="app-quiet mb-4 [overflow-wrap:anywhere]">
           {locked.siteName}, {locked.page}, <Time iso={locked.createdAt} />
         </p>
@@ -58,7 +47,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
   return (
     <>
       {report.ai_status === "pending" ? <AutoRefresh seconds={2} /> : null}
-      <Back />
+      <BackLink href="/dashboard/reports">All reports</BackLink>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <StatusLabel status={report.status} />

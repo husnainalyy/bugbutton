@@ -64,18 +64,6 @@ export function CopyButton({
   );
 }
 
-export function CopyBlock({ title, text, label }: { title: string; text: string; label: string }) {
-  return (
-    <div className="grid content-start gap-2.5">
-      <h3 className="text-[14px] font-semibold">{title}</h3>
-      <p className="app-code">{text}</p>
-      <div>
-        <CopyButton text={text} label={label} />
-      </div>
-    </div>
-  );
-}
-
 type SiteFormProps = {
   /** Fields side by side, for the dashboard. */
   wide?: boolean;

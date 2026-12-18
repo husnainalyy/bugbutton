@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
-import type { CSSProperties } from "react";
 import { getAccount, REPORTS_SHOWN } from "@/lib/dashboard/data";
 import { ReportsView, type Filter } from "../_components/reports-view";
-import { PageTitle } from "../_components/ui";
+import { FigureTiles, PageTitle } from "../_components/ui";
 
 export const metadata: Metadata = { title: "Reports · BugButton" };
 
@@ -40,19 +39,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       >
         Reports
       </PageTitle>
-      <section aria-label="Report figures" className="mb-5 grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
-        {figures.map((figure, i) => (
-          <div
-            key={figure.label}
-            className={`app-land grid gap-2 px-5 py-[18px] max-sm:p-4 ${i === 0 ? "app-tile app-tone-ink" : "app-pane"}`}
-            style={{ "--i": i } as CSSProperties}
-          >
-            <p className="app-quiet text-[13px] font-semibold">{figure.label}</p>
-            <p className="text-[30px] leading-none font-semibold tracking-[-0.03em]">{figure.value}</p>
-            <p className="app-faint truncate text-[12.5px]">{figure.note}</p>
-          </div>
-        ))}
-      </section>
+      <FigureTiles label="Report figures" figures={figures} />
       <ReportsView
         key={`${filter}-${site}`}
         reports={reports}
