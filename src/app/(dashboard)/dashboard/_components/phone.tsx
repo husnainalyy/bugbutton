@@ -31,10 +31,13 @@ export function Phone({ name, url, look, badge, open }: Props) {
   const { host, hostname } = new URL(url);
   // Many sites refuse to be shown inside another page and the browser does not tell us,
   // so the real one only comes first where we know it works.
-  const [view, setView] = useState<"drawing" | "site">(hostname.endsWith(".lovable.app") ? "site" : "drawing");
+  const [chosen, setView] = useState<"drawing" | "site">(hostname.endsWith(".lovable.app") ? "site" : "drawing");
+  // A form inside the page cannot be shown in the owner's live site, only in the drawing.
+  const embed = look.style === "embed";
+  const view = embed ? "drawing" : chosen;
   const [ready, setReady] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
-  const page = useMemo(() => pageOf(name, url, view, look.style === "embed"), [name, url, view, look.style]);
+  const page = useMemo(() => pageOf(name, url, view, embed), [name, url, view, embed]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<{ type?: string } | null>) => {
@@ -51,25 +54,11 @@ export function Phone({ name, url, look, badge, open }: Props) {
   }, [ready, look, badge, open]);
 
   return (
-    <section aria-label="Preview on a phone" className="app-tile app-tone-stone grid min-w-0 content-between justify-items-center gap-5 p-5 max-sm:p-4">
-      <header className="w-full">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[16px] font-semibold tracking-[-0.01em]">What visitors see</h2>
-          <Segmented small label="Behind the button" items={VIEWS} value={view} onChange={setView} />
-        </div>
-        <p className="app-quiet mt-1">
-          {view === "site"
-            ? "Your site with the button on top. If it stays empty, it does not allow previews."
-            : "This is the real button. Pull it out and try it, nothing is sent."}
-        </p>
-      </header>
-
-      <div className="w-[calc(390px*var(--fit)+18px)] max-w-full rounded-[44px] [--fit:0.7] xl:[--fit:0.8] bg-[#121212] p-[9px] shadow-[0_28px_50px_-24px_rgb(0_0_0/55%)]">
-        <div className="relative flex h-[570px] flex-col xl:h-[664px] overflow-hidden rounded-[36px] bg-white text-black">
-          <div className="px-4 pt-3 pb-2.5">
-            <span aria-hidden="true" className="mx-auto mb-3 block h-[18px] w-[76px] rounded-full bg-[#121212]" />
-            <p className="truncate rounded-full bg-black/[0.06] px-3 py-1.5 text-center text-[11.5px] font-medium text-black/65">{host}</p>
-          </div>
+    <section aria-label="Preview on a phone" className="grid min-w-0 content-center justify-items-center gap-5 rounded-[16px] bg-[var(--well)] px-4 py-6 max-lg:order-first">
+      {embed ? null : <Segmented small label="Behind the button" items={VIEWS} value={view} onChange={setView} />}
+      <div className="w-[calc(390px*var(--fit)+12px)] max-w-full rounded-[42px] bg-[#121212] p-[6px] shadow-[0_24px_44px_-28px_rgb(0_0_0/45%)] [--fit:0.7]">
+        <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[36px] bg-white text-black">
+          <p className="truncate px-8 pt-4 pb-3 text-center text-[11.5px] font-medium text-black/60">{host}</p>
           <div className="relative min-h-0 flex-1 overflow-hidden border-t border-black/10">
             {/* Drawn at a real phone's width, then made smaller to fit. */}
             <iframe
@@ -81,6 +70,9 @@ export function Phone({ name, url, look, badge, open }: Props) {
           </div>
         </div>
       </div>
+      <p className="app-quiet max-w-[34ch] text-center text-[12.5px]">
+        {view === "site" ? "Stays empty? Your site does not allow previews." : `This is the real ${embed ? "form" : "button"}. Try it, nothing is sent.`}
+      </p>
     </section>
   );
 }
