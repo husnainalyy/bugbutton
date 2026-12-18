@@ -12,7 +12,7 @@ import { PARAGRAPH_DURATION, revealLines, revealWords } from "@/lib/reveal";
 import { groupLines, NK_LINE_MASK_CLASS } from "@/lib/split-lines";
 import { StatementFullscreen } from "./StatementFullscreen";
 
-const SLOT_VIDEO = "/videos/statement-slot.mp4";
+const SLOT_VIDEO = "/videos/bugbutton-film-slot.mp4";
 const TRAMA_MASK = "linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%)";
 
 /* nk's DISPLAY_TEXT_VIDEO_SCROLL: the video starts moving when the slot's centre
