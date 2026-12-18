@@ -316,6 +316,8 @@ export function ProSignInAnimation({
             <Icon name="arrow" className="ic" />
           </button>
 
+          {mode === "signup" ? <p className="fine">We also email you a few tips. You can stop them.</p> : null}
+
           {showSocial ? (
             <>
               <div className="or">

@@ -66,6 +66,7 @@ export const ARTICLES: Article[] = [
     answer: [
       "To your login email. You can choose another address on the page of each site. We send a link there first, and it works once that link is confirmed.",
       "Answer such an email to write straight to the visitor, if they left an address.",
+      "We also send tips about using BugButton, at most one in 3 days. Turn them off in Settings, under Emails, or with the link in the email.",
     ],
   },
   {

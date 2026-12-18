@@ -5,7 +5,10 @@ import { PageTitle } from "../_components/ui";
 
 export const metadata: Metadata = { title: "Settings · BugButton" };
 
-export default async function SettingsPage() {
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
+  const { tab } = await searchParams; // emails link to their own settings
   const { email, preferences, hasPassword } = await getAccount();
   return (
     <>
@@ -14,7 +17,8 @@ export default async function SettingsPage() {
         email={email}
         name={preferences.name}
         hasPassword={hasPassword}
-        choices={{ email_new_reports: preferences.email_new_reports, email_limit: preferences.email_limit }}
+        choices={{ email_new_reports: preferences.email_new_reports, email_limit: preferences.email_limit, email_tips: preferences.email_tips }}
+        startAt={tab === "emails" ? "emails" : "profile"}
       />
     </>
   );

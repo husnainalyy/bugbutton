@@ -337,6 +337,14 @@ Usage for the month (UTC): `count(*) from reports where owner_id = $1 and create
 3. The email is written to `report_events` first (kind `told`: the template and the number of credits on the first line, the text under it), then sent. If Resend refuses it, the entry is taken out again. So no promise goes out without a trace.
 4. Credits are only words in the email. We have no link to the owner's own credit system.
 
+**Our own emails (MAIL-2, MAIL-6, MAIL-7, MAIL-8)**
+1. `src/lib/email/layout.ts` is the one design: tables and inline styles, because mail programs drop the rest. The logo travels as an attachment, so it also shows from localhost.
+2. `account-emails.ts` sends what answers an event, in `after()`. The first caller claims the email with `hit_limit`, so events that repeat send one.
+3. `tips.ts` holds the marketing emails and the rules for who gets which. It is pure, and `tips.test.ts` covers it.
+4. `run-tips.ts` runs once a day through `/api/cron/tips` (Bearer `CRON_SECRET`, `?dry=1` sends nothing). At most 50 a run, so reports keep their share of Resend's daily limit.
+5. What was sent is noted in `app_metadata` before it is sent: `mail_welcome` and `tip_<id>`, each with its last time. No table was needed.
+6. Stopping sets `email_tips` in `user_metadata`. The link is signed with a key made from the service key and does not run out.
+
 ### 6.2 Demo (journey A)
 
 Same endpoint, key `bb_pk_demo`. The handler:

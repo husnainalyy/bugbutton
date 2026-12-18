@@ -406,6 +406,13 @@ body {
     line-height: 22px;
   }
 
+  .bb-signin .fine {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+  }
+
   .bb-signin .form {
     display: flex;
     flex-direction: column;
