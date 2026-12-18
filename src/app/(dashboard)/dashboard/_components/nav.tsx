@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Bell,
   CircleHelp,
   CreditCard,
   Globe,
@@ -20,7 +19,7 @@ import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { signOut } from "@/lib/auth/actions";
 import type { Notice } from "@/lib/dashboard/notices";
-import { NoticeList } from "./notices";
+import { NoticeBell } from "./notices";
 import { useShell } from "./shell";
 
 type Page = { href: string; label: string; icon: LucideIcon };
@@ -215,35 +214,5 @@ export function Dock({ newCount, notices }: { newCount: number; notices: Notice[
         </form>
       </nav>
     </div>
-  );
-}
-
-function NoticeBell({ notices }: { notices: Notice[] }) {
-  const [open, setOpen] = useState(false);
-  const path = usePathname();
-  const [openedOn, setOpenedOn] = useState(path);
-  const unread = notices.filter((notice) => notice.unread).length;
-  const shown = open && openedOn === path; // moving to another page closes it
-
-  return (
-    <NoticeList notices={notices} open={shown} onClose={() => setOpen(false)}>
-      <button
-        type="button"
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-        aria-haspopup="dialog"
-        aria-expanded={shown}
-        className="app-dock-btn"
-        onClick={() => {
-          setOpen(!shown);
-          setOpenedOn(path);
-        }}
-      >
-        <Bell size={18} aria-hidden="true" />
-        {unread > 0 ? (
-          <span aria-hidden="true" className="absolute top-2.5 right-[11px] size-2 rounded-full bg-accent-muted shadow-[0_0_0_2px_var(--dock)]" />
-        ) : null}
-        <span className="app-dock-tip">Notifications</span>
-      </button>
-    </NoticeList>
   );
 }

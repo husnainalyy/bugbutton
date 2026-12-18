@@ -36,8 +36,10 @@ export async function saveEmailChoices(choices: { email_new_reports: boolean; em
   return parsed.success ? savePreferences(parsed.data) : fail("Could not save. Try again.");
 }
 
-export async function markNoticesRead() {
-  return savePreferences({ notices_read_at: new Date().toISOString() });
+/** `until` is the newest notice on screen, so one that arrives in between stays unread. */
+export async function markNoticesRead(until: string) {
+  const parsed = z.iso.datetime({ offset: true }).safeParse(until);
+  return parsed.success ? savePreferences({ notices_read_at: parsed.data }) : fail("Could not save. Try again.");
 }
 
 export async function changePassword(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
