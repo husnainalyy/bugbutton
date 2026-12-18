@@ -18,7 +18,7 @@ import { softOut } from "@/lib/ease";
    collapses back to it. Timings and layers follow nk's DISPLAY_TEXT_VIDEO_FULLSCREEN
    config: expand 0.7s, backdrop 0.4s, media z 10002, chrome z 10003. The chrome
    (close, play, progress, volume, exit) fades out after 1s without pointer input. */
-export const FULLSCREEN_VIDEO_SRC = "/videos/statement-cursor.mp4";
+export const FULLSCREEN_VIDEO_SRC = "/videos/bugbutton-film.mp4";
 
 const EXPAND_DURATION = 0.7;
 const BACKDROP_DURATION = 0.4;
@@ -371,7 +371,7 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
         <video
           ref={videoRef}
           src={FULLSCREEN_VIDEO_SRC}
-          aria-label="Studio video"
+          aria-label="BugButton film"
           autoPlay
           loop
           playsInline

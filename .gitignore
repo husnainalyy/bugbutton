@@ -44,3 +44,6 @@ next-env.d.ts
 # the widget, built from widget/src
 /public/widget.js
 /public/widget-shot.js
+
+# the rendered film, the site's copies are in public/videos
+/film/*.mp4
