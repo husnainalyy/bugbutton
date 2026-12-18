@@ -117,7 +117,11 @@ Checked with reports sent through the real widget.
 
 ## 9. Ship
 
-- [ ] Deploy to Vercel on the owner's own account
+- [x] Deployed to Vercel on the owner's own account (`husnainalyy`, project `bugbutton`), 18 Dec: https://bugbutton.vercel.app. Settings are stored for production only, so previews of `dev` have none. Run on the live site: sign-up, connecting the real Lovable page, 12 reports, locks and emails. Stripe reaches the live webhook and the plan changes
+- `main` is still the old landing page, and Vercel puts `main` live on each push to it. Bring `dev` into `main` before anyone pushes there. Until then, deploy with `vercel deploy --prod`
+- [ ] Supabase, Authentication, URL Configuration: add `https://bugbutton.vercel.app/**` and `http://localhost:3000/**`. Without it, Google, GitHub and password reset on the live site end on localhost
+- [ ] Pay by hand on the live site with the test card. Stripe's payment page did not load in the automated browser, also without our app
+- [ ] The Lovable app still loads the button from localhost. Change its address to the live one
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
 - [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3, 4 and 5 were run in a browser with a stand-in for Resend, so a real inbox is not checked
 - [x] One design for all emails, from the dashboard, with the logo inside the email. `npm run emails` writes every email to `.next/emails/index.html` to look at
