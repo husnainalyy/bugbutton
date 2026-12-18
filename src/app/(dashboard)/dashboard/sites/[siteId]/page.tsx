@@ -59,35 +59,9 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         </Pane>
       )}
 
-      {/* Before the first visit there is nothing to list, and the line above is the next step. */}
-      {connected || own.length > 0 ? (
-        <Pane
-          title="Reports"
-          className="mb-5 overflow-hidden px-0 pb-0 max-sm:px-0 max-sm:pb-0 sm:pt-6 [&>header]:px-7 max-sm:[&>header]:px-4"
-          action={
-            own.length > 0 ? (
-              <div className="app-quiet flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
-                <span>{figures.join(" · ")}</span>
-                {own.length > SHOWN ? (
-                  <Link href={`/dashboard/reports?site=${site.id}`} className="app-link text-[color:var(--ink)]">
-                    See all {own.length}
-                  </Link>
-                ) : null}
-              </div>
-            ) : null
-          }
-        >
-          {own.length > 0 ? (
-            <ReportsTable oneSite reports={own.slice(0, SHOWN)} />
-          ) : (
-            <EmptyState title="No reports yet">The site is connected. Reports show up here when a visitor sends one.</EmptyState>
-          )}
-        </Pane>
-      ) : null}
-
       <Studio key={site.id} site={{ id: site.id, name: site.name, url: site.url }} saved={readWidgetConfig(site.widget)} badge={limits.badge} />
 
-      <Pane i={1} title="Settings" className="sm:px-7 sm:pt-6 sm:pb-2">
+      <Pane i={1} title="Settings" className="mb-5 sm:px-7 sm:pt-6 sm:pb-2">
         <Row group="site-settings" title="Name and address" value={<span className="truncate">{new URL(site.url).host}</span>}>
           <SiteForm wide site={{ id: site.id, name: site.name, url: site.url }} />
           <p className="app-quiet mt-4 text-[13px]">The button only works on this address{site.allowed_origins.length > 1 ? " and on:" : "."}</p>
@@ -105,6 +79,34 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
           <p className="app-quiet mb-4 [overflow-wrap:anywhere]">Its reports go too, and the button stops working on {site.url}.</p>
           <DeleteSite id={site.id} name={site.name} />
         </Row>
+      </Pane>
+
+      <Pane
+        i={2}
+        title="Reports"
+        className="overflow-hidden px-0 pb-0 max-sm:px-0 max-sm:pb-0 sm:pt-6 [&>header]:px-7 max-sm:[&>header]:px-4"
+        action={
+          own.length > 0 ? (
+            <div className="app-quiet flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+              <span>{figures.join(" · ")}</span>
+              {own.length > SHOWN ? (
+                <Link href={`/dashboard/reports?site=${site.id}`} className="app-link text-[color:var(--ink)]">
+                  See all {own.length}
+                </Link>
+              ) : null}
+            </div>
+          ) : null
+        }
+      >
+        {own.length > 0 ? (
+          <ReportsTable oneSite reports={own.slice(0, SHOWN)} />
+        ) : (
+          <EmptyState title="No reports yet">
+            {connected
+              ? "The site is connected. Reports show up here when a visitor sends one."
+              : "Add the line at the top of this page and publish. Then open your site once."}
+          </EmptyState>
+        )}
       </Pane>
     </>
   );

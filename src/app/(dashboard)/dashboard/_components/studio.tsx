@@ -123,7 +123,8 @@ export function Studio({ site, saved, badge }: Props) {
           {problem}
         </p>
 
-        <Row group={id} open title="Place" value={look.style === "embed" ? place.title : `${place.title}, ${look.side}`}>
+        <div role="group" aria-label="Place" className="border-t border-[var(--line)] pb-6">
+          <h3 className="flex min-h-[60px] items-center font-semibold">Place</h3>
           <div className="grid grid-cols-3 gap-3 max-sm:gap-2">
             {PLACES.map((item) => (
               <button
@@ -165,7 +166,7 @@ export function Studio({ site, saved, badge }: Props) {
               ) : null}
             </div>
           )}
-        </Row>
+        </div>
 
         <Row
           group={id}

@@ -37,7 +37,7 @@ The test account is kept until the interview. Its email and password are in `.en
 - [x] Demo data on the test account: 4 made-up sites and 91 made-up reports, plus the owner's real Lovable app (Peachy Calculator). On Pro since 18 Dec, set by hand in the database, not by Stripe. Dates are fixed, so the "this month" numbers are only full in December 2026
 - [x] Settings: name, light or dark, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read. Emails for new reports wait for step 4
-- [x] Site page, calmer since 18 Dec: plain panels, no black or mint blocks. Reports with their figures in one line, "Your button" with the phone preview beside it, then Settings. Each setting is a row that shows its value and opens on its own
+- [x] Site page, calmer since 18 Dec: plain panels, no black or mint blocks. "Your button" with the phone preview beside it (Place always open, the rest in rows), then Settings in rows, then Reports with their figures in one line. A row shows its value and opens on its own
 - [x] Help center with search
 - [x] Edit a site, export reports as CSV
 - [x] A lost Supabase connection no longer holds a page: a read is asked again after 4 seconds, a write stops after 15 and is never repeated
