@@ -1,18 +1,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Logo } from "@/components/landing/header/Logo";
+import { initialsOf } from "@/lib/account/initials";
 import { getAccount } from "@/lib/dashboard/data";
 import { noticesOf } from "@/lib/dashboard/notices";
 import { AccountMenu } from "./dashboard/_components/account-menu";
 import { Dock, TopTabs } from "./dashboard/_components/nav";
 import { Shell } from "./dashboard/_components/shell";
 import "./dashboard.css";
-
-function initials(name: string, email: string) {
-  const words = name.split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (name || email).charAt(0);
-  return letters.toUpperCase();
-}
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [account, store] = await Promise.all([getAccount(), cookies()]);
@@ -39,7 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             >
               {limits.name} plan
             </Link>
-            <AccountMenu initials={initials(preferences.name, email)} name={preferences.name} email={email} plan={limits.name} />
+            <AccountMenu initials={initialsOf(preferences.name, email)} name={preferences.name} email={email} plan={limits.name} />
           </div>
         </header>
         <main className="px-4 pb-[120px] sm:px-6 lg:pr-7 lg:pb-12 lg:pl-[104px]">{children}</main>

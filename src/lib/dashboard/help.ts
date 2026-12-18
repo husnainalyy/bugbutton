@@ -96,7 +96,7 @@ export const ARTICLES: Article[] = [
     topic: "plan",
     question: "What do I get with Pro?",
     answer: [
-      `$${pro.priceUsd} a month for unlimited sites and ${pro.reportsPerMonth} reports a month, without the BugButton badge on your button.`,
+      `$${pro.priceUsd.month} a month, or $${pro.priceUsd.year} a year, for unlimited sites and ${pro.reportsPerMonth} reports a month, without the BugButton badge on your button.`,
     ],
   },
 ];

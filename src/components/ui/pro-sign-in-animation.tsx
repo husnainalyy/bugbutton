@@ -70,6 +70,9 @@ const copy: Record<
   },
 };
 
+/** Sign-up on the way to paying for Pro. */
+const buyingPro = { title: "Get Pro", sub: "First your account, then you pay on Stripe." };
+
 const forms: Record<Mode, (prev: AuthFormState, formData: FormData) => Promise<AuthFormState>> = {
   login: signIn,
   signup: signUp,
@@ -106,10 +109,12 @@ export function ProSignInAnimation({
   const hasResult = state !== emptyAuthState;
   const shownError = oauthError ?? (hasResult ? state.error : error);
   const shownNotice = hasResult ? (state.error ? null : state.notice) : notice;
-  const text = copy[mode];
+  const text = mode === "signup" && nextPath.startsWith("/dashboard/billing") ? { ...copy.signup, ...buyingPro } : copy[mode];
   const showEmail = mode !== "update-password";
   const showPassword = mode !== "forgot";
   const showSocial = mode === "login" || mode === "signup";
+  // Someone who chose Pro keeps that choice when they switch between sign-up and login.
+  const hintHref = showSocial && nextPath !== "/dashboard" ? `${text.hintHref}?next=${encodeURIComponent(nextPath)}` : text.hintHref;
 
   async function continueWith(provider: Provider) {
     setOauthError(null);
@@ -123,7 +128,7 @@ export function ProSignInAnimation({
     const { data, error: oauthFailure } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         skipBrowserRedirect: true,
       },
     });
@@ -216,7 +221,7 @@ export function ProSignInAnimation({
         </Link>
         <div className="join">
           <span className="hint">{text.hint}</span>
-          <Link href={text.hintHref}>
+          <Link href={hintHref}>
             {text.hintLabel}
           </Link>
         </div>
@@ -235,7 +240,7 @@ export function ProSignInAnimation({
         </div>
 
         <form action={formAction} className="form" noValidate>
-          {mode === "login" ? <input type="hidden" name="next" value={nextPath} /> : null}
+          {showSocial ? <input type="hidden" name="next" value={nextPath} /> : null}
 
           {showEmail ? (
             <label className="field">

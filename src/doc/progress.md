@@ -85,18 +85,19 @@ Checked with temporary reports written straight to the database. Real ones need 
 ## 7. Landing demo
 
 - [ ] LND-1, ING-6 Live demo on `/`, no account
-- [x] LND-2 Pricing section: two questions lead to Free or Pro, numbers come from `plans.ts`. The same component is on Billing
+- [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
+- [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
 - [ ] LND-4, 5 `/docs/install` and `/privacy` (P1)
 
 ## 8. Billing
 
-- [ ] Log in to the Husnain Ali Stripe sandbox, create the $9 monthly price
-- [ ] BILL-1 Checkout
-- [ ] BILL-2 Webhook, unlock this month's reports
-- [ ] BILL-3 Customer portal
+- [ ] Put the keys of the right Stripe sandbox in `.env.local`, then `npm run stripe:setup`. The CLI is logged in to "New business", which belongs to another app, so nothing has been created there
+- [~] BILL-1 Checkout, $9 a month or $90 a year: built, no test payment made yet
+- [~] BILL-2 Webhook: signature checks pass, and plan changes, locks and prompts pass on the live database with a stand-in for Stripe. Not yet run with real Stripe events
+- [~] BILL-3 Customer portal, switch and cancel: built, not yet opened
 - [x] BILL-4 Usage meter
-- [~] BILL-5 Paywalls: shown, the Upgrade button leads to the plan page until checkout exists
+- [x] BILL-5 Paywalls lead to Billing with Pro already chosen
 
 ## 9. Ship
 

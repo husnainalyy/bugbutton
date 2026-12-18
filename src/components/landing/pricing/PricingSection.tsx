@@ -6,13 +6,14 @@ import { pricing } from "@/components/landing/content/pricing";
 import { SplitWords } from "@/components/landing/motion/SplitWords";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PricingPicker } from "@/components/ui/pricing-section-1";
+import type { Owner } from "@/lib/billing/offer";
 import { softOut } from "@/lib/ease";
 import { revealWords } from "@/lib/reveal";
 
 /** The mint light comes from the top edge and fades to white behind the choices. */
 const STAGE = "radial-gradient(125% 125% at 50% 90%, #ffffff 42%, rgba(32,231,183,0.75) 100%)";
 
-export function PricingSection() {
+export function PricingSection({ owner }: { owner: Owner | null }) {
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -42,7 +43,7 @@ export function PricingSection() {
           </h2>
           <p className="mt-5 text-[18px] leading-[26px] tracking-[-0.02em] text-black/65">{pricing.description}</p>
         </div>
-        <PricingPicker className="mx-auto mt-14 max-w-[1060px] md:mt-20" />
+        <PricingPicker place="landing" owner={owner} className="mx-auto mt-14 max-w-[1060px] md:mt-20" />
       </div>
     </section>
   );

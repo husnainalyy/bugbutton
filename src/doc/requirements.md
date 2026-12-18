@@ -50,7 +50,7 @@ The brief judges, in order: a clear and polished user experience, a clear path t
 
 ## 5. Non-goals (do not build)
 
-Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, annual billing, white label, on-premise.
+Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, white label, on-premise.
 
 **Cut order if we fall behind** (drop first to last): GitHub "Fix it" PRs, element picker, Google sign-in, email alerts, prompt variants, delete report, `/privacy` polish. Never cut: demo, widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -175,7 +175,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 ### Billing (BILL)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| BILL-1 | Stripe Checkout (subscription, test mode) for Pro, from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
+| BILL-1 | Stripe Checkout (subscription, test mode) for Pro, by the month or by the year (yearly added 18 Dec 2026), from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
 | BILL-2 | Webhook updates the `subscriptions` table. Plan changes show within seconds of returning. This month's locked reports unlock. | P0 | Signature checked; repeated events do nothing twice. |
 | BILL-3 | Customer portal link to cancel or change card. | P0 | Cancelling moves the plan to Free at period end. |
 | BILL-4 | Usage meter: "7 of 10 reports used this month". | P0 | Counts locked reports too and shows "4 waiting" when over. |
@@ -201,7 +201,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 
 ## 8. Pricing and paywall
 
-| | Free | Pro: $9 a month |
+| | Free | Pro: $9 a month or $90 a year |
 |---|---|---|
 | Sites | 1 | Unlimited |
 | Reports each month | 10 | 500 |
@@ -220,7 +220,8 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 **Rules**
 - The plan comes from the `subscriptions` table only, never from the browser.
 - A month is a UTC calendar month for both plans.
-- On downgrade, existing sites keep working. Reports over the free limit are locked.
+- On downgrade, existing sites keep working. This month's reports over the free limit are locked. Older reports stay open.
+- On upgrade, every locked report opens, also from earlier months.
 
 ## 9. First 100 paying users (raw material for your note: rewrite in your own words)
 

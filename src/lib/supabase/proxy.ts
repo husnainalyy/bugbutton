@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/auth/messages";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { fetchWithLimit } from "@/lib/supabase/fetch";
 
@@ -50,14 +51,14 @@ export async function updateSession(request: NextRequest) {
   if (!signedIn && protectedPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", path);
+    url.search = "";
+    url.searchParams.set("next", path + request.nextUrl.search);
     return redirectWithSession(supabaseResponse, url);
   }
 
   if (signedIn && AUTH_ENTRY.has(path)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return redirectWithSession(supabaseResponse, url);
+    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+    return redirectWithSession(supabaseResponse, new URL(next, request.url));
   }
 
   return supabaseResponse;

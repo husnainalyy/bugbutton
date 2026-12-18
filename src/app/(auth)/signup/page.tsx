@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 type Search = Record<string, string | string[] | undefined>;
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await redirectIfSignedIn();
-  const { error, notice } = readAuthQuery(await searchParams);
+  const { error, notice, nextPath } = readAuthQuery(await searchParams);
+  await redirectIfSignedIn(nextPath);
 
-  return <ProSignInAnimation mode="signup" error={error} notice={notice} />;
+  return <ProSignInAnimation mode="signup" error={error} notice={notice} nextPath={nextPath} />;
 }

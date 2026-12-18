@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { billingPath } from "@/lib/billing/offer";
 import type { ReportStatus, Site } from "@/lib/dashboard/data";
 import { fullTime, relativeTime } from "@/lib/dashboard/format";
 import { cn } from "@/lib/utils";
@@ -126,7 +127,7 @@ export function Paywall({ reason }: { reason: string }) {
     <div className="app-dark app-land grid justify-items-start gap-4 p-6">
       <Lock size={20} aria-hidden="true" />
       <p className="max-w-[46ch] text-[20px] leading-[1.3] font-semibold tracking-[-0.02em]">{reason}</p>
-      <Link href="/dashboard/billing" className="app-btn app-btn-ink">
+      <Link href={billingPath("pro", "month")} className="app-btn app-btn-ink">
         Upgrade to Pro
       </Link>
     </div>
