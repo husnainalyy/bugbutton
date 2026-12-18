@@ -1,0 +1,40 @@
+export const faq = {
+  eyebrow: "FAQ",
+  title: "Questions, answered plainly",
+  description: "What the button collects, who it is for, and what happens when the free plan is full.",
+  footerLead: "Still have questions?",
+  footerLabel: "Start free",
+  footerHref: "#start",
+  items: [
+    {
+      id: "collects",
+      question: "What does the button collect?",
+      answer:
+        "The visitor’s message, the page path, the viewport, the browser, console errors, failed requests and the last 10 clicks. An optional screenshot. It never collects cookies, storage, input values, passwords or full URLs with query strings.",
+    },
+    {
+      id: "lovable",
+      question: "Does it work with Lovable?",
+      answer:
+        "Yes. It also works with Cursor, Bolt, v0 and a plain HTML page. You paste one script tag. There is nothing to build on your side.",
+    },
+    {
+      id: "code",
+      question: "Do I need to read the code?",
+      answer:
+        "No. The report is written in plain language, with a prompt you paste into the AI builder you already use. The raw errors stay next to the prompt so you can check it.",
+    },
+    {
+      id: "limit",
+      question: "What happens at the free limit?",
+      answer:
+        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month, with 500 reports and the badge removed.",
+    },
+    {
+      id: "cancel",
+      question: "Can I cancel?",
+      answer:
+        "Yes. Pro is a monthly subscription. Cancel from the billing portal. At the end of the period the plan returns to Free, and reports over the free limit lock.",
+    },
+  ],
+};

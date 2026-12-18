@@ -1,0 +1,40 @@
+<svg width="1440" height="520" viewBox="0 0 1440 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.1" clip-path="url(#clip0_4201_16140)">
+<line x1="1937.49" y1="-516.453" x2="-758.892" y2="798.661" stroke="black"/>
+<line x1="2375.6" y1="-118.201" x2="-320.784" y2="1196.91" stroke="black"/>
+<line x1="2025.11" y1="-436.805" x2="-671.268" y2="878.309" stroke="black"/>
+<line x1="2463.22" y1="-38.5506" x2="-233.163" y2="1276.56" stroke="black"/>
+<line x1="1849.87" y1="-596.103" x2="-846.513" y2="719.01" stroke="black"/>
+<line x1="2287.98" y1="-197.851" x2="-408.405" y2="1117.26" stroke="black"/>
+<line x1="1762.25" y1="-675.754" x2="-934.132" y2="639.36" stroke="black"/>
+<line x1="2200.35" y1="-277.502" x2="-496.028" y2="1037.61" stroke="black"/>
+<line x1="1674.63" y1="-755.404" x2="-1021.76" y2="559.709" stroke="black"/>
+<line x1="2112.73" y1="-357.152" x2="-583.649" y2="957.961" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -496.248 -516.902)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -934.355 -118.65)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -583.871 -437.254)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -1021.98 -39)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -408.627 -596.553)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -846.734 -198.301)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -321.008 -676.203)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -759.111 -277.951)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -233.383 -755.854)" stroke="black"/>
+<line y1="-0.5" x2="3000" y2="-0.5" transform="matrix(0.898794 0.438371 0.438371 -0.898794 -671.49 -357.602)" stroke="black"/>
+<path d="M93 0L93 520" stroke="black"/>
+<path d="M344 0L344 520" stroke="black"/>
+<path d="M595 0L595 520" stroke="black"/>
+<path d="M846 0L846 520" stroke="black"/>
+<path d="M1097 0L1097 520" stroke="black"/>
+<path d="M1348 0L1348 520" stroke="black"/>
+<path d="M218.5 0L218.5 520" stroke="black"/>
+<path d="M469.5 0L469.5 520" stroke="black"/>
+<path d="M720.5 0L720.5 520" stroke="black"/>
+<path d="M971.5 0L971.5 520" stroke="black"/>
+<path d="M1222.5 0L1222.5 520" stroke="black"/>
+</g>
+<defs>
+<clipPath id="clip0_4201_16140">
+<rect width="1440" height="520" fill="white"/>
+</clipPath>
+</defs>
+</svg>
