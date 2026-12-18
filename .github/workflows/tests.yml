@@ -1,0 +1,100 @@
+name: BugButton Tests
+
+on:
+  pull_request:
+    branches: ["dev", "staging", "main"]
+  push:
+    branches: ["dev", "staging", "main"]
+  workflow_dispatch:
+
+# Cancel older runs for the same branch or PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The parts: each module on its own, no network.
+  unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Eval the fix prompt (rules only)
+        run: npm run eval -- --template --no-judge --runs 1
+
+      - name: Eval the generated patch
+        run: npm run eval:code
+
+  # The parts together: a real database, the built app and a real browser.
+  # It needs no secrets. The database lives and dies with the job, and Stripe, Resend and OpenAI are never called.
+  system:
+    name: System Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Set up the Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.95.4
+
+      - name: Start the database from the migrations
+        run: supabase start -x studio,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
+
+      - name: Run the system tests
+        run: npm run test:system
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+  # Required before a merge into main. Green only when both jobs above are.
+  tests:
+    name: BugButton Tests
+    needs: [unit, system]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Both passed
+        run: test "$UNIT $SYSTEM" = "success success"
+        env:
+          UNIT: ${{ needs.unit.result }}
+          SYSTEM: ${{ needs.system.result }}
