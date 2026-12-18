@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { getAccount, getReport } from "@/lib/dashboard/data";
-import { browserName } from "@/lib/dashboard/browser";
+import Link from "next/link";
+import { getAccount, getReport, getReportEvents } from "@/lib/dashboard/data";
 import { readEvidence } from "@/lib/dashboard/evidence";
+import { KINDS } from "@/lib/dashboard/status";
 import { AutoRefresh, CopyPrompt, DeleteReport, ResolveButton, RewritePrompt } from "../../_components/client";
+import { TellVisitor, TicketPanel } from "../../_components/ticket-panel";
 import { BackLink, Pane, Paywall, StatusLabel, Time } from "../../_components/ui";
+import { CapturedPane, DetailsPane, PicturesPane } from "./evidence";
 
 export const metadata: Metadata = { title: "Report · BugButton" };
-
-function Evidence({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-2">
-      <h3 className="text-[14px] font-semibold">{title}</h3>
-      {children}
-    </div>
-  );
-}
 
 export default async function ReportPage({ params }: { params: Promise<{ reportId: string }> }) {
   const { reportId } = await params;
@@ -41,8 +34,9 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
 
   const site = account.sites.find((item) => item.id === report.site_id);
   const evidence = readEvidence(report);
-  const browser = browserName(report.user_agent);
-  const hasEvidence = evidence.errors.length + evidence.requests.length + evidence.clicks.length > 0;
+  const hasTickets = account.limits.tickets;
+  const events = hasTickets ? await getReportEvents(report.id) : [];
+  const { reporter_name: name, reporter_email: email } = report;
 
   return (
     <>
@@ -50,7 +44,11 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
       <BackLink href="/dashboard/reports">All reports</BackLink>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <StatusLabel status={report.status} />
+          <p className="app-quiet flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium">
+            <StatusLabel status={report.status} />
+            <span>#{report.ticket_no}</span>
+            <span>{KINDS[report.kind]}</span>
+          </p>
           <h1 className="mt-2 max-w-[28ch] text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] lg:text-[36px]">
             {report.message.length > 120 ? `${report.message.slice(0, 120)}...` : report.message}
           </h1>
@@ -87,46 +85,43 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
             </div>
           </Pane>
 
-          <Pane i={1} title="What was captured">
-            <div className="grid gap-6">
-              {evidence.errors.length > 0 ? (
-                <Evidence title="Errors">
-                  {evidence.errors.map((line, i) => (
-                    <p key={i} className="app-code">
-                      {line}
-                    </p>
-                  ))}
-                </Evidence>
-              ) : null}
-              {evidence.requests.length > 0 ? (
-                <Evidence title="Failed requests">
-                  {evidence.requests.map((request, i) => (
-                    <p key={i} className="app-code">
-                      <strong>
-                        {[request.method, request.path ?? request.url, request.status ?? "no answer"].filter(Boolean).join(" ")}
-                      </strong>
-                      {request.body ? `\n${request.body}` : ""}
-                    </p>
-                  ))}
-                </Evidence>
-              ) : null}
-              {evidence.clicks.length > 0 ? (
-                <Evidence title="Last clicks">
-                  <ol className="flex flex-wrap gap-2">
-                    {evidence.clicks.map((click, i) => (
-                      <li key={i} title={click.selector} className="max-w-full truncate rounded-full bg-[var(--well)] px-3 py-1.5 text-[13px]">
-                        {click.text || click.selector || "Unnamed element"}
-                      </li>
-                    ))}
-                  </ol>
-                </Evidence>
-              ) : null}
-              {hasEvidence ? null : <p className="app-quiet">No errors, failed requests or clicks were captured.</p>}
-            </div>
-          </Pane>
+          <PicturesPane report={report} />
+          <CapturedPane evidence={evidence} />
         </div>
 
         <div className="grid min-w-0 gap-4 xl:col-span-5">
+          <Pane i={1} title="Who sent it">
+            {name || email ? (
+              <div className="grid gap-3">
+                <div className="[overflow-wrap:anywhere]">
+                  {name ? <p className="text-[16px] font-semibold">{name}</p> : null}
+                  {email ? <p className="app-quiet">{email}</p> : null}
+                </div>
+                {evidence.account ? (
+                  <p className="app-quiet text-[13px] [overflow-wrap:anywhere]">
+                    They were logged in to your app{evidence.account.id ? `. Account ${evidence.account.id}` : ""}.
+                  </p>
+                ) : (
+                  <p className="app-quiet text-[13px]">They typed this themselves, so it is not checked.</p>
+                )}
+                {email ? (
+                  <div className="flex flex-wrap gap-2">
+                    <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Your report on ${site?.name ?? "our site"}`)}`} className="app-btn">
+                      Write to them
+                    </a>
+                    {hasTickets && report.status === "resolved" && !report.reporter_told_at ? <TellVisitor id={report.id} /> : null}
+                  </div>
+                ) : null}
+                {report.reporter_told_at ? (
+                  <p className="app-quiet text-[13px]">
+                    They got the email that it is fixed. <Time iso={report.reporter_told_at} />
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="app-quiet">This visitor was not logged in and left no name.</p>
+            )}
+          </Pane>
           <Pane i={2} title="In plain words">
             <div className="grid gap-4 text-[15px]">
               {report.ai_summary ? <p>{report.ai_summary}</p> : null}
@@ -142,30 +137,19 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
               </div>
             </div>
           </Pane>
-          <Pane i={3} title="Details">
-            <dl className="grid grid-cols-[90px_minmax(0,1fr)] gap-x-4 gap-y-2.5 [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-[var(--faint)]">
-              <dt>Site</dt>
-              <dd>{site?.name ?? "Deleted site"}</dd>
-              <dt>Page</dt>
-              <dd>{report.page_path || "/"}</dd>
-              <dt>Sent</dt>
-              <dd>
-                <Time iso={report.created_at} />
-              </dd>
-              {browser ? (
-                <>
-                  <dt>Browser</dt>
-                  <dd title={report.user_agent ?? undefined}>{browser}</dd>
-                </>
-              ) : null}
-              {evidence.viewport ? (
-                <>
-                  <dt>Window</dt>
-                  <dd>{evidence.viewport}</dd>
-                </>
-              ) : null}
-            </dl>
+          <Pane i={3} title="Ticket">
+            {hasTickets ? (
+              <TicketPanel id={report.id} status={report.status} priority={report.priority} events={events} createdAt={report.created_at} />
+            ) : (
+              <p className="app-quiet">
+                Priorities, notes and a board for your work are part of Pro.{" "}
+                <Link href="/dashboard/tickets" className="app-link text-[color:var(--ink)]">
+                  See tickets
+                </Link>
+              </p>
+            )}
           </Pane>
+          <DetailsPane report={report} evidence={evidence} siteName={site?.name ?? "Deleted site"} />
         </div>
       </div>
     </>

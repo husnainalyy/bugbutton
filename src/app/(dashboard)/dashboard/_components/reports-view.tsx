@@ -14,7 +14,9 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "new", label: "New" },
   { id: "copied", label: "Prompt copied" },
+  { id: "in_progress", label: "In progress" },
   { id: "resolved", label: "Resolved" },
+  { id: "closed", label: "Closed" },
   { id: "locked", label: "Locked" },
 ];
 
@@ -31,11 +33,15 @@ export function ReportsView({ reports, sites, startFilter, startSite }: Props) {
   const found = reports.filter((report) => {
     if (site && report.siteId !== site) return false;
     if (!words) return true;
-    const text = `${report.locked ? "" : report.message} ${report.page} ${report.siteName}`;
+    const text = `${report.locked ? "" : `#${report.ticket} ${report.message} ${report.from ?? ""}`} ${report.page} ${report.siteName}`;
     return text.toLowerCase().includes(words);
   });
   const shown = filter === "all" ? found : found.filter((report) => statusOf(report) === filter);
-  const items = FILTERS.map((item) => ({
+  // Ticket steps only show up for owners who use them.
+  const used = FILTERS.filter(
+    ({ id }) => (id !== "in_progress" && id !== "closed") || id === filter || reports.some((report) => statusOf(report) === id),
+  );
+  const items = used.map((item) => ({
     ...item,
     count: item.id === "all" ? found.length : found.filter((report) => statusOf(report) === item.id).length,
   }));
@@ -68,7 +74,7 @@ export function ReportsView({ reports, sites, startFilter, startSite }: Props) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Words, page or site"
+            placeholder="Words, page, person or #12"
             className="app-input rounded-full pl-10"
           />
         </label>

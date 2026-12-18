@@ -16,14 +16,14 @@ Code lives at https://github.com/husnainalyy/bugbutton.git. CI is `.github/workf
  Sara's website (Lovable / Cursor app)
  ┌──────────────────────────────┐
  │  <script src=".../widget.js" │
- │          data-key="bb_pk_.."> │──┐  1. ping (once per session)
+ │          data-key="bb_pk_.."> │──┐  1. GET look (marks seen)
  │  Shadow DOM button + panel    │  │  2. POST report (multipart)
  └──────────────────────────────┘  │
                                     ▼
                     ┌────────────────────────────────┐
                     │ Next.js on Vercel               │
                     │  /api/v1/reports   (ingest)     │
-                    │  /api/v1/ping                   │
+                    │  /api/v1/widget   (look)         │
                     │  /api/stripe/*                  │
                     │  /api/github/*     (stretch)    │
                     │  (landing) (auth) (dashboard)   │
@@ -41,7 +41,7 @@ Code lives at https://github.com/husnainalyy/bugbutton.git. CI is `.github/workf
 
 | Part | Owns | Never does |
 |---|---|---|
-| `widget/` (vanilla TypeScript, built to `public/widget.js`) | Button, panel, capture, redaction (first pass), sending | Read cookies or storage, throw into the host page, use React |
+| `widget/` (vanilla TypeScript, built to `public/widget.js`) | Button, panel, capture, redaction (first pass), sending | Read cookies or login tokens, throw into the host page, use React |
 | Ingest route | Key, origin and size checks, rate limit, redaction (second pass), save, plan limit, start AI work | Trust the browser about plan or limits |
 | AI module | Build the prompt, call OpenAI, validate output, fall back to template | Follow instructions found in reports |
 | Dashboard (server components first) | Reading reports with the user's session, signed screenshot URLs | Use the service role key for reads |
@@ -66,7 +66,7 @@ bugbutton/
 │  ├─ src/
 │  │  ├─ index.ts                # boot, ping, mount
 │  │  ├─ capture.ts              # errors, failed requests, clicks
-│  │  ├─ redact.ts               # shared rules (copied to lib/redact.ts by script)
+│  │  ├─ launcher.ts             # side tab or corner button
 │  │  ├─ panel.ts                # Shadow DOM UI
 │  │  ├─ picker.ts               # element picker (P1)
 │  │  └─ shot.ts                 # screenshot (lazy)
@@ -103,7 +103,7 @@ bugbutton/
 │  │  └─ api/
 │  │     ├─ v1/
 │  │     │  ├─ reports/route.ts        # POST (widget), OPTIONS
-│  │     │  └─ ping/route.ts           # POST, OPTIONS
+│  │     │  └─ widget/route.ts         # GET, OPTIONS
 │  │     ├─ stripe/
 │  │     │  └─ webhook/route.ts     # checkout and portal are server actions in lib/billing
 │  │     └─ github/                    # stretch
@@ -141,6 +141,10 @@ One migration file per step. Run in order.
 ```sql
 create extension if not exists pgcrypto;
 
+-- A sketch of the first step. The real SQL is in supabase/migrations. Added on 18 Dec 2026
+-- (20261218120000_widget_and_tickets.sql): statuses in_progress and closed, sites.widget and notify_email,
+-- reports.kind, priority, ticket_no, reporter_name, reporter_email, account, context, attachment_paths and
+-- reporter_told_at, the table report_events (notes and history), rate_limits with hit_limit(), the bucket.
 create type report_status as enum ('new', 'copied', 'resolved');
 create type ai_status     as enum ('pending', 'done', 'fallback', 'skipped');
 create type plan_tier     as enum ('free', 'pro');
@@ -289,7 +293,7 @@ The last two lines matter. Without them an owner could set `locked = false` on t
 
 ### Storage
 
-Private bucket `screenshots`. Path: `{owner_id}/{report_id}.jpg`. Written by the server only. The report detail page creates a 60-second signed URL after the report row has been read under the user's session.
+Private bucket `screenshots`. Path: `{owner_id}/{report_id}/screenshot.jpg`, added pictures next to it. Written by the server only. `/dashboard/reports/<id>/picture/<n>` reads the report under the user's session, then sends the browser to a 60-second signed URL.
 
 ### Known gap (accept for v1, fix if time)
 
@@ -312,18 +316,18 @@ Usage for the month (UTC): `count(*) from reports where owner_id = $1 and create
 
 ### 6.1 Report ingest (journey E)
 
-1. Widget sends `POST /api/v1/reports` as `multipart/form-data`: a `payload` JSON string and an optional `screenshot` file. Multipart keeps it a simple CORS request, but the server checks the origin anyway.
+1. Widget sends `POST /api/v1/reports` as `multipart/form-data`: a `payload` JSON string and optional `screenshot`, `picture1` and `picture2` files. Multipart keeps it a simple CORS request, but the server checks the origin anyway.
 2. Route handler:
-   1. Parse and validate with Zod. Reject over 1.5 MB screenshot, over 1000 characters message, more than 20 errors or requests, more than 10 clicks.
+   1. Parse and validate with Zod. Reject over 4.4 MB in total, an empty message or one over 1000 characters. Evidence with a wrong shape is cut or left out: the words of the visitor matter more. A file that is no picture, or over 1.5 MB, is dropped.
    2. Look up the site by `public_key`. Unknown key: 404.
    3. **Demo key?** Go to flow 6.2.
-   4. Check `Origin` against `allowed_origins` (site URL origin plus any added; `localhost` allowed). If not allowed: store `last_rejected_origin`, answer 403 with no CORS allow header.
+   4. Check `Origin` against `allowed_origins` (site URL origin plus any added; `localhost` allowed). If not allowed: store `last_rejected_origin`, answer 403. The answer has a CORS header, so the console can say why.
    5. Rate limit: 10 per hour per IP+key, 60 per hour per key. Over: 429.
    6. Redact every text field again (`lib/redact.ts`).
-   7. Count this month's reports for the owner. If at or over the plan limit: `locked = true`, `ai_status = 'skipped'`.
-   8. Insert the report (service role). Upload the screenshot if present and update `screenshot_path`.
-   9. Answer `202 { id }` with `Access-Control-Allow-Origin` set to the request origin.
-   10. `after(() => generatePrompt(reportId))` if not locked. Set `export const maxDuration = 30`.
+   7. Count this month's reports for the owner. If at or over the plan limit: `locked = true`. The AI is asked when it opens.
+   8. Upload the pictures and insert the report (service role).
+   9. Answer `202 { sent: true }` with `Access-Control-Allow-Origin` set to the request origin.
+   10. `after()` writes the prompt if not locked, and emails the owner.
 3. The dashboard report page polls the report every 2 seconds while `ai_status = 'pending'`, then stops.
 
 ### 6.2 Demo (journey A)
@@ -392,7 +396,12 @@ Use a **GitHub App** (not an OAuth app) with minimum permissions: Metadata (read
 1. Find its own `<script>` tag. Read `data-key`. Derive the API base from the script `src` origin.
 2. Do nothing if the key is missing. Never throw.
 3. Install capture hooks right away (so errors before the panel opens are kept).
-4. Mount the button inside a Shadow DOM host. Send a ping once per browser session (flag in `sessionStorage`, inside try/catch; if storage is blocked, ping once per page load).
+4. Ask `GET /api/v1/widget?key=` how the button looks (kept for five minutes in `sessionStorage`). The server marks the site as seen. A 4xx answer: no button, one line in the console. No answer: the normal look.
+5. Mount the tab or button inside a Shadow DOM host next to `<body>`, so a framework that redraws the body does not remove it.
+
+**In the page:** `<div data-bugbutton-form></div>` holds the form, and any element with `data-bugbutton-open` opens the panel. `window.BugButton` has `open()`, `close()` and `identify({ id, email, name })`.
+
+**Preview:** with `data-preview` the same file runs in the phone on the site page. It gets its look by `postMessage` from the dashboard and sends nothing.
 
 **Capture (`capture.ts`)**
 - `console.error`: wrap, keep a ring buffer of the last 20, call the original.
@@ -401,7 +410,7 @@ Use a **GitHub App** (not an OAuth app) with minimum permissions: Metadata (read
 - Clicks: capture phase listener. Keep the last 10 as `{ selector, text (40 chars), time }`. Never read values.
 - All hooks call the original first and run our code inside try/catch. A bug in the widget must not change the host page's behaviour.
 
-**Redaction (`redact.ts`, shared)** replaces with `[redacted]`: email addresses, JWT-shaped strings, `Bearer ...` values, Stripe-style and OpenAI-style keys (`sk_`, `pk_`, `sk-`), long digit runs (13 or more), and `password=`/`token=`/`apikey=` pairs. Applied in the browser and again on the server. One source file, copied to both places by the build script so the rules cannot drift.
+**Redaction (`redact.ts`, shared)** replaces with `[redacted]`: email addresses, JWT-shaped strings, `Bearer ...` values, Stripe-style and OpenAI-style keys (`sk_`, `pk_`, `sk-`), long digit runs (13 or more), and `password=`/`token=`/`apikey=` pairs. Applied in the browser and again on the server. One source file, `src/lib/redact.ts`, imported by both, so the rules cannot drift.
 
 **Screenshot (`shot.ts`)**: use `html-to-image` (or a similar small library; test on a Lovable app and pick one). Before capture, mask `input, textarea, select, [contenteditable]` and anything with `data-bugbutton-hide`. Output JPEG or WebP under 1.5 MB (reduce scale until it fits). Limitation: images from other origins may be missing.
 
@@ -413,7 +422,7 @@ Use a **GitHub App** (not an OAuth app) with minimum permissions: Metadata (read
 
 1. The browser holds only the Supabase anon key and the site's public key. Service role, OpenAI, Stripe secret, webhook secret and GitHub private key exist only in server code.
 2. Every public endpoint: Zod validation, size limits, rate limit, no stack traces in errors.
-3. CORS: answer with the request origin only if it is on the site's allow-list. The origin header can be faked outside a browser, so rate limits and caps are the real protection.
+3. A report is only taken from an address on the site's allow-list. The origin header can be faked outside a browser, so rate limits and caps are the real protection.
 4. Reporter text and captured text are untrusted. Render as text. Put in AI prompts only inside `<report>` tags. Output is validated JSON, shown as text, never run.
 5. Redact in two places. Test it (section 10).
 6. Stripe: verify signatures on the raw body, make handlers idempotent, take plans only from `subscriptions`.

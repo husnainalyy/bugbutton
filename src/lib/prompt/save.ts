@@ -5,13 +5,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Writes the prompt and saves it. True when the AI wrote it and it is saved. Check the owner before calling this. */
 export async function savePrompt(report: Report): Promise<boolean> {
-  const { errors, requests, clicks } = readEvidence(report);
+  const { errors, requests, clicks, picked } = readEvidence(report);
   const { output, source } = await writeFixPrompt({
     message: report.message,
     page_path: report.page_path ?? "/",
     console_errors: errors,
     failed_requests: requests,
     recent_clicks: clicks,
+    ...(picked ? { picked_element: [picked.text && `"${picked.text}"`, picked.selector].filter(Boolean).join(", ") } : {}),
   });
 
   // Owners may not write these columns, so the server key does, for this one report.

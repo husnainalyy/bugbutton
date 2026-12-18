@@ -8,10 +8,10 @@ import { siteSchema } from "@/lib/dashboard/site-schema";
 import { emptySiteForm, type SiteFormState } from "@/lib/dashboard/site-form";
 import { getReport } from "@/lib/dashboard/data";
 import { savePrompt } from "@/lib/prompt/save";
+import { removePictures } from "@/lib/reports/pictures";
 import { createClient } from "@/lib/supabase/server";
 
 const idSchema = z.string().uuid();
-const statusSchema = z.enum(["new", "copied", "resolved"]);
 
 function text(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -56,7 +56,7 @@ export async function addSite(_prev: SiteFormState, formData: FormData): Promise
   redirect(`/dashboard/sites/${data.id}`);
 }
 
-/** Changing the address also moves the one origin the button may report from. */
+/** Changing the address also moves the first origin the button may report from. Extra ones stay. */
 export async function updateSite(id: string, _prev: SiteFormState, formData: FormData): Promise<SiteFormState> {
   await requireClaims();
   const values = { name: text(formData, "name"), url: text(formData, "url") };
@@ -64,14 +64,16 @@ export async function updateSite(id: string, _prev: SiteFormState, formData: For
   if (!parsed.success) return invalid(values, parsed.error);
 
   const supabase = await createClient();
+  const siteId = idSchema.parse(id);
+  const { data: before } = await supabase.from("sites").select("allowed_origins").eq("id", siteId).maybeSingle();
   const { data, error } = await supabase
     .from("sites")
     .update({
       name: parsed.data.name,
       url: parsed.data.url.href,
-      allowed_origins: [parsed.data.url.origin],
+      allowed_origins: [...new Set([parsed.data.url.origin, ...(before?.allowed_origins.slice(1) ?? [])])],
     })
-    .eq("id", idSchema.parse(id))
+    .eq("id", siteId)
     .select("id");
   if (error || data.length === 0) return { ...emptySiteForm, values, error: "Could not save the site. Try again." };
 
@@ -80,8 +82,9 @@ export async function updateSite(id: string, _prev: SiteFormState, formData: For
 }
 
 export async function deleteSite(formData: FormData) {
-  await requireClaims();
+  const claims = await requireClaims();
   const id = idSchema.parse(text(formData, "id"));
+  await removePictures(claims.sub, { column: "site_id", value: id });
   const supabase = await createClient();
   const { error } = await supabase.from("sites").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -90,23 +93,12 @@ export async function deleteSite(formData: FormData) {
   redirect("/dashboard/sites");
 }
 
-/** Owners may change the status of a report and nothing else. The database enforces that too. */
-export async function setReportStatus(id: string, status: string) {
-  await requireClaims();
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("reports")
-    .update({ status: statusSchema.parse(status) })
-    .eq("id", idSchema.parse(id));
-  if (error) throw new Error(error.message);
-
-  revalidatePath("/dashboard", "layout");
-}
-
 export async function deleteReport(formData: FormData) {
-  await requireClaims();
+  const claims = await requireClaims();
+  const id = idSchema.parse(text(formData, "id"));
+  await removePictures(claims.sub, { column: "id", value: id });
   const supabase = await createClient();
-  const { error } = await supabase.from("reports").delete().eq("id", idSchema.parse(text(formData, "id")));
+  const { error } = await supabase.from("reports").delete().eq("id", id);
   if (error) throw new Error(error.message);
 
   revalidatePath("/dashboard", "layout");

@@ -40,7 +40,9 @@ export function ReportsTable({ reports, oneSite = false }: { reports: ReportItem
                 <span className="block truncate text-[14.5px] font-semibold">
                   {report.locked ? "Upgrade to read this report" : report.message}
                 </span>
-                <span className="app-faint block truncate text-[12.5px]">{report.page}</span>
+                <span className="app-faint block truncate text-[12.5px]">
+                  {report.locked ? report.page : `#${report.ticket} · ${report.page}${report.from ? ` · ${report.from}` : ""}`}
+                </span>
               </span>
               {oneSite ? null : (
                 <>

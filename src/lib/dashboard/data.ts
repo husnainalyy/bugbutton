@@ -4,6 +4,7 @@ import { readPreferences } from "@/lib/account/preferences";
 import { requireClaims } from "@/lib/auth/session";
 import { browserName, deviceOf } from "@/lib/dashboard/browser";
 import { buildStats, exampleEvents, type ReportEvent } from "@/lib/dashboard/stats";
+import type { ReportKind, ReportPriority, ReportStatus } from "@/lib/dashboard/status";
 import { monthStart, PLANS, type PlanId } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -13,7 +14,8 @@ export const REPORTS_SHOWN = 200;
 
 export type Site = Database["public"]["Tables"]["sites"]["Row"];
 export type Report = Database["public"]["Tables"]["reports"]["Row"];
-export type ReportStatus = Database["public"]["Enums"]["report_status"];
+export type ReportEventRow = Database["public"]["Tables"]["report_events"]["Row"];
+export type { ReportStatus };
 
 /** A row in the list. A locked report has a page and a time, and nothing else. */
 export type ReportItem = {
@@ -22,7 +24,20 @@ export type ReportItem = {
   siteName: string;
   page: string;
   createdAt: string;
-} & ({ locked: true } | { locked: false; message: string; status: ReportStatus; browser: string | null });
+} & ({ locked: true } | {
+      locked: false;
+      ticket: number;
+      message: string;
+      status: ReportStatus;
+      kind: ReportKind;
+      priority: ReportPriority;
+      browser: string | null;
+      /** Name or email of the visitor, when there is one. */
+      from: string | null;
+      email: string | null;
+      hasPicture: boolean;
+    }
+);
 
 function must<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (result.error) throw new Error(result.error.message);
@@ -41,7 +56,7 @@ export const getAccount = cache(async () => {
     supabase.from("sites").select("*").order("created_at"),
     supabase
       .from("reports")
-      .select("id, site_id, message, page_path, status, created_at, user_agent")
+      .select("id, site_id, message, page_path, status, created_at, user_agent, ticket_no, kind, priority, reporter_name, reporter_email, screenshot_path")
       .order("created_at", { ascending: false })
       .limit(REPORTS_SHOWN),
     supabase.rpc("locked_reports", undefined, { get: true }),
@@ -64,8 +79,14 @@ export const getAccount = cache(async () => {
       page: row.page_path || "/",
       createdAt: row.created_at,
       locked: false as const,
+      ticket: row.ticket_no,
       message: row.message,
       status: row.status,
+      kind: row.kind,
+      priority: row.priority,
+      from: row.reporter_name ?? row.reporter_email,
+      email: row.reporter_email,
+      hasPicture: Boolean(row.screenshot_path),
       browser: browserName(row.user_agent),
     })),
     ...locked.map((row) => ({
@@ -106,6 +127,14 @@ export async function getReport(id: string): Promise<Report | null> {
   const { data, error } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data;
+}
+
+/** Notes and steps of one ticket, oldest first. */
+export async function getReportEvents(id: string): Promise<ReportEventRow[]> {
+  if (!UUID.test(id)) return [];
+  await requireClaims();
+  const supabase = await createClient();
+  return must(await supabase.from("report_events").select("*").eq("report_id", id).order("created_at").limit(200));
 }
 
 const PAGE = 1000; // the most rows Supabase returns at once

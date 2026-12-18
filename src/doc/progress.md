@@ -14,7 +14,7 @@ Last updated: Fri 18 Dec 2026.
 - [x] CI: security scan, lint, evals, build
 - [x] Supabase project linked, `subscriptions` table live
 - [x] `sites` and `reports` tables live, with row level security
-- [ ] Commit the auth, dashboard and Supabase work on `dev`
+- [x] Auth, dashboard, billing and widget work is on `dev`
 
 ## 1. Auth
 
@@ -37,7 +37,7 @@ The test account is kept until the interview. Its email and password are in `.en
 - [x] Demo data on the test account: 4 made-up sites and 91 made-up reports, plus the owner's real Lovable app (Peachy Calculator). On Pro since 18 Dec, set by hand in the database, not by Stripe. Dates are fixed, so the "this month" numbers are only full in December 2026
 - [x] Settings: name, light or dark, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read. Emails for new reports wait for step 4
-- [x] Site page: figures, reports, install line, and a phone preview of the button, on a drawing or on the real site. The real widget (step 3) has to match that preview
+- [x] Site page: figures, reports, install line, and a phone preview of the button, on a drawing or on the real site. 
 - [x] Help center with search
 - [x] Edit a site, export reports as CSV
 - [x] A lost Supabase connection no longer holds a page: a read is asked again after 4 seconds, a write stops after 15 and is never repeated
@@ -45,35 +45,45 @@ The test account is kept until the interview. Its email and password are in `.en
 - [x] SITE-2 Status: "Waiting for the first visit", then "Connected" (checked by setting the visit in the database, the widget ping is step 4)
 - [x] SITE-3 List and delete sites
 - [x] SITE-4 Paywall on a second site, also when the form was already open
-- [ ] SITE-5 Allow an unknown origin in one click (P1)
+- [x] SITE-5 Allow an unknown address in one click, and remove it again
+- [x] SITE-6 Make it yours: side tab, corner button or in the page, with color, words and what is collected. The phone shows the real widget
+- [x] SITE-7 Reports go to an address the owner chooses, after it was confirmed there
 
 ## 3. Widget
 
-- [ ] WGT-1, 2, 3, 6 Button, panel and send, in a Shadow DOM, never breaking the host page
-- [ ] WGT-4 Capture errors, failed requests and clicks
-- [ ] WGT-5 Masking and redaction
-- [ ] Screenshot
-- [ ] WGT-7 Point at the problem (P1)
-- [ ] WGT-8 "Powered by BugButton" on the free plan (P1)
+11.7 KB gzipped, plus 5.7 KB for the screenshot that loads when the panel opens.
+
+- [x] WGT-1, 2, 3, 6 Side tab, corner button and form in the page, panel and send, in a Shadow DOM
+- [x] WGT-4 Errors, failed requests, clicks, and the circumstances (screen, language, time zone, pages before)
+- [x] WGT-5 Masking and redaction: typed text is in neither the report nor the screenshot
+- [x] Screenshot by itself, and up to 2 added pictures
+- [x] WGT-7 Point at the problem
+- [x] WGT-8 "Powered by BugButton" on the free plan
+- [x] WGT-9 Who sent it: from a Supabase login in the page, or typed
+- [~] Only run in Chromium. Safari, Firefox and a real phone are not tested
+- A public site cannot load the widget from `localhost`: Chrome blocks that. On the deployed app this is not a problem
 
 ## 4. Report endpoint
 
-- [ ] ING-1 Accept a report
-- [ ] ING-2 Rate limits (needs a table)
-- [ ] ING-3 Lock report 11 and skip the AI call
-- [ ] ING-4 Redact again on the server, with tests
-- [ ] ING-5 Ping
-- [ ] Private `screenshots` bucket
+- [x] ING-1 Accept a report. Wrong input gets a clear 4xx
+- [x] ING-2 Rate limits: 10 an hour for one visitor, 60 for one site
+- [x] ING-3 Lock report 11 and skip the AI call
+- [x] ING-4 Redact again on the server
+- [x] ING-5 The look, which also marks the site as connected
+- [x] Private `screenshots` bucket
 
 ## 5. Dashboard, part two: reports
 
-Checked with temporary reports written straight to the database. Real ones need steps 3 and 4.
+Checked with reports sent through the real widget.
 
 - [x] RPT-1 Report list with filters
-- [~] RPT-2 Report detail, Copy fix prompt, Mark resolved: works, the screenshot comes with the widget
+- [x] RPT-2 Report detail: screenshot, who sent it, what they pointed at, circumstances, Copy fix prompt, Mark resolved
 - [x] RPT-3 Locked report view, the hidden text is never sent to the browser
 - [x] RPT-4 Empty states
-- [~] RPT-5 Delete a report (P1): works, the screenshot has to go too once there are screenshots
+- [x] RPT-5 Delete a report, its pictures go too
+- [x] TKT-1 Ticket board for Pro: To do, In progress, Resolved, Closed. Drag or use the menu
+- [x] TKT-2 Priority, notes and history on a report
+- [x] TKT-3 Tell the visitor it is fixed, once
 
 ## 6. AI fix prompt
 
@@ -88,7 +98,7 @@ Checked with temporary reports written straight to the database. Real ones need 
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
-- [ ] LND-4, 5 `/docs/install` and `/privacy` (P1)
+- [x] LND-4, 5 `/docs/install` and `/privacy` (P1)
 
 ## 8. Billing
 
@@ -105,7 +115,7 @@ Checked with temporary reports written straight to the database. Real ones need 
 ## 9. Ship
 
 - [ ] Deploy to Vercel on the owner's own account
-- [~] MAIL-1 New report email (P1): `daamia.com` is verified, the test email works, the report email is written and goes out once the report endpoint calls it
+- [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
 - [ ] Test on a real Lovable app and a plain HTML page
 - [ ] README, note, Loom, submit
 

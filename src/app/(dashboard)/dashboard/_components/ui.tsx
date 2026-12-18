@@ -2,8 +2,9 @@ import { ArrowLeft, Check, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { billingPath } from "@/lib/billing/offer";
-import type { ReportStatus, Site } from "@/lib/dashboard/data";
+import type { Site } from "@/lib/dashboard/data";
 import { fullTime, relativeTime } from "@/lib/dashboard/format";
+import { STATUS, type ReportStatus } from "@/lib/dashboard/status";
 import { cn } from "@/lib/utils";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -72,12 +73,6 @@ export function Pane({ i = 0, dark = false, className, title, action, children }
   );
 }
 
-const STATUS: Record<ReportStatus, { label: string; dot: string }> = {
-  new: { label: "New", dot: "bg-accent-muted" },
-  copied: { label: "Prompt copied", dot: "bg-[var(--c1)]" },
-  resolved: { label: "Resolved", dot: "bg-[var(--c2)]" },
-};
-
 export function StatusLabel({ status }: { status: ReportStatus | "locked" }) {
   return (
     <span className="inline-flex items-center gap-2 align-middle text-[13px] font-medium whitespace-nowrap">
@@ -122,11 +117,12 @@ export function Time({ iso }: { iso: string }) {
 }
 
 /** One sentence that says why, and one button. */
-export function Paywall({ reason }: { reason: string }) {
+export function Paywall({ reason, children }: { reason: string; children?: ReactNode }) {
   return (
     <div className="app-dark app-land grid justify-items-start gap-4 p-6">
       <Lock size={20} aria-hidden="true" />
       <p className="max-w-[46ch] text-[20px] leading-[1.3] font-semibold tracking-[-0.02em]">{reason}</p>
+      {children}
       <Link href={billingPath("pro", "month")} className="app-btn app-btn-ink">
         Upgrade to Pro
       </Link>
