@@ -1,51 +1,29 @@
+import { PLANS } from "@/lib/plans";
 import { answerOf, creditsLine, type Answer } from "@/lib/reports/answers";
+import { buttonPicture, facts, layout, meter, oneLine, paragraph, quote, reportPicture, steps, type Block } from "./layout";
 import type { Email } from "./send";
 
 type Content = Omit<Email, "to">;
 
-/** Reporter text is untrusted. It goes into an email as text, never as markup. */
-function escape(value: string): string {
-  const map: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  return value.replace(/[&<>"']/g, (char) => map[char]);
-}
+/** The plain shape most emails have: a sentence, sometimes a quote, and one button. */
+type Simple = { brand?: string; preview?: string; title: string; body: string; extra?: string; quoted?: string; more?: Block[]; button: string; href: string; foot: string };
 
-/** Subjects are one line. A line break in a site name must not add a header. */
-const oneLine = (value: string, max: number) => value.replace(/\s+/g, " ").trim().slice(0, max);
-
-type Layout = {
-  /** Who the email speaks for. Visitors know the site, not us. */
-  brand?: string;
-  title: string;
-  body: string;
-  /** One sentence that has to stand out. */
-  extra?: string;
-  quote?: string;
-  button: string;
-  href: string;
-  foot: string;
-};
-
-function layout({ brand = "bugbutton", title, body, extra, quote, button, href, foot }: Layout): Pick<Content, "html" | "text"> {
-  const html = `<!doctype html><html lang="en"><body style="margin:0;background:#efefed;font-family:'DM Sans',Helvetica,Arial,sans-serif;color:#121212">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:22px"><tr><td style="padding:32px">
-<p style="margin:0 0 28px;font-size:17px;font-weight:700">${escape(brand)}</p>
-<h1 style="margin:0 0 12px;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.5px">${escape(title)}</h1>
-<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#4f4f4c;white-space:pre-line">${escape(body)}</p>
-${extra ? `<p style="margin:0 0 20px;font-size:15px;line-height:1.5;font-weight:600">${escape(extra)}</p>` : ""}
-${quote ? `<p style="margin:0 0 24px;padding:14px 16px;border-radius:14px;background:#f1f1ef;font-size:15px;line-height:1.5;white-space:pre-wrap">${escape(quote)}</p>` : ""}
-<a href="${escape(href)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#121212;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none">${escape(button)}</a>
-<p style="margin:28px 0 0;font-size:12.5px;line-height:1.5;color:#636360">${escape(foot)}</p>
-</td></tr></table></td></tr></table></body></html>`;
-  return { html, text: [title, body, extra, quote, `${button}: ${href}`, foot].filter(Boolean).join("\n\n") };
-}
+const simple = ({ brand, preview, title, body, extra, quoted, more = [], button, href, foot }: Simple) =>
+  layout({
+    brand,
+    preview,
+    title,
+    blocks: [paragraph(body), ...(extra ? [paragraph(extra, true)] : []), ...(quoted ? [quote(quoted)] : []), ...more],
+    button: { label: button, href },
+    foot,
+  });
 
 const SETTINGS_NOTE = "You can turn these emails off in BugButton, under Settings, Emails.";
 
 export function testEmail(appUrl: string): Content {
   return {
     subject: "BugButton emails work",
-    ...layout({
+    ...simple({
       title: "Emails work",
       body: "When a visitor reports a bug, you get an email like this one, with their words and a link to the fix prompt.",
       button: "Open your dashboard",
@@ -72,10 +50,10 @@ export function newReportEmail({ appUrl, reportId, ticket, siteName, page, messa
   const who = from ? oneLine(from, 160) : "A visitor";
   return {
     subject: oneLine(`Bug #${ticket} on ${siteName}: ${message}`, 120),
-    ...layout({
+    ...simple({
       title: `New bug report on ${oneLine(siteName, 80)}`,
       body: `${who} wrote this on ${oneLine(page, 120)}:`,
-      quote: message.slice(0, 400),
+      quoted: message.slice(0, 400),
       button: hasPicture ? "See the screenshot and the fix prompt" : "Read it and copy the fix prompt",
       href: `${appUrl}/dashboard/reports/${reportId}`,
       foot: from.includes("@") ? `Answer this email to write to the visitor. ${SETTINGS_NOTE}` : SETTINGS_NOTE,
@@ -87,7 +65,7 @@ export function newReportEmail({ appUrl, reportId, ticket, siteName, page, messa
 export function lockedReportEmail({ appUrl, siteName, page }: { appUrl: string; siteName: string; page: string }): Content {
   return {
     subject: oneLine(`A bug report on ${siteName} is waiting`, 120),
-    ...layout({
+    ...simple({
       title: "A report is waiting",
       body: `A visitor reported a problem on ${oneLine(siteName, 80)}, on ${oneLine(page, 120)}. It is saved, and opens when you upgrade.`,
       button: "See the plans",
@@ -108,7 +86,7 @@ export function receivedEmail({ siteName, siteUrl }: ToVisitor): Content {
   return {
     fromName: name,
     subject: oneLine(`Thank you for your report on ${name}`, 120),
-    ...layout({
+    ...simple({
       brand: name,
       title: "Thank you for telling us",
       body: `Your report reached ${name}. If they have a question or news about it, they write to you at this address.`,
@@ -128,12 +106,12 @@ export function answerEmail({ siteName, siteUrl, template, text, credits, messag
   return {
     fromName: name,
     subject: oneLine(subject(name), 120),
-    ...layout({
+    ...simple({
       brand: name,
       title,
       body: text,
       extra: credits === null ? undefined : creditsLine(credits),
-      quote: `You wrote: ${message.slice(0, 400)}`,
+      quoted: `You wrote: ${message.slice(0, 400)}`,
       button: `Open ${name}`,
       href: siteUrl,
       foot: `Answer this email to write to ${name}. You get it because you left your address with a report there.`,
@@ -146,7 +124,7 @@ export function confirmAddressEmail({ siteName, href }: { siteName: string; href
   const name = oneLine(siteName, 80);
   return {
     subject: oneLine(`Confirm: get bug reports from ${siteName} here`, 120),
-    ...layout({
+    ...simple({
       title: "Get bug reports at this address?",
       body: `Someone asked BugButton to send bug reports from ${name} to you. Confirm it and they start coming here.`,
       button: "Yes, send them here",
@@ -159,12 +137,121 @@ export function confirmAddressEmail({ siteName, href }: { siteName: string; href
 export function limitEmail({ appUrl, limit }: { appUrl: string; limit: number }): Content {
   return {
     subject: `You used all ${limit} free reports this month`,
-    ...layout({
+    ...simple({
       title: `You used all ${limit} free reports this month`,
-      body: "New reports are still saved. They stay locked until you upgrade.",
+      body: "New reports are still saved. They stay locked until you upgrade, or you can wait: the count starts again on the 1st.",
+      more: [meter(limit, limit)],
       button: "See the plans",
       href: `${appUrl}/dashboard/billing`,
       foot: SETTINGS_NOTE,
+    }),
+  };
+}
+
+/** MAIL-2. Straight after sign-up. */
+export function welcomeEmail({ appUrl, stopUrl }: { appUrl: string; stopUrl: string }): Content {
+  const { sites, reportsPerMonth } = PLANS.free;
+  return {
+    subject: "Welcome to BugButton",
+    ...layout({
+      preview: "Three short steps, and your visitors can tell you what broke.",
+      title: "Visitors report the bug. You paste the fix",
+      blocks: [
+        paragraph("Welcome to BugButton. From now on a visitor can tell you what broke without leaving your page. You get their words, a screenshot, the errors, and a prompt for your AI builder."),
+        reportPicture(),
+        steps([
+          ["Add your site", "Give it a name and its address."],
+          ["Paste one message", "We write it for you. It works in Lovable, Cursor, Bolt and v0."],
+          ["Send yourself a report", "Press the button on your own site and see what comes in."],
+        ]),
+        paragraph(`Free covers ${sites} site and ${reportsPerMonth} reports a month. No card needed.`),
+      ],
+      button: { label: "Add your site", href: `${appUrl}/dashboard/sites/new` },
+      foot: "You get this because someone made a BugButton account with this address. If that was not you, stop the emails below and nothing more comes.",
+      links: [{ label: "Stop emails with tips", href: stopUrl }],
+    }),
+  };
+}
+
+type Connected = { appUrl: string; siteId: string; siteName: string; siteUrl: string; label: string; color: string };
+
+/** The first time the button loads on the owner's site. */
+export function connectedEmail({ appUrl, siteId, siteName, siteUrl, label, color }: Connected): Content {
+  const name = oneLine(siteName, 80);
+  return {
+    subject: oneLine(`Your button is live on ${name}`, 120),
+    ...layout({
+      title: `Your button is live on ${name}`,
+      blocks: [
+        paragraph("We saw it load for the first time. Every visitor can now tell you what went wrong."),
+        buttonPicture(label, color),
+        steps([
+          ["Send one yourself", `Open ${siteUrl}, press the button and write a few words.`],
+          ["Make it yours", "Change its place, color and words. You see it on a phone while you do."],
+        ]),
+      ],
+      button: { label: "Open the site page", href: `${appUrl}/dashboard/sites/${siteId}` },
+      foot: "You get this once for each site.",
+    }),
+  };
+}
+
+/** The first payment went through. Stripe's invoice is under Billing. */
+export function proStartedEmail({ appUrl, price, nextOn }: { appUrl: string; price: string; nextOn: string }): Content {
+  return {
+    subject: "You are on Pro",
+    ...layout({
+      preview: "What you have now, and where to start.",
+      title: "You are on Pro",
+      blocks: [
+        paragraph("Thank you. Reports that were locked are open now, each with its fix prompt."),
+        facts([
+          ["You pay", price],
+          ["Next payment", nextOn],
+          ["Reports", `${PLANS.pro.reportsPerMonth} a month`],
+          ["Sites", "As many as you want"],
+        ]),
+        steps([
+          ["Work through your tickets", "Give reports a priority, keep notes and move them along."],
+          ["Answer your visitors", "Tell them it is fixed with a ready email. Change the words if you want."],
+          ["Add your other sites", "The BugButton badge is gone from all of them."],
+        ]),
+      ],
+      button: { label: "Open your dashboard", href: `${appUrl}/dashboard` },
+      foot: "Your invoices are in BugButton, under Billing. You can cancel there at any time.",
+    }),
+  };
+}
+
+export function paymentFailedEmail({ appUrl, price }: { appUrl: string; price: string }): Content {
+  return {
+    subject: "Your payment for Pro did not go through",
+    ...simple({
+      title: "Your payment did not go through",
+      body: `Your bank refused the payment of ${price}. Nothing has changed yet: you keep Pro while Stripe tries the card again. Change your card to be sure.`,
+      button: "Change your card",
+      href: `${appUrl}/dashboard/billing`,
+      foot: "You get this because you pay for BugButton Pro.",
+    }),
+  };
+}
+
+export function proEndedEmail({ appUrl }: { appUrl: string }): Content {
+  return {
+    subject: "Your Pro plan has ended",
+    ...layout({
+      title: "Your Pro plan has ended",
+      blocks: [
+        paragraph("You are on Free now, and nothing more is charged. Your button keeps working on every site you have."),
+        facts([
+          ["Reports you can read", `${PLANS.free.reportsPerMonth} a month`],
+          ["More than that", "Saved, but locked"],
+          ["Tickets and ready emails", "Back when you are on Pro"],
+          ["BugButton badge", "Shown again"],
+        ]),
+      ],
+      button: { label: "See your plan", href: `${appUrl}/dashboard/billing` },
+      foot: "You get this because you had BugButton Pro.",
     }),
   };
 }

@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/messages";
+import { sendWelcome } from "@/lib/email/account-emails";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,8 +15,9 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      after(() => sendWelcome(data.user.id)); // only a new account gets it
       return NextResponse.redirect(new URL(next, url.origin));
     }
   }
