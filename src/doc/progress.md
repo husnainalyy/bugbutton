@@ -130,6 +130,8 @@ Checked with reports sent through the real widget.
 - [x] MAIL-7 Marketing emails: rules in `src/lib/email/tips.ts`, 10 tests (`npm test`), and a run over 20 days for one temporary account
 - [x] MAIL-8 Stopping them: one click, the page and the switch
 - [~] The daily run of MAIL-7 starts with the deploy (`vercel.json`, 14:00 UTC). Needs `CRON_SECRET` on Vercel. `MAIL_POSTAL_ADDRESS` is optional here, but many countries ask for an address in marketing emails
+- [x] Security and tests run on every push (`src/doc/ci.md`): secrets, unsafe code, weak packages and the workflows themselves, then unit tests and system tests against a real local database, the built app and a browser
+- [x] Found by the system tests and fixed: reports that arrived at the same moment could open more than the 10 free ones. Pages can no longer be framed by another site
 - [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [ ] Test on a real Lovable app and a plain HTML page
 - [ ] README, note, Loom, submit

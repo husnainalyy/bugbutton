@@ -472,7 +472,9 @@ Only `NEXT_PUBLIC_` values may reach the browser. Use your own accounts and proj
 
 ## 10. Testing plan
 
-**Unit tests (Vitest):** `redact` (emails, JWTs, keys, digits, safe text unchanged); `plans`/`usage` (report 10 allowed, 11 locked; site 2 blocked on free); prompt `template`; ingest input validation (bad shapes, oversize).
+**Unit tests (`npm test`, Node's own runner):** beside each module in `src/lib`: cleaning secrets out of text, report input, plans, the template prompt, tokens, login redirects, billing rules, emails.
+
+**System tests (`npm run test:system`):** in `tests/system`, against a local database built from the migrations, the production build and a real browser. They cover the access rules in the database, the public API, what a payment changes, attacks from outside, and the whole loop from sign-up to a finished report. See `src/doc/ci.md`.
 
 **Manual script (run before submitting):**
 1. Fresh private window: demo works on desktop and at 390px width.
