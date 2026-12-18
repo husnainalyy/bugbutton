@@ -72,6 +72,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Eval the fix prompt (rules only)
+        run: npm run eval -- --template --no-judge --runs 1
+
   build:
     name: BugButton Build
     needs: test
