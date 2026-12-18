@@ -4,7 +4,7 @@ export const faq = {
   description: "What the button collects, who it is for, and what happens when the free plan is full.",
   footerLead: "Still have questions?",
   footerLabel: "Start free",
-  footerHref: "#start",
+  footerHref: "/signup",
   items: [
     {
       id: "collects",

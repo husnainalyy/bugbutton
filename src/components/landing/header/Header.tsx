@@ -90,7 +90,13 @@ export function Header() {
           </nav>
 
           <div className="flex items-center justify-end justify-self-end gap-6">
-            <Button href="#start" variant="nav" className="hidden sm:inline-flex">
+            <a
+              href="/login"
+              className="pointer-events-auto hidden text-[16px] leading-none font-bold tracking-[-0.02em] uppercase hover:opacity-80 sm:inline-flex"
+            >
+              Log in
+            </a>
+            <Button href="/signup" variant="nav" className="hidden sm:inline-flex">
               Start free
             </Button>
             <Button
