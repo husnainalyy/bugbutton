@@ -37,16 +37,16 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       >
         Billing
       </PageTitle>
-      <div className="grid items-start gap-4 xl:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-3">
         {confirming ? (
-          <Pane className="xl:col-span-12">
+          <Pane>
             <Confirming />
           </Pane>
-        ) : billing.hasCustomer ? (
-          <PaymentPane billing={billing} period={paidPeriod} justPaid={choice.paid === "1"} />
-        ) : null}
-        <UsagePane account={account} link={false} className="xl:col-span-4" />
-        <Pane i={1} className="p-6 sm:p-8 xl:col-span-8">
+        ) : (
+          <PaymentPane billing={billing} plan={account.plan} period={paidPeriod} justPaid={choice.paid === "1"} />
+        )}
+        <UsagePane account={account} link={false} wide className="lg:col-span-2" />
+        <Pane i={1} className="p-6 sm:p-8 lg:col-span-3">
           <h2 className="sr-only">Plans</h2>
           <PricingPicker
             key={`${account.plan} ${paidPeriod}`}

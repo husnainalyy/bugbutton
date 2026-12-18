@@ -99,7 +99,7 @@ Checked with temporary reports written straight to the database. Real ones need 
 - On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
 - [x] BILL-4 Usage meter
 - [x] BILL-5 Paywalls lead to Billing with Pro already chosen
-- [x] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Every state checked in a browser with a stand-in for Stripe
+- [x] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (a third) sits beside Monthly reports, then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
 - [x] A card changed on Stripe's page is also used for renewals (`customer.updated`): run with a real test card change. The deployed webhook endpoint needs this event too
 
 ## 9. Ship
