@@ -97,7 +97,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
           {connected ? install : details}
         </div>
         <div className="contents min-w-0 gap-4 xl:col-span-4 xl:grid">
-          <WidgetPreview name={site.name} host={new URL(site.url).host} badge={limits.badge} className="order-1" />
+          <WidgetPreview name={site.name} url={site.url} badge={limits.badge} className="order-1" />
           <Pane i={3} title="Delete this site" className="order-4">
             <p className="app-quiet mb-4 [overflow-wrap:anywhere]">Its reports go too, and the button stops working on {site.url}.</p>
             <DeleteSite id={site.id} name={site.name} />
