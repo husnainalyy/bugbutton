@@ -8,6 +8,7 @@ import { KINDS } from "@/lib/dashboard/status";
 import { readSent } from "@/lib/reports/answers";
 import { AnswerVisitor, SentEmails } from "../../_components/answer-visitor";
 import { AutoRefresh, CopyPrompt, DeleteReport, ResolveButton, RewritePrompt } from "../../_components/client";
+import { BlurredReport, BlurredWords } from "../../_components/locked";
 import { TicketPanel } from "../../_components/ticket-panel";
 import { BackLink, Pane, Paywall, StatusLabel, Time } from "../../_components/ui";
 import { CapturedPane, DetailsPane, PicturesPane } from "./evidence";
@@ -25,12 +26,31 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
     return (
       <>
         <BackLink href="/dashboard/reports">All reports</BackLink>
-        <p className="app-quiet mb-4 [overflow-wrap:anywhere]">
-          {locked.siteName}, {locked.page}, <Time iso={locked.createdAt} />
-        </p>
-        <Paywall
-          reason={`${Math.min(account.usedThisMonth, limit)} of ${limit} ${account.limits.name.toLowerCase()} reports used this month. Upgrade to read this one.`}
-        />
+        <div className="mb-6">
+          <p className="app-quiet flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium [overflow-wrap:anywhere]">
+            <StatusLabel status="locked" />
+            <span>{locked.siteName}</span>
+            <span>{locked.page}</span>
+            <Time iso={locked.createdAt} />
+          </p>
+          <h1 className="mt-4 mb-2">
+            <span className="sr-only">A locked report from {locked.siteName}</span>
+            <BlurredWords widths={[118, 74, 156, 92]} className="h-6" />
+          </h1>
+        </div>
+        {/* Both in the same cell, so the paywall lies on top of the blurred report. */}
+        <div className="grid">
+          <div className="min-w-0 [grid-area:1/1]">
+            <BlurredReport />
+          </div>
+          <div className="z-10 mx-4 mt-12 w-[min(480px,calc(100%-32px))] self-start justify-self-center rounded-[22px] shadow-[var(--pop)] [grid-area:1/1]">
+            <Paywall
+              reason={`${Math.min(account.usedThisMonth, limit)} of ${limit} ${account.limits.name.toLowerCase()} reports used this month. Upgrade to read this one.`}
+            >
+              <p className="app-quiet">A visitor sent this report and it is saved here. It opens as soon as you upgrade.</p>
+            </Paywall>
+          </div>
+        </div>
       </>
     );
   }

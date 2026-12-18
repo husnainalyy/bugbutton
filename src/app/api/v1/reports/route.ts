@@ -13,7 +13,7 @@ export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 4_400_000; // what Vercel lets through
 const HOUR = 3600;
-const PER_VISITOR = 10;
+const PER_VISITOR = 20; // more than the free plan holds, so an owner who tests alone also gets to report 11
 const PER_SITE = 60;
 
 export const OPTIONS = preflight;
