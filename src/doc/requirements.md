@@ -196,10 +196,13 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
 | MAIL-1 | Email the owner about each new report, at most 20 an hour for a site (changed 18 Dec 2026). Answering it writes to the visitor. Skipped silently if no verified sending domain. | P1 | Core flow never depends on email. |
-| MAIL-2 | Welcome email. | P2 | |
+| MAIL-2 | Welcome email after sign-up: what BugButton does, an example report and three steps (built 18 Dec 2026). | P2 | Once per account, with email, Google and GitHub. It says what to do if it was not you, because sign-up does not confirm the address. |
 | MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
 | MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
 | MAIL-5 | With such an email the owner chooses nothing or credits (added 18 Dec 2026). The owner alone decides, and adds the credits in their own app. BugButton never pays, holds or adds anything. No money. | P1 | Credits need a number and a tick, and one report can promise them once. |
+| MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Stripe or a browser reports the same thing several times. |
+| MAIL-7 | Marketing emails (asked for by the owner, 18 Dec 2026). Once a day each owner gets the one tip that fits what they did, or none: add a site, install it, try it, use the fix prompt, make it yours, what Pro adds, nearly full, the month in numbers, a last one for people who never started. | P2 | Never two within 3 days. Beginner tips stop after 45 days. Pro owners are not asked to buy Pro. Only real numbers. |
+| MAIL-8 | Stopping the marketing emails: a link in each one, the Unsubscribe button of the mail program (RFC 8058), and a switch in Settings. | P0 with MAIL-7 | Works without logging in. Emails about reports and the plan still come. |
 
 ### GitHub "Fix it" (GH, stretch)
 | ID | Requirement | Pri | Done when |

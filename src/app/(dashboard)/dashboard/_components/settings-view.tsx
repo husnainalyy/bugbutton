@@ -17,11 +17,11 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
-type Choices = Pick<Preferences, "email_new_reports" | "email_limit">;
-type Props = { email: string; name: string; hasPassword: boolean; choices: Choices };
+type Choices = Pick<Preferences, "email_new_reports" | "email_limit" | "email_tips">;
+type Props = { email: string; name: string; hasPassword: boolean; choices: Choices; startAt: TabId };
 
-export function SettingsView({ email, name, hasPassword, choices }: Props) {
-  const [tab, setTab] = useState<TabId>("profile");
+export function SettingsView({ email, name, hasPassword, choices, startAt }: Props) {
+  const [tab, setTab] = useState<TabId>(startAt);
   return (
     <div className="grid max-w-[760px] gap-4">
       <div className="app-scrollless -m-1 overflow-x-auto p-1">
@@ -124,9 +124,9 @@ function Emails({ email, choices: saved }: { email: string; choices: Choices }) 
   const [sending, startSending] = useTransition();
   const [, startSaving] = useTransition();
 
-  function change(next: Choices) {
+  function change(next: Partial<Choices>) {
     const before = choices;
-    setChoices(next);
+    setChoices({ ...choices, ...next });
     startSaving(async () => {
       const result = await saveEmailChoices(next);
       setProblem(result.error);
@@ -146,10 +146,13 @@ function Emails({ email, choices: saved }: { email: string; choices: Choices }) 
   return (
     <Pane title="Emails">
       <Row title="New reports" body="One for each report, at most 20 an hour for a site. You choose the address on the page of each site.">
-        <Switch label="New reports" on={choices.email_new_reports} onChange={(on) => change({ ...choices, email_new_reports: on })} />
+        <Switch label="New reports" on={choices.email_new_reports} onChange={(on) => change({ email_new_reports: on })} />
       </Row>
       <Row title="Monthly limit" body="When you have used all the reports in your plan.">
-        <Switch label="Monthly limit" on={choices.email_limit} onChange={(on) => change({ ...choices, email_limit: on })} />
+        <Switch label="Monthly limit" on={choices.email_limit} onChange={(on) => change({ email_limit: on })} />
+      </Row>
+      <Row title="Tips" body="How to get more out of BugButton, at most one in 3 days.">
+        <Switch label="Tips" on={choices.email_tips} onChange={(on) => change({ email_tips: on })} />
       </Row>
       <Row title="Check that emails arrive" body={`We send one to ${email}.`}>
         <button type="button" className="app-btn" disabled={sending} onClick={test}>

@@ -31,8 +31,11 @@ export async function saveProfile(_prev: SettingsState, formData: FormData): Pro
   return parsed.success ? savePreferences(parsed.data) : fail(firstIssue(parsed.error));
 }
 
-export async function saveEmailChoices(choices: { email_new_reports: boolean; email_limit: boolean }) {
-  const parsed = z.object({ email_new_reports: z.boolean(), email_limit: z.boolean() }).safeParse(choices);
+const choicesSchema = z.object({ email_new_reports: z.boolean(), email_limit: z.boolean(), email_tips: z.boolean() }).partial();
+
+/** Only what was switched. An open page must not turn tips on again after someone stopped them from an email. */
+export async function saveEmailChoices(changed: z.infer<typeof choicesSchema>) {
+  const parsed = choicesSchema.safeParse(changed);
   return parsed.success ? savePreferences(parsed.data) : fail("Could not save. Try again.");
 }
 

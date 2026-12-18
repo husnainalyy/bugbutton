@@ -12,7 +12,9 @@
     "eval:code": "tsx evals/code/run.ts",
     "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.ts",
     "stripe:listen": "sh scripts/stripe-listen.sh",
-    "build:widget": "node widget/build.mjs"
+    "build:widget": "node widget/build.mjs",
+    "emails": "tsx scripts/preview-emails.ts",
+    "test": "tsx --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

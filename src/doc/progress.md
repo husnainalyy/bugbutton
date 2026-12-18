@@ -120,6 +120,12 @@ Checked with reports sent through the real widget.
 - [ ] Deploy to Vercel on the owner's own account
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
 - [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3, 4 and 5 were run in a browser with a stand-in for Resend, so a real inbox is not checked
+- [x] One design for all emails, from the dashboard, with the logo inside the email. `npm run emails` writes every email to `.next/emails/index.html` to look at
+- [x] MAIL-2 Welcome and MAIL-6 account emails (button is live, Pro started, payment failed, Pro ended): run with real sign-up, connection and Stripe test events on Resend's test addresses, each arrived once
+- [x] MAIL-7 Marketing emails: rules in `src/lib/email/tips.ts`, 10 tests (`npm test`), and a run over 20 days for one temporary account
+- [x] MAIL-8 Stopping them: one click, the page and the switch
+- [~] The daily run of MAIL-7 starts with the deploy (`vercel.json`, 14:00 UTC). Needs `CRON_SECRET` on Vercel. `MAIL_POSTAL_ADDRESS` is optional here, but many countries ask for an address in marketing emails
+- [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [ ] Test on a real Lovable app and a plain HTML page
 - [ ] README, note, Loom, submit
 
