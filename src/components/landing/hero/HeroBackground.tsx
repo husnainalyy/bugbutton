@@ -67,6 +67,23 @@ const GROUND = {
   segments: 192, // LAYOUT: they tessellate at 24; finer keeps the crest smooth
 };
 
+/* --- the sign-in floor (ours): the hero's ground made wider and deeper, with
+   bigger squares. It is one soft bowl whose surface drifts, like slow water. */
+const WIDE = {
+  width: 1180,
+  depth: 600,
+  segX: 280,
+  segY: 150,
+  cell: 15, // world units per square; the hero's are 8.4
+  relief: 1.9, // times the hero's bowl depth
+  swell: 26, // height of the drifting surface, world units
+  swellSpeed: 0.045, // noise cells per second: a hill takes about 20s to pass
+  /* A soft ring for every letter typed or button pressed. `max` rings can
+     overlap; `gap` is the least time between two, in seconds. */
+  tap: { amplitude: 22, width: 62, speed: 170, seconds: 2.4, gap: 0.26, max: 10, spread: 90, z: -60 },
+  mask: "radial-gradient(ellipse 70% 85% at 50% 48%, #000 55%, transparent 100%)",
+};
+
 /* --- the dome: the faint triangles behind everything (EXACT) ---
    IcosahedronGeometry, rotated a half turn, wireframe, fading out
    towards the ground so only the upper lattice shows.
@@ -316,9 +333,111 @@ const TERRAIN_GLSL = /* glsl */ `
   }
 `;
 
+/* --- mint on the grid (ours, sign-in pages only) ---
+   A line lights by drawing itself from one end, stutters like a neon tube,
+   holds, then fades. Each has its own clock, and sits most turns out. */
+const TRACE = {
+  chance: 0.16, // share of lattice lines lit on any turn
+  floorChance: 0.05,
+  width: 2.5, // css px
+  floorRun: 3, // floor cells per lit piece
+};
+
+const TRACE_GLSL = /* glsl */ `
+  uniform float uTraceTime;
+
+  float traceHash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  /* 0..1 brightness of a line at "along" (0..1 from its start). */
+  float traceAt(float seed, float along, float chance) {
+    float clock = uTraceTime / (8.0 + 5.0 * seed) + seed * 17.0;
+    float turn = floor(clock);
+    float t = fract(clock);
+    if (traceHash(vec2(seed * 91.7, turn)) > chance) return 0.0;
+
+    float drawn = 1.0 - smoothstep(t / 0.14 - 0.05, t / 0.14, along);
+    float stutter = 1.0
+      - 0.85 * (smoothstep(0.24, 0.25, t) - smoothstep(0.27, 0.28, t))
+      - 0.65 * (smoothstep(0.33, 0.34, t) - smoothstep(0.37, 0.38, t))
+      - 0.85 * (smoothstep(0.66, 0.67, t) - smoothstep(0.69, 0.70, t));
+    return drawn * stutter * (1.0 - smoothstep(0.82, 1.0, t));
+  }
+`;
+
+/* Each lattice edge is a flat ribbon, widened in screen space: WebGL draws
+   plain lines one pixel wide whatever you ask for. */
+const TRACE_VERT = /* glsl */ `
+  attribute vec3 aOther;
+  attribute float aSide;
+  attribute float aAlong;
+  attribute float aSeed;
+  uniform vec2 uViewport;
+  uniform float uWidth;
+  varying float vAlong;
+  varying float vSeed;
+  varying float vY;
+
+  void main() {
+    vAlong = aAlong;
+    vSeed = aSeed;
+    vY = position.y;
+    vec4 here = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 there = projectionMatrix * modelViewMatrix * vec4(aOther, 1.0);
+    vec2 dir = normalize((there.xy / there.w - here.xy / here.w) * uViewport);
+    here.xy += vec2(-dir.y, dir.x) * aSide * uWidth / uViewport * here.w;
+    gl_Position = here;
+  }
+`;
+
+const TRACE_FRAG = /* glsl */ `
+  ${TRACE_GLSL}
+  uniform vec3 uColor;
+  uniform float uChance;
+  uniform float uFadeStart;
+  uniform float uFadeEnd;
+  uniform float uGlobalAlpha;
+  varying float vAlong;
+  varying float vSeed;
+  varying float vY;
+
+  void main() {
+    float fade = smoothstep(uFadeEnd, uFadeStart, vY);
+    gl_FragColor = vec4(uColor, traceAt(vSeed, vAlong, uChance) * fade * uGlobalAlpha);
+    #include <colorspace_fragment>
+  }
+`;
+
 const GROUND_VERT = /* glsl */ `
   ${SHOCK_GLSL}
   ${TERRAIN_GLSL}
+  uniform float uSwell;
+  uniform float uSwellTime;
+  uniform vec3 uTaps[${WIDE.tap.max}]; // x, z, start time
+  uniform vec4 uTapConfig; // amplitude, width, speed, 1/seconds
+
+  float tapsAt(vec2 worldXZ) {
+    float total = 0.0;
+    for (int i = 0; i < ${WIDE.tap.max}; i++) {
+      float age = uTime - uTaps[i].z;
+      float life = 1.0 - age * uTapConfig.w;
+      if (age < 0.0 || life <= 0.0) continue;
+      float x = (distance(worldXZ, uTaps[i].xy) - age * uTapConfig.z) / uTapConfig.y;
+      total += exp(-x * x) * cos(x * 2.2) * life * life * smoothstep(0.0, 0.18, age);
+    }
+    return total * uTapConfig.x;
+  }
+
+  /* Broad hills sliding past each other, so the surface never repeats or
+     shows a ring. Two sizes: the large one gives the depth, the small one
+     keeps the lines from running straight. */
+  float swellAt(vec2 w) {
+    float t = uSwellTime;
+    float broad = valueNoise(w / 230.0 + vec2(t, -0.6 * t), uint(uSeedR) + 11u);
+    float small = valueNoise(w / 105.0 + vec2(-0.8 * t, 0.5 * t), uint(uSeedR) + 29u);
+    return uSwell * (broad + 0.4 * small);
+  }
   varying vec2 vGridUv;
   varying float vShock;
 
@@ -330,21 +449,29 @@ const GROUND_VERT = /* glsl */ `
        and local +Y is world -Z. Its origin, under the slash, is at local y = uGroundZ. */
     vec2 q = vec2(position.x, position.y - uGroundZ) / uSceneScale;
     p.z += terrainHeight(q) * uTerrainScale;
+    float tap = 0.0;
+    if (uSwell > 0.0) {
+      tap = tapsAt((modelMatrix * vec4(position, 1.0)).xz);
+      p.z += swellAt(position.xy) + tap;
+    }
 
     vec3 world = (modelMatrix * vec4(position, 1.0)).xyz;
     float gradient;
     float lift = shockAt(world.xz, gradient);
     p.z += lift;
 
-    vShock = clamp(abs(lift) / max(uShockConfig.x, 1e-3), 0.0, 1.0);
+    vShock = clamp(abs(lift) / max(uShockConfig.x, 1e-3) + abs(tap) / uTapConfig.x, 0.0, 1.0);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
 
 const GROUND_FRAG = /* glsl */ `
+  ${TRACE_GLSL}
+  uniform float uTraceChance;
+  uniform float uTraceRun;
   varying vec2 vGridUv;
   varying float vShock;
-  uniform float uGridDensity;
+  uniform vec2  uGridDensity;
   uniform float uGridWidth;
   uniform vec3  uGridColor;
   uniform float uGridStrength;
@@ -371,12 +498,25 @@ const GROUND_FRAG = /* glsl */ `
     color = mix(color, uGridColor, line * uGridStrength);
     color = mix(color, uAccent, line * vShock * uCrestTint);
 
+    /* Mint pieces of the same grid lines. Chance is 0 on the landing page. */
+    float lit = 0.0;
+    if (uTraceChance > 0.0) {
+      vec2 nearest = floor(cell + 0.5);
+      vec2 run = cell / uTraceRun;
+      vec2 on = 1.0 - clamp(px / (uGridWidth * 1.6), 0.0, 1.0);
+      float rowSeed = traceHash(vec2(nearest.y, floor(run.x)));
+      float colSeed = traceHash(vec2(floor(run.y), nearest.x + 200.0));
+      lit = max(on.y * traceAt(rowSeed, fract(run.x), uTraceChance),
+                on.x * traceAt(colSeed, fract(run.y), uTraceChance));
+      color = mix(color, uAccent, lit);
+    }
+
     /* Soft round edge, so one tile reads as a patch of ground rather than as a
        rectangle someone cut out. Alpha rather than a fade to white, so it
        works over any backdrop. */
     float edge = 1.0 - smoothstep(uGridEdge, 0.5, length(vGridUv - vec2(0.5)));
 
-    gl_FragColor = vec4(color, line * edge * uGlobalAlpha);
+    gl_FragColor = vec4(color, max(line, lit) * edge * uGlobalAlpha);
     #include <colorspace_fragment>
   }
 `;
@@ -541,6 +681,55 @@ function slashBeams() {
   return merged ?? new THREE.BufferGeometry();
 }
 
+/* The lattice edges in front of the camera, as ribbons the trace shader widens. */
+function latticeRibbons(dome: THREE.BufferGeometry) {
+  const source = dome.attributes.position as THREE.BufferAttribute;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const seen = new Set<string>();
+  const position: number[] = [];
+  const other: number[] = [];
+  const side: number[] = [];
+  const along: number[] = [];
+  const seed: number[] = [];
+  const index: number[] = [];
+
+  for (let face = 0; face < source.count; face += 3) {
+    for (let k = 0; k < 3; k++) {
+      a.fromBufferAttribute(source, face + k);
+      b.fromBufferAttribute(source, face + ((k + 1) % 3));
+      // Behind or beside the camera: never on screen, and it would project badly.
+      if (a.z > -DOME.radius * 0.4 || b.z > -DOME.radius * 0.4) continue;
+      const mid = [a.x + b.x, a.y + b.y, a.z + b.z].map((n) => Math.round(n)).join();
+      if (seen.has(mid)) continue; // two faces share every edge
+      seen.add(mid);
+
+      const first = position.length / 3;
+      const s = Math.random();
+      // The side flips at the far end because the direction does.
+      for (const [from, to, t] of [[a, b, 0], [b, a, 1]] as const) {
+        for (const edge of [-1, 1]) {
+          position.push(from.x, from.y, from.z);
+          other.push(to.x, to.y, to.z);
+          side.push(t ? -edge : edge);
+          along.push(t);
+          seed.push(s);
+        }
+      }
+      index.push(first, first + 1, first + 2, first + 2, first + 1, first + 3);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute("aOther", new THREE.Float32BufferAttribute(other, 3));
+  geo.setAttribute("aSide", new THREE.Float32BufferAttribute(side, 1));
+  geo.setAttribute("aAlong", new THREE.Float32BufferAttribute(along, 1));
+  geo.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+  geo.setIndex(index);
+  return geo;
+}
+
 /* The burst particles, spawned inside the shell. Positions and velocities
    are in world units: the shell is 26 asset units tall, which the slash
    group scales by SLASH.scale * SCENE_SCALE. */
@@ -603,6 +792,8 @@ function particleGeometry() {
 type Props = {
   /** show the soft circle that follows the pointer (desktop only) */
   cursor?: boolean;
+  /** What carries the mint: the hero's slash, or grid lines that light up (sign-in pages). */
+  accent?: "slash" | "lines";
 };
 
 /* Their slot: full viewport width, the content box plus 200px tall,
@@ -612,12 +803,12 @@ const SLOT =
   "pointer-events-none absolute top-1/2 left-1/2 h-[calc(100%+200px)] w-screen -translate-x-1/2 -translate-y-1/2 overflow-hidden";
 const BACK_CLASS = `${SLOT} z-0`;
 const FRONT_CLASS = `${SLOT} z-[2]`;
-const BACK_STYLE: CSSProperties = {
-  maskImage: LATTICE_MASK,
-  WebkitMaskImage: LATTICE_MASK,
-};
+const maskStyle = (mask: string): CSSProperties => ({ maskImage: mask, WebkitMaskImage: mask });
+const BACK_STYLE = maskStyle(LATTICE_MASK);
+const WIDE_BACK_STYLE = maskStyle(WIDE.mask);
 
-export default function HeroBackground({ cursor = false }: Props) {
+export default function HeroBackground({ cursor = false, accent = "slash" }: Props) {
+  const showSlash = accent === "slash";
   const backRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -645,7 +836,7 @@ export default function HeroBackground({ cursor = false }: Props) {
       return r;
     };
     const rendererBack = makeRenderer(backWrap);
-    const rendererFront = makeRenderer(frontWrap);
+    const rendererFront = showSlash ? makeRenderer(frontWrap) : null;
 
     /* ---------- scenes ---------- */
     const sceneBack = new THREE.Scene();
@@ -702,7 +893,42 @@ export default function HeroBackground({ cursor = false }: Props) {
     dome.frustumCulled = false;
     sceneBack.add(dome);
 
+    /* ---------- mint lines on the lattice ---------- */
+    const traceTime = { value: 0 };
+    const swellTime = { value: 0 };
+    const taps = Array.from({ length: WIDE.tap.max }, () => new THREE.Vector3(0, 0, -1e3));
+    const viewport = { value: new THREE.Vector2(1, 1) };
+    const traceAlpha = { value: 0 };
+    if (!showSlash) {
+      const traces = new THREE.Mesh(
+        latticeRibbons(domeGeo),
+        new THREE.ShaderMaterial({
+          vertexShader: TRACE_VERT,
+          fragmentShader: TRACE_FRAG,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: {
+            uTraceTime: traceTime,
+            uViewport: viewport,
+            uWidth: { value: TRACE.width },
+            uChance: { value: TRACE.chance },
+            uColor: { value: new THREE.Color(NEON) },
+            uFadeStart: { value: DOME.fadeStart },
+            uFadeEnd: { value: DOME.fadeEnd },
+            uGlobalAlpha: traceAlpha,
+          },
+        }),
+      );
+      traces.frustumCulled = false;
+      sceneBack.add(traces);
+    }
+
     /* ---------- ground ---------- */
+    const floorWidth = showSlash ? GROUND.size : WIDE.width;
+    const floorDepth = showSlash ? GROUND.size : WIDE.depth;
+    const cellSize = showSlash ? GROUND.size / GRID.density : WIDE.cell;
     const groundMat = new THREE.ShaderMaterial({
       vertexShader: GROUND_VERT,
       fragmentShader: GROUND_FRAG,
@@ -717,10 +943,21 @@ export default function HeroBackground({ cursor = false }: Props) {
         uRingHeight: { value: TERRAIN.ringHeight },
         uRingRadius: { value: TERRAIN.ringRadius },
         uRingWidth: { value: TERRAIN.ringWidth },
-        uTerrainScale: { value: TERRAIN_SCALE },
+        uTerrainScale: { value: TERRAIN_SCALE * (showSlash ? 1 : WIDE.relief) },
+        uSwell: { value: showSlash ? 0 : WIDE.swell },
+        uSwellTime: swellTime,
+        uTaps: { value: taps },
+        uTapConfig: {
+          value: new THREE.Vector4(
+            WIDE.tap.amplitude,
+            WIDE.tap.width,
+            WIDE.tap.speed,
+            1 / WIDE.tap.seconds,
+          ),
+        },
         uSceneScale: { value: SCENE_SCALE },
         uGroundZ: { value: GROUND.z },
-        uGridDensity: { value: GRID.density },
+        uGridDensity: { value: new THREE.Vector2(floorWidth / cellSize, floorDepth / cellSize) },
         uGridWidth: { value: GRID.width },
         uGridColor: { value: new THREE.Color(GRID.color) },
         uGridStrength: { value: GRID.strength },
@@ -729,11 +966,19 @@ export default function HeroBackground({ cursor = false }: Props) {
         uPaperColor: { value: new THREE.Color(GRID.paperColor) },
         uAccent: { value: new THREE.Color(NEON) },
         uCrestTint: { value: CREST_TINT },
+        uTraceTime: traceTime,
+        uTraceChance: { value: showSlash ? 0 : TRACE.floorChance },
+        uTraceRun: { value: TRACE.floorRun },
         uGlobalAlpha: { value: 0 },
       },
     });
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(GROUND.size, GROUND.size, GROUND.segments, GROUND.segments),
+      new THREE.PlaneGeometry(
+        floorWidth,
+        floorDepth,
+        showSlash ? GROUND.segments : WIDE.segX,
+        showSlash ? GROUND.segments : WIDE.segY,
+      ),
       groundMat,
     );
     ground.rotation.x = -Math.PI / 2;
@@ -864,7 +1109,7 @@ export default function HeroBackground({ cursor = false }: Props) {
     const prevNdc = new THREE.Vector2();
     const velocity = new THREE.Vector2();
     const raycaster = new THREE.Raycaster();
-    const hitTargets = [hatch, beams]; // the glass and beams, not the specks
+    const hitTargets = showSlash ? [hatch, beams] : []; // the glass and beams, not the specks
     let inside = false;
     let hovering = false;
     let hoverHeldUntil = 0;
@@ -885,6 +1130,27 @@ export default function HeroBackground({ cursor = false }: Props) {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
+
+    /* ---------- typing ----------
+       Only that something changed is used. What was typed is never read. */
+    let nextTap = 0;
+    let lastTap = -1e3;
+    const addTap = () => {
+      const now = common.uTime.value;
+      if (now - lastTap < WIDE.tap.gap) return;
+      lastTap = now;
+      taps[nextTap].set((Math.random() * 2 - 1) * WIDE.tap.spread, WIDE.tap.z, now);
+      nextTap = (nextTap + 1) % taps.length;
+    };
+    const onPress = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest("button")) addTap();
+    };
+    const tapsOn = !showSlash && !reduce;
+    if (tapsOn) {
+      document.addEventListener("input", addTap);
+      document.addEventListener("submit", addTap);
+      document.addEventListener("pointerdown", onPress);
+    }
 
     /* ---------- camera rig ----------
        Their orbit is driven by SCROLL progress, not by the pointer. The
@@ -925,7 +1191,8 @@ export default function HeroBackground({ cursor = false }: Props) {
       const w = frontWrap.clientWidth || 1;
       const h = frontWrap.clientHeight || 1;
       rendererBack.setSize(w, h, false);
-      rendererFront.setSize(w, h, false);
+      rendererFront?.setSize(w, h, false);
+      viewport.value.set(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
@@ -966,6 +1233,9 @@ export default function HeroBackground({ cursor = false }: Props) {
       last = now;
       const t = (now - t0) / 1000;
       common.uTime.value = t;
+      // Reduced motion keeps one still set of lit lines.
+      traceTime.value = reduce ? 3 : t;
+      swellTime.value = reduce ? 0 : t * WIDE.swellSpeed;
 
       /* reveal: ground, then the slash dropping in from +900 */
       const groundIn = Math.min(1, Math.max(0, t / REVEAL.seconds));
@@ -974,6 +1244,7 @@ export default function HeroBackground({ cursor = false }: Props) {
       const easeSlash = 1 - Math.pow(1 - slashIn, 3);
       groundMat.uniforms.uGlobalAlpha.value = easeGround;
       domeMat.uniforms.uGlobalAlpha.value = easeGround;
+      traceAlpha.value = easeGround;
       particleMat.uniforms.uGlobalAlpha.value = easeSlash;
       hatchMat.opacity = easeSlash;
       beamMat.opacity = easeSlash;
@@ -1092,7 +1363,7 @@ export default function HeroBackground({ cursor = false }: Props) {
       }
 
       rendererBack.render(sceneBack, camera);
-      rendererFront.render(sceneFront, camera);
+      rendererFront?.render(sceneFront, camera);
     };
     tick();
 
@@ -1102,6 +1373,9 @@ export default function HeroBackground({ cursor = false }: Props) {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("input", addTap);
+      document.removeEventListener("submit", addTap);
+      document.removeEventListener("pointerdown", onPress);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       [sceneBack, sceneFront].forEach((s) =>
         s.traverse((o) => {
@@ -1115,15 +1389,15 @@ export default function HeroBackground({ cursor = false }: Props) {
       blank.dispose();
       sprite?.dispose();
       rendererBack.dispose();
-      rendererFront.dispose();
+      rendererFront?.dispose();
       rendererBack.domElement.remove();
-      rendererFront.domElement.remove();
+      rendererFront?.domElement.remove();
     };
-  }, []);
+  }, [showSlash]);
 
   return (
     <>
-      <div ref={backRef} aria-hidden className={BACK_CLASS} style={BACK_STYLE} />
+      <div ref={backRef} aria-hidden className={BACK_CLASS} style={showSlash ? BACK_STYLE : WIDE_BACK_STYLE} />
       <div ref={frontRef} aria-hidden className={FRONT_CLASS} />
       {cursor && (
         <div

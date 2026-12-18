@@ -1,5 +1,5 @@
 export const footer = {
-  contacts: [{ label: "Start free", href: "#start" }],
+  contacts: [{ label: "Start free", href: "/signup" }],
   nav: [
     {
       title: "Product",
@@ -20,6 +20,6 @@ export const footer = {
   ],
   legal: {
     copyright: "BugButton. All rights reserved.",
-    links: [{ label: "Start free", href: "#start" }],
+    links: [{ label: "Start free", href: "/signup" }],
   },
 };
