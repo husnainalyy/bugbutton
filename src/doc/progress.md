@@ -100,6 +100,7 @@ Checked with reports sent through the real widget.
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
+- [~] Our own 30 second film for the video slot under the hero (`film/PROMPT.md`, `film/index.html`). Drawn, stills wait for the owner's yes. Until it is rendered, the slot still plays another studio's showreel, which must not ship
 - [x] LND-4, 5 `/docs/install` and `/privacy` (P1)
 
 ## 8. Billing
@@ -119,7 +120,7 @@ Checked with reports sent through the real widget.
 
 - [x] Deployed to Vercel on the owner's own account (`husnainalyy`, project `bugbutton`), 18 Dec: https://bugbutton.vercel.app. Settings are stored for production only, so previews of `dev` have none. Run on the live site: sign-up, connecting the real Lovable page, 12 reports, locks and emails. Stripe reaches the live webhook and the plan changes
 - `main` is still the old landing page, and Vercel puts `main` live on each push to it. Bring `dev` into `main` before anyone pushes there. Until then, deploy with `vercel deploy --prod`
-- [ ] Supabase, Authentication, URL Configuration: add `https://bugbutton.vercel.app/**` and `http://localhost:3000/**`. Without it, Google, GitHub and password reset on the live site end on localhost
+- [~] Supabase sends Google, GitHub and password reset back to the live site, and to localhost while developing (checked 18 Dec). A real Google or GitHub login on the live site is still to be tried by hand
 - [ ] Pay by hand on the live site with the test card. Stripe's payment page did not load in the automated browser, also without our app
 - [ ] The Lovable app still loads the button from localhost. Change its address to the live one
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
