@@ -4,6 +4,7 @@ import { Check, Copy, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
+import { billingPath } from "@/lib/billing/offer";
 import { addSite, deleteReport, deleteSite, rewritePrompt, setReportStatus, updateSite } from "@/lib/dashboard/actions";
 import { emptySiteForm } from "@/lib/dashboard/site-form";
 import { useShell } from "./shell";
@@ -141,7 +142,7 @@ export function SiteForm({ wide = false, site }: SiteFormProps) {
         {state.limitReached ? (
           <p>
             The Free plan covers one site.{" "}
-            <a href="/dashboard/billing" className="app-link">
+            <a href={billingPath("pro", "month")} className="app-link">
               Upgrade to add another
             </a>
           </p>

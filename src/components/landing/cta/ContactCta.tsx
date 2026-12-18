@@ -23,7 +23,7 @@ function ArrowIcon() {
 
 /* A closing panel: one sentence, then two white actions. The primary is a
    solid white pill; the email is a white outline so both stay readable. */
-export function ContactCta() {
+export function ContactCta({ signedIn }: { signedIn: boolean }) {
   const rootRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -67,8 +67,8 @@ export function ContactCta() {
         </div>
 
         <div data-cta-enter className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
-          <Button href={copy.ctaHref} variant="solid">
-            {copy.cta}
+          <Button href={signedIn ? "/dashboard" : copy.ctaHref} variant="solid">
+            {signedIn ? "Your dashboard" : copy.cta}
             <ArrowIcon />
           </Button>
           <Button href={copy.emailHref} variant="outline">

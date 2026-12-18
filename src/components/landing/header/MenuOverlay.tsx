@@ -1,8 +1,10 @@
 "use client";
 
-import { moreNav, primaryNav } from "@/lib/nav";
+import { memberNav, moreNav, primaryNav } from "@/lib/nav";
 
-export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+type Props = { open: boolean; signedIn: boolean; onClose: () => void };
+
+export function MenuOverlay({ open, signedIn, onClose }: Props) {
   if (!open) return null;
 
   return (
@@ -32,7 +34,7 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
         <div className="mt-auto flex flex-wrap items-end justify-between gap-8 pt-12 text-xs tracking-[0.14em] uppercase">
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             <span className="text-white/40">More</span>
-            {moreNav.map((item) => (
+            {(signedIn ? memberNav : moreNav).map((item) => (
               <a key={item.href} href={item.href} className="hover:text-[#20e7b7]" onClick={onClose}>
                 {item.label}
               </a>

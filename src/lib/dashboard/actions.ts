@@ -7,9 +7,7 @@ import { requireClaims } from "@/lib/auth/session";
 import { siteSchema } from "@/lib/dashboard/site-schema";
 import { emptySiteForm, type SiteFormState } from "@/lib/dashboard/site-form";
 import { getReport } from "@/lib/dashboard/data";
-import { readEvidence } from "@/lib/dashboard/evidence";
-import { writeFixPrompt } from "@/lib/prompt/build";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { savePrompt } from "@/lib/prompt/save";
 import { createClient } from "@/lib/supabase/server";
 
 const idSchema = z.string().uuid();
@@ -121,27 +119,7 @@ export async function rewritePrompt(id: string): Promise<string | null> {
   const report = await getReport(id);
   if (!report || report.ai_status === "done") return "This report already has its prompt.";
 
-  const { errors, requests, clicks } = readEvidence(report);
-  const { output, source } = await writeFixPrompt({
-    message: report.message,
-    page_path: report.page_path ?? "/",
-    console_errors: errors,
-    failed_requests: requests,
-    recent_clicks: clicks,
-  });
-
-  // Owners may not write these columns, so the server key does, for this one report.
-  const { error } = await createAdminClient()
-    .from("reports")
-    .update({
-      ai_status: source === "model" ? "done" : "fallback",
-      ai_summary: output.summary,
-      ai_cause: output.likely_cause,
-      fix_prompt: output.fix_prompt,
-    })
-    .eq("id", report.id)
-    .eq("owner_id", report.owner_id);
-
+  const byAi = await savePrompt(report);
   revalidatePath("/dashboard", "layout");
-  return error || source === "template" ? "The AI did not answer. You have the basic prompt for now." : null;
+  return byAi ? null : "The AI did not answer. You have the basic prompt for now.";
 }

@@ -1,0 +1,47 @@
+import type Stripe from "stripe";
+import { z } from "zod";
+import { matchLocks } from "@/lib/billing/reports";
+import type { Report } from "@/lib/dashboard/data";
+import type { PlanId } from "@/lib/plans";
+import { currentSubscription, isOpen } from "@/lib/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Copies what Stripe says now into `subscriptions`. It reads the subscription again instead of
+ * trusting the event, so events that repeat or arrive in the wrong order end in the same place.
+ * Returns the reports that opened.
+ */
+export async function syncPlan(stripe: Stripe, customerId: string): Promise<Report[]> {
+  const admin = createAdminClient();
+  const customer = await stripe.customers.retrieve(customerId);
+  const named = z.string().uuid().safeParse(customer.deleted ? null : customer.metadata.user_id);
+
+  const rows = admin.from("subscriptions").select("user_id, stripe_customer_id");
+  const { data: row, error } = await (named.success
+    ? rows.eq("user_id", named.data)
+    : rows.eq("stripe_customer_id", customerId)
+  ).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!row) return []; // a customer of another app in the same Stripe account, or a deleted user
+
+  const subscription = customer.deleted ? null : await currentSubscription(stripe, customerId);
+  const open = isOpen(subscription);
+  if (!open && row.stripe_customer_id && row.stripe_customer_id !== customerId) return []; // an old customer, they pay as another one
+
+  const plan: PlanId = open ? "pro" : "free";
+  const end = subscription?.items.data[0]?.current_period_end;
+  const saved = await admin
+    .from("subscriptions")
+    .update({
+      plan,
+      status: subscription?.status ?? "none",
+      stripe_customer_id: customerId,
+      stripe_subscription_id: subscription?.id ?? null,
+      current_period_end: end ? new Date(end * 1000).toISOString() : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", row.user_id);
+  if (saved.error) throw new Error(saved.error.message);
+
+  return matchLocks(row.user_id, plan);
+}

@@ -3,12 +3,12 @@ import { cache } from "react";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-export async function redirectIfSignedIn() {
+export async function redirectIfSignedIn(nextPath = "/dashboard") {
   if (!readSupabasePublicEnv()) return;
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (data?.claims) redirect("/dashboard");
+  if (data?.claims) redirect(nextPath);
 }
 
 /** The signed-in user, or a redirect to the login page. Checked once per request. */

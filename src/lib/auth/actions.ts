@@ -61,13 +61,14 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (!parsed.success) return { error: firstIssue(parsed.error), notice: null };
   if (!readSupabasePublicEnv()) return { error: CONFIG_ERROR, notice: null };
 
+  const next = safeNextPath(readField(formData, "next"));
   const origin = await requestOrigin();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
 
@@ -82,9 +83,9 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     };
   }
 
-  if (!data.session) finish("/login?notice=confirm");
+  if (!data.session) finish(`/login?notice=confirm&next=${encodeURIComponent(next)}`);
 
-  finish("/dashboard");
+  finish(next);
 }
 
 export async function requestPasswordReset(

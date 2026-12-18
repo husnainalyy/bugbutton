@@ -25,16 +25,17 @@ const PALETTE: RidgelinePalette = {
 /* The ridge footer takes link columns, so the nav groups, the contact links
    and the legal links all become columns. "Home" is dropped because the logo
    already links there. */
-const COLUMNS: RidgelineColumn[] = [
-  ...copy.nav.map((group) => ({
-    title: group.title,
-    links: group.links.filter((link) => !link.current).map(({ label, href }) => ({ label, href })),
-  })),
-  { title: "Contact", links: copy.contacts.map(({ label, href }) => ({ label, href })) },
-  { title: "Legal", links: copy.legal.links.map(({ label, href }) => ({ label, href })) },
-];
+function columnsFor(signedIn: boolean): RidgelineColumn[] {
+  const own = (links: { label: string; href: string }[]) =>
+    links.map(({ label, href }) => (signedIn && href === "/signup" ? { label: "Your dashboard", href: "/dashboard" } : { label, href }));
+  return [
+    ...copy.nav.map((group) => ({ title: group.title, links: own(group.links.filter((link) => !link.current)) })),
+    { title: "Contact", links: own(copy.contacts) },
+    { title: "Legal", links: own(copy.legal.links) },
+  ];
+}
 
-export function Footer() {
+export function Footer({ signedIn }: { signedIn: boolean }) {
   const year = new Date().getFullYear();
 
   return (
@@ -45,7 +46,7 @@ export function Footer() {
       brandHref="/"
       logo={<Logo className="block h-auto w-[168px]" />}
       tagline=""
-      columns={COLUMNS}
+      columns={columnsFor(signedIn)}
       socials={[]}
       copyright={`© ${year} ${copy.legal.copyright}`}
       credit={null}

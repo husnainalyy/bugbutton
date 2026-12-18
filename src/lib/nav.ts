@@ -23,3 +23,10 @@ export const moreNav: NavItem[] = [
   { number: "", label: "Start free", href: "/signup" },
   { number: "", label: "Pricing", href: "#pricing" },
 ];
+
+/** The same place in the menu, for someone who is signed in. */
+export const memberNav: NavItem[] = [
+  { number: "", label: "Your dashboard", href: "/dashboard" },
+  { number: "", label: "Billing", href: "/dashboard/billing" },
+  { number: "", label: "Pricing", href: "#pricing" },
+];

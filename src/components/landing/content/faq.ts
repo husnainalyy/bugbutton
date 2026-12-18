@@ -28,13 +28,13 @@ export const faq = {
       id: "limit",
       question: "What happens at the free limit?",
       answer:
-        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month, with 500 reports and the badge removed.",
+        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month or $90 a year, with 500 reports and the badge removed.",
     },
     {
       id: "cancel",
       question: "Can I cancel?",
       answer:
-        "Yes. Pro is a monthly subscription. Cancel from the billing portal. At the end of the period the plan returns to Free, and reports over the free limit lock.",
+        "Yes. Pro is paid by the month or by the year. Cancel from the Billing page. At the end of the period the plan returns to Free, and reports over the free limit lock.",
     },
   ],
 };

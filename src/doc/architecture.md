@@ -105,9 +105,7 @@ bugbutton/
 │  │     │  ├─ reports/route.ts        # POST (widget), OPTIONS
 │  │     │  └─ ping/route.ts           # POST, OPTIONS
 │  │     ├─ stripe/
-│  │     │  ├─ checkout/route.ts
-│  │     │  ├─ portal/route.ts
-│  │     │  └─ webhook/route.ts
+│  │     │  └─ webhook/route.ts     # checkout and portal are server actions in lib/billing
 │  │     └─ github/                    # stretch
 │  │        ├─ install/route.ts
 │  │        ├─ callback/route.ts
@@ -195,11 +193,6 @@ create table subscriptions (
   updated_at             timestamptz not null default now()
 );
 
-create table stripe_events (            -- webhook idempotency
-  id          text primary key,
-  received_at timestamptz not null default now()
-);
-
 create table rate_limits (
   key          text not null,
   window_start timestamptz not null,
@@ -274,7 +267,6 @@ alter table sites         enable row level security;
 alter table reports       enable row level security;
 alter table subscriptions enable row level security;
 alter table rate_limits   enable row level security;   -- no policies: service role only
-alter table stripe_events enable row level security;   -- no policies: service role only
 
 create policy sites_owner_all on sites for all
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
@@ -367,13 +359,14 @@ If the call fails, times out at 20 seconds, returns invalid JSON, or the daily b
 
 ### 6.4 Checkout and webhook (journey G)
 
-1. `POST /api/stripe/checkout` (logged-in user): find or create the Stripe customer, create a Checkout Session (`mode: 'subscription'`, price `STRIPE_PRICE_PRO`, `success_url` and `cancel_url` back to `/dashboard/billing`), return the URL.
-2. User pays with a test card.
-3. Stripe calls `POST /api/stripe/webhook`. Read the **raw body**, verify the signature with `STRIPE_WEBHOOK_SECRET`. Insert the event id into `stripe_events`; if it already exists, return 200 and stop.
-4. Handle: `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`. Update `subscriptions` (plan, status, period end).
-5. On a move to Pro: unlock this month's locked reports (`locked = false`, `ai_status = 'pending'`) and generate prompts for up to 50 of them.
-6. `POST /api/stripe/portal` returns a Customer Portal URL.
-7. Billing page: after return, read the plan from the database. If the webhook is slower than the redirect, show "Confirming payment..." and poll for up to 15 seconds.
+1. The button calls the server action `startCheckout` (`src/lib/billing/actions.ts`). It finds or creates the Stripe customer (`metadata.user_id`), closes other open payment pages, creates a Checkout Session (`mode: 'subscription'`, monthly or yearly price) and goes there. An owner who already pays goes to the portal instead.
+2. Prices are found by lookup key (`bugbutton_pro_month`, `bugbutton_pro_year`). `npm run stripe:setup` creates the product, both prices and the portal settings from `plans.ts`. It is safe to run again, and refuses a live key.
+3. User pays with a test card and returns to `/dashboard/billing?paid=1`.
+4. Stripe calls `POST /api/stripe/webhook`. Read the **raw body**, verify the signature with `STRIPE_WEBHOOK_SECRET`.
+5. On `checkout.session.completed`, `customer.subscription.created|updated|deleted` and `invoice.payment_failed`, read the subscription from Stripe again and copy it into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no `stripe_events` table.
+6. `active`, `trialing` and `past_due` are Pro. Everything else is Free. Locks then follow the plan (`src/lib/billing/reports.ts`). Reports that open without a prompt get one, up to 50, after the webhook has answered.
+7. `openPortal` opens the Customer Portal: manage, switch between monthly and yearly, or cancel at the end of the period.
+8. Billing page: the plan comes from the database, the payment details from Stripe. If the webhook is slower than the redirect, show "Confirming payment..." and look again for up to 15 seconds.
 
 Local testing: Stripe CLI `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
@@ -442,7 +435,6 @@ OPENAI_MODEL=                     # choose a small, cheap model
 DEMO_DAILY_CAP=300
 STRIPE_SECRET_KEY=                # test mode, server only
 STRIPE_WEBHOOK_SECRET=
-STRIPE_PRICE_PRO=                 # price id from the Stripe test dashboard
 RESEND_API_KEY=                   # optional
 RESEND_FROM=                      # optional, needs a verified domain
 # stretch
@@ -473,7 +465,7 @@ Only `NEXT_PUBLIC_` values may reach the browser. Use your own accounts and proj
 ## 11. Deployment
 
 1. Create the Supabase project. Run migrations. Create the `screenshots` bucket (private). Turn off email confirmation. Add the Vercel URL to the allowed redirect URLs.
-2. Create the Stripe test product and the $9 monthly price. Add the webhook endpoint for the Vercel URL. Copy the signing secret.
+2. Run `npm run stripe:setup` with the test key. Add the webhook endpoint for the Vercel URL. Copy the signing secret.
 3. Import the repo into Vercel. Add all env vars. Deploy.
 4. Set Google OAuth to "In production" if using Google sign-in.
 5. Resend: only if a domain is verified.
