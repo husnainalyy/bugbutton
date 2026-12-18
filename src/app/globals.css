@@ -1,0 +1,280 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Our colour scheme, mapped onto the shadcn tokens so shadcn components use it too. */
+:root {
+  --accent: #00ffc2;
+  --accent-muted: #20e7b7;
+  --ease-soft: cubic-bezier(0.18, 1, 0.32, 1);
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f7f7;
+  --secondary-foreground: #000000;
+  --muted: #f7f7f7;
+  --muted-foreground: rgb(0 0 0 / 50%);
+  --accent-foreground: #000000;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #d2d2d2;
+  --input: #d2d2d2;
+  --ring: #000000;
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 5px;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --animate-accordion-down: accordion-open 0.5s cubic-bezier(0.18, 1, 0.32, 1);
+  --animate-accordion-up: accordion-close 0.5s cubic-bezier(0.18, 1, 0.32, 1);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The FAQ accordion's open and close animations. */
+@keyframes accordion-open {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-close {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #20e7b7;
+  color: #000;
+}
+
+/* PLAY marquee inside the custom cursor (nk: custom-cursor-play-marquee). */
+@keyframes custom-cursor-play-marquee {
+  to {
+    transform: translate(-50%);
+  }
+}
+
+.custom-cursor-play-track {
+  animation: custom-cursor-play-marquee var(--custom-cursor-play-duration, 12s) linear infinite;
+}
+
+.custom-cursor-play-track-reverse {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor-play-track {
+    animation: none;
+  }
+}
+
+/* Integrations story: pinned on desktop, stacked otherwise. */
+@media (min-width: 1024px) {
+  [data-integrations-pin] .js-int-pin {
+    box-sizing: border-box;
+    height: 100svh;
+    padding-top: 120px;
+  }
+
+  [data-integrations-pin] .js-int-frame {
+    height: min(760px, calc(100svh - 160px));
+  }
+
+  [data-integrations-pin] .js-int-step {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  /* Copy sits high on the left, a little above the frame. The diagram is centered. */
+  [data-integrations-pin] .js-int-copy {
+    position: absolute;
+    top: -18px;
+    left: 0;
+    z-index: 2;
+  }
+
+  [data-integrations-pin] .js-int-diagram {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  /* The hub of the first step stays put. Later steps only swap the copy and the pieces around it. */
+  [data-integrations-pin] .js-int-step:not(:first-child) .js-int-copy,
+  [data-integrations-pin] .js-int-step:not(:first-child) .js-int-around,
+  [data-integrations-pin] .js-int-step:not(:first-child) .js-int-hub {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Dot travels from a side circle into the hub, matching Voyc's 1.6s flow. */
+@keyframes int-flow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  }
+}
+
+.int-flow-dot {
+  animation: int-flow 1.6s cubic-bezier(0.645, 0.045, 0.355, 1) 0.95s infinite;
+}
+
+/* Each dot runs its own line at its own speed, so the four never share a spot. */
+@keyframes int-relay {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px)), -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -50%);
+  }
+}
+
+.int-relay-dot {
+  animation: int-relay var(--dur, 1.8s) cubic-bezier(0.645, 0.045, 0.355, 1) var(--delay, 0s) infinite;
+}
+
+@keyframes int-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.int-breathe {
+  animation: int-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes int-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.int-float {
+  animation: int-float 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .int-flow-dot,
+  .int-relay-dot {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .int-breathe,
+  .int-float {
+    animation: none;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
