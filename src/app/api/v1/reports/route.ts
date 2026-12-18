@@ -26,12 +26,19 @@ function visitorOf(request: Request): string {
   return createHash("sha256").update(address).digest("hex").slice(0, 24);
 }
 
-async function usedThisMonth(admin: Admin, ownerId: string): Promise<number> {
-  const { count, error } = await admin
+/**
+ * How many reports the owner got this month, up to and including this ticket number.
+ * No `head: true` here: when many reports come in at once, it made the database API drop other requests.
+ */
+async function usedThisMonth(admin: Admin, ownerId: string, upTo?: number): Promise<number> {
+  let query = admin
     .from("reports")
-    .select("id", { count: "exact", head: true })
+    .select("id", { count: "exact" })
     .eq("owner_id", ownerId)
-    .gte("created_at", monthStart().toISOString());
+    .gte("created_at", monthStart().toISOString())
+    .limit(1);
+  if (upTo !== undefined) query = query.lte("ticket_no", upTo);
+  const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;
 }
@@ -66,7 +73,7 @@ async function save(admin: Admin, site: WidgetSite, payload: Payload, form: Form
     savePicture(admin, folder, "added-2", form.get("picture2")),
   ]);
   const limit = PLANS[plan].reportsPerMonth;
-  const locked = used >= limit;
+  const lockedAtOnce = used >= limit;
   const { data, error } = await admin
     .from("reports")
     .insert({
@@ -76,13 +83,23 @@ async function save(admin: Admin, site: WidgetSite, payload: Payload, form: Form
       ...rowOf(payload, request),
       screenshot_path: shot,
       attachment_paths: added.filter((path) => path !== null),
-      locked,
+      locked: lockedAtOnce,
       ai_status: "pending", // a locked report gets its prompt when it opens
     })
     .select("*")
     .single();
   if (error) throw new Error(error.message);
-  return { report: data, plan, filledPlan: used + 1 === limit };
+  if (lockedAtOnce) return { report: data, plan, filledPlan: false };
+
+  // Reports that came in at the same moment all counted the same number before they were saved.
+  // The database gives out ticket numbers one by one, so now each one knows its real place.
+  const place = await usedThisMonth(admin, site.owner_id, data.ticket_no);
+  const locked = place > limit;
+  if (locked) {
+    const { error: lockError } = await admin.from("reports").update({ locked }).eq("id", id);
+    if (lockError) throw new Error(lockError.message);
+  }
+  return { report: { ...data, locked }, plan, filledPlan: place === limit };
 }
 
 /** A visitor's report. Public, so everything in it is checked, cut and cleaned first. */
