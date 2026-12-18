@@ -97,6 +97,7 @@ export function templatePrompt(input: ReportInput, target?: PromptTarget): FixOu
   const lines = [
     visitor,
     evidence.length > 0 ? `Evidence: ${evidence.join(" | ")}` : "No console error and no failed request were captured.",
+    input.picked_element ? `The visitor pointed at: ${scrub(input.picked_element)}.` : "",
     clicks.length > 0 ? `Recent clicks: ${clicks.join(", ")}.` : "",
     severe[0]?.path ? `Read the server logs for ${severe[0].path} first.` : "",
     thin ? "Add logging first, then collect another report." : "Inspect the relevant code before changing anything.",

@@ -180,25 +180,28 @@ function OrbitDiagram() {
   const edge = ORBIT_R - NODE / 2;
   return (
     <>
-    <div className="relative mx-auto size-[500px] lg:hidden">
-      <svg className="absolute inset-0 size-full text-[#868686]" viewBox={`0 0 ${ORBIT_STAGE} ${ORBIT_STAGE}`} aria-hidden="true">
-        {ORBIT.map((item) => (
-          <line key={item.id} x1={center} y1={center} x2={center + item.x * edge} y2={center + item.y * edge} stroke="currentColor" strokeWidth="1" />
-        ))}
-      </svg>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-        <Hub size={HUB} />
-      </div>
-      {ORBIT.map((item) => (
-        <div
-          key={item.id}
-          aria-label={item.label}
-          className="absolute grid size-[76px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-black/10 bg-white text-black"
-          style={{ left: center + item.x * ORBIT_R, top: center + item.y * ORBIT_R }}
-        >
-          {item.node}
+    {/* The drawing is 500px wide. On phones it is made smaller, or the whole page scrolls sideways. */}
+    <div className="mx-auto size-[330px] sm:size-[500px] lg:hidden">
+      <div className="relative size-[500px] origin-top-left scale-[0.66] sm:scale-100">
+        <svg className="absolute inset-0 size-full text-[#868686]" viewBox={`0 0 ${ORBIT_STAGE} ${ORBIT_STAGE}`} aria-hidden="true">
+          {ORBIT.map((item) => (
+            <line key={item.id} x1={center} y1={center} x2={center + item.x * edge} y2={center + item.y * edge} stroke="currentColor" strokeWidth="1" />
+          ))}
+        </svg>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <Hub size={HUB} />
         </div>
-      ))}
+        {ORBIT.map((item) => (
+          <div
+            key={item.id}
+            aria-label={item.label}
+            className="absolute grid size-[76px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-black/10 bg-white text-black"
+            style={{ left: center + item.x * ORBIT_R, top: center + item.y * ORBIT_R }}
+          >
+            {item.node}
+          </div>
+        ))}
+      </div>
     </div>
     <div className="js-int-hub absolute left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" style={{ top: HUB_TOP }}>
       <Hub size={HUB} />

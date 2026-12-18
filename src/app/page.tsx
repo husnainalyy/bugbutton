@@ -5,25 +5,30 @@ import { StatementSection } from "@/components/landing/statement/StatementSectio
 import { ImpactSection } from "@/components/landing/impact/ImpactSection";
 import { IntegrationsSection } from "@/components/landing/integrations/IntegrationsSection";
 import { VoicesSection } from "@/components/landing/voices/VoicesSection";
+import { PricingSection } from "@/components/landing/pricing/PricingSection";
 import { LandingFaq } from "@/components/landing/faq/LandingFaq";
 import { ContactCta } from "@/components/landing/cta/ContactCta";
 import { Footer } from "@/components/landing/footer/Footer";
+import { getViewer } from "@/lib/auth/viewer";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const viewer = await getViewer();
+
   return (
     <>
-      <Header />
+      <Header initials={viewer?.initials ?? null} />
       <main>
-        <Hero />
+        <Hero signedIn={viewer !== null} />
         <LogoMarquee />
         <StatementSection />
         <ImpactSection />
         <IntegrationsSection />
         <VoicesSection />
-        <LandingFaq />
-        <ContactCta />
+        <PricingSection owner={viewer ? { plan: viewer.plan, paid: "unknown" } : null} />
+        <LandingFaq signedIn={viewer !== null} />
+        <ContactCta signedIn={viewer !== null} />
       </main>
-      <Footer />
+      <Footer signedIn={viewer !== null} />
     </>
   );
 }

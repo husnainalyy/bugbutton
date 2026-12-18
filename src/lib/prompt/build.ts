@@ -26,6 +26,9 @@ The reader will paste this into Lovable's chat. Describe the change. Do not ask 
 The prompt will be pasted into Lovable, Cursor, Bolt, or v0.`;
 }
 
+/** Used when OPENAI_MODEL is not set. */
+const DEFAULT_MODEL = "gpt-5.4-mini";
+
 export type PromptDeps = {
   apiKey?: string;
   model?: string;
@@ -43,8 +46,7 @@ function reportPayload(input: ReportInput): string {
 async function fromModel(input: ReportInput, deps: PromptDeps): Promise<FixOutput | null> {
   const apiKey = deps.apiKey;
   if (!apiKey) return null;
-  const model = deps.model || process.env.OPENAI_MODEL;
-  if (!model) return null;
+  const model = deps.model || process.env.OPENAI_MODEL || DEFAULT_MODEL;
 
   const call = deps.fetchImpl ?? fetch;
   const response = await call("https://api.openai.com/v1/chat/completions", {
@@ -56,7 +58,6 @@ async function fromModel(input: ReportInput, deps: PromptDeps): Promise<FixOutpu
     },
     body: JSON.stringify({
       model,
-      temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt(deps.target) },
@@ -78,21 +79,27 @@ async function fromModel(input: ReportInput, deps: PromptDeps): Promise<FixOutpu
   }
 }
 
+export type WrittenPrompt = { output: FixOutput; source: "model" | "template" };
+
 /**
- * The one function the ingest route and the eval both call.
+ * The one path the ingest route, the dashboard and the eval all use.
  * No key, a failed call, or invalid JSON falls back to the template.
  */
-export async function generateFixPrompt(input: ReportInput, deps: PromptDeps = {}): Promise<FixOutput> {
+export async function writeFixPrompt(input: ReportInput, deps: PromptDeps = {}): Promise<WrittenPrompt> {
   if (!deps.templateOnly) {
     try {
       const generated = await fromModel(input, {
         ...deps,
         apiKey: deps.apiKey ?? process.env.OPENAI_API_KEY,
       });
-      if (generated) return generated;
+      if (generated) return { output: generated, source: "model" };
     } catch {
       // Fall through to the template. The product still has to answer.
     }
   }
-  return templatePrompt(input, deps.target);
+  return { output: templatePrompt(input, deps.target), source: "template" };
+}
+
+export async function generateFixPrompt(input: ReportInput, deps: PromptDeps = {}): Promise<FixOutput> {
+  return (await writeFixPrompt(input, deps)).output;
 }

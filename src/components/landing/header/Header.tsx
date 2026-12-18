@@ -11,7 +11,8 @@ import { MenuOverlay } from "./MenuOverlay";
 /* Past this point the header slides away on scroll down and returns on scroll up. */
 const HIDE_AFTER = 140;
 
-export function Header() {
+/** `initials` is null for a visitor. A signed-in person gets their avatar instead of the sign-up links. */
+export function Header({ initials }: { initials: string | null }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -90,9 +91,33 @@ export function Header() {
           </nav>
 
           <div className="flex items-center justify-end justify-self-end gap-6">
-            <Button href="#start" variant="nav" className="hidden sm:inline-flex">
-              Start free
-            </Button>
+            {initials !== null ? (
+              <Link
+                href="/dashboard"
+                aria-label="Your dashboard"
+                className="group pointer-events-auto flex min-h-11 items-center gap-3 text-[16px] leading-none font-bold tracking-[-0.02em] uppercase"
+              >
+                <span className="hidden group-hover:opacity-80 sm:inline">Dashboard</span>
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 place-items-center rounded-full bg-accent-muted text-[14px] text-black ring-accent-muted ring-offset-2 transition-shadow duration-300 group-hover:ring-2"
+                >
+                  {initials}
+                </span>
+              </Link>
+            ) : (
+              <>
+                <a
+                  href="/login"
+                  className="pointer-events-auto hidden text-[16px] leading-none font-bold tracking-[-0.02em] uppercase hover:opacity-80 sm:inline-flex"
+                >
+                  Log in
+                </a>
+                <Button href="/signup" variant="nav" className="hidden sm:inline-flex">
+                  Start free
+                </Button>
+              </>
+            )}
             <Button
               variant="nav"
               className={scrolled ? "inline-flex" : "inline-flex lg:hidden"}
@@ -106,7 +131,7 @@ export function Header() {
           </div>
         </div>
       </header>
-      <MenuOverlay open={open} onClose={() => setOpen(false)} />
+      <MenuOverlay open={open} signedIn={initials !== null} onClose={() => setOpen(false)} />
     </>
   );
 }

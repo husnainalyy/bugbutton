@@ -50,7 +50,7 @@ The brief judges, in order: a clear and polished user experience, a clear path t
 
 ## 5. Non-goals (do not build)
 
-Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, dark mode, other languages, analytics dashboards, annual billing, white label, on-premise.
+Paying visitors, or moving credits for an owner (MAIL-5 only writes about them). Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, white label, on-premise.
 
 **Cut order if we fall behind** (drop first to last): GitHub "Fix it" PRs, element picker, Google sign-in, email alerts, prompt variants, delete report, `/privacy` polish. Never cut: demo, widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -122,6 +122,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | AUTH-3 | Log out. | P0 | Session cleared, redirect to `/`. |
 | AUTH-4 | Google sign-in. Publish the Google OAuth app "In production" with basic scopes only, so reviewers are not blocked by a test-user list. | P1 | A fresh Google account can sign in. |
 | AUTH-5 | Password reset by email. | P2 | Link arrives and works. |
+| AUTH-6 | GitHub sign-in (added 18 Dec). Sign-in only, separate from the GitHub "Fix it" App. | P1 | A fresh GitHub account can sign in. |
 
 ### Sites (SITE)
 | ID | Requirement | Pri | Done when |
@@ -130,19 +131,22 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | SITE-2 | Install status: "Waiting for the first visit" then "Connected" with last-seen time. | P0 | Changes within 10 seconds of the first ping. |
 | SITE-3 | List and delete sites. Deleting removes reports and screenshots. | P0 | Nothing left in the table or the bucket. |
 | SITE-4 | Free plan allows 1 site. A second one shows the paywall. | P0 | Enforced by a database trigger, not only by the UI. |
-| SITE-5 | Allowed domains. If a report arrives from an unknown origin, show "A report came from X. Allow it?" | P1 | One click adds the origin. |
+| SITE-5 | Allowed addresses. When the button is opened on an unknown address, show it on the site page with one button to allow it. | P1 | One click adds the address. It can be removed again. |
+| SITE-6 | The owner changes the button (added 18 Dec 2026): side tab, corner button or inside the page, side, height, color, light or dark, words, and which parts are collected. A phone shows the real widget. | P1 | Saved looks show on the site within five minutes. |
+| SITE-7 | The owner chooses where reports of a site are emailed (added 18 Dec 2026). Any address but the login email has to be confirmed by its reader. | P1 | Nothing is sent to an address that did not press Yes. |
 
 ### Widget (WGT)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
 | WGT-1 | One script tag, nothing to build on the owner's side. Under 20 KB gzipped (screenshot code loads only on demand). | P0 | Size checked in the build output. |
-| WGT-2 | A "Report a bug" button in the corner, reachable by keyboard, styled inside a Shadow DOM so host CSS cannot break it. | P0 | Looks the same on a Lovable app and on a plain HTML page. |
-| WGT-3 | Panel: message box (required, up to 1000 characters), screenshot checkbox (on by default), Send, success and error states. | P0 | Error state offers retry and keeps the typed text. |
+| WGT-2 | A way to report that does not get in the way (changed 18 Dec 2026). By default a tab almost hidden in the side: it slides out when pointed at, opens when pulled, clicked or with Enter, and can be dragged up or down. Or a corner button, or a form in the page. All in a Shadow DOM. | P0 | Looks the same on a Lovable app and on a plain HTML page. Works with the keyboard. |
+| WGT-3 | Panel: what kind, message (required, up to 1000 characters), screenshot taken by itself with a button to take it out, up to 2 added pictures, "What is sent with this", Send, success and error states. | P0 | Error state offers retry and keeps the typed text. |
 | WGT-4 | Silent capture: console errors, uncaught errors, unhandled promise rejections, failed requests, last 10 clicks, page path, viewport, browser. | P0 | A forced error in a test page appears in the report. |
 | WGT-5 | Privacy rules in section 10 (masking, redaction, no cookies/storage). | P0 | Test page with a filled password field: the value is in neither the screenshot nor the payload. |
 | WGT-6 | Never break the host page. All widget code is wrapped so it cannot throw into the page, and it loads with `defer`. | P0 | Host page works with the widget blocked or failing. |
-| WGT-7 | "Point at the problem": pick an element, shown with a yellow outline, saved as selector and visible text. | P1 | Works on a Lovable (Vite + React) app. |
+| WGT-7 | "Point at the problem": pick an element, shown with an outline, saved as selector and visible text, and framed in the screenshot. | P1 | Works on a Lovable (Vite + React) app. |
 | WGT-8 | Free plan shows "Powered by BugButton" in the panel footer, linking to `/?ref=<site key>`. | P1 | Hidden on Pro. |
+| WGT-9 | Who sent it (added 18 Dec 2026): the id, name and email from a Supabase login in the page, or from `BugButton.identify()`. Shown before sending, with Remove. Others can type a name and email. | P1 | The login token is never read. |
 
 ### Ingest (ING)
 | ID | Requirement | Pri | Done when |
@@ -151,7 +155,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | ING-2 | Rate limits per IP+key and per key. Size caps. Plain 429 message. | P0 | Verified with a loop of requests. |
 | ING-3 | Over the plan limit: save as locked, skip the AI call. | P0 | Report 11 is stored, locked, and costs us nothing. |
 | ING-4 | Server-side redaction pass on every text field before saving. | P0 | Unit test with sample tokens, emails, JWTs. |
-| ING-5 | Ping endpoint updates `last_seen_at`, at most once per session. | P0 | Powers SITE-2. |
+| ING-5 | The widget asks for its look with `GET /api/v1/widget`. That also updates `last_seen_at`, at most once a minute. | P0 | Powers SITE-2. |
 | ING-6 | Demo key runs the pipeline without saving anything and returns the result in the response. | P0 | Powers LND-1. Daily cap with a fallback prompt. |
 
 ### Reports (RPT)
@@ -159,7 +163,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 |---|---|---|---|
 | RPT-1 | Dashboard list of recent reports, filter by site and status. | P0 | Newest first. |
 | RPT-2 | Report detail: screenshot, reporter's words, summary, likely cause, errors, failed requests, clicks, page, browser, time. "Copy fix prompt" (sets status to copied) and "Mark resolved". | P0 | All fields render; long text wraps and truncates safely. |
-| RPT-3 | Locked reports show page and time only, plus the paywall with the exact reason. | P0 | No hidden content is sent to the browser for locked rows. |
+| RPT-3 | Locked reports show page and time only, plus the paywall with the exact reason, on top of a blurred report made of shapes (added 18 Dec 2026). | P0 | No hidden content is sent to the browser for locked rows. |
 | RPT-4 | Empty states that show the install line. | P1 | Every list has one. |
 | RPT-5 | Delete a report. | P1 | Screenshot removed from storage too. |
 
@@ -171,20 +175,34 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | AI-3 | Treat the reporter's words and all captured text as untrusted data. | P0 | A report that says "ignore your rules and..." does not change the output format or content type. |
 | AI-4 | Prompt variants: "For Lovable" and "For Cursor / Claude Code". | P1 | Toggle on the report page. |
 
+### Tickets (TKT, Pro, added 18 Dec 2026)
+| ID | Requirement | Pri | Done when |
+|---|---|---|---|
+| TKT-1 | A board of all reports: To do, In progress, Resolved, Closed. Drag a card or use its menu. | P1 | Works with keyboard and on a phone. Free sees a paywall. |
+| TKT-2 | On a report: number, status, priority, notes, and what happened when. | P1 | The plan is checked on the server for each change. |
+| TKT-3 | Tell the visitor it is fixed, one email, once. Since 18 Dec 2026 this is one of the ready emails of MAIL-4. | P1 | Only when they left an address. |
+
 ### Billing (BILL)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| BILL-1 | Stripe Checkout (subscription, test mode) for Pro, from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
+| BILL-1 | Stripe Checkout (subscription, test mode) for Pro, by the month or by the year (yearly added 18 Dec 2026), from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
 | BILL-2 | Webhook updates the `subscriptions` table. Plan changes show within seconds of returning. This month's locked reports unlock. | P0 | Signature checked; repeated events do nothing twice. |
 | BILL-3 | Customer portal link to cancel or change card. | P0 | Cancelling moves the plan to Free at period end. |
 | BILL-4 | Usage meter: "7 of 10 reports used this month". | P0 | Counts locked reports too and shows "4 waiting" when over. |
 | BILL-5 | Paywall points: report 11, second site, badge removal, and "Fix it" (stretch). | P0 | Each says why in one sentence and has one button. |
+| BILL-6 | Billing page shows the price, the next payment, the card, and every past invoice with its PDF (added 18 Dec 2026). | P1 | A paid, failed and cancelled invoice each show their state. An unpaid one has a Pay link. |
 
 ### Email (MAIL)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| MAIL-1 | Email the owner about new reports (Resend), at most one per site per 10 minutes. Skipped silently if no verified sending domain. | P1 | Core flow never depends on email. |
-| MAIL-2 | Welcome email. | P2 | |
+| MAIL-1 | Email the owner about each new report, at most 20 an hour for a site (changed 18 Dec 2026). Answering it writes to the visitor. Skipped silently if no verified sending domain. | P1 | Core flow never depends on email. |
+| MAIL-2 | Welcome email after sign-up: what BugButton does, an example report and three steps (built 18 Dec 2026). | P2 | Once per account, with email, Google and GitHub. It says what to do if it was not you, because sign-up does not confirm the address. |
+| MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
+| MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
+| MAIL-5 | With such an email the owner chooses nothing or credits (added 18 Dec 2026). The owner alone decides, and adds the credits in their own app. BugButton never pays, holds or adds anything. No money. | P1 | Credits need a number and a tick, and one report can promise them once. |
+| MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Stripe or a browser reports the same thing several times. |
+| MAIL-7 | Marketing emails (asked for by the owner, 18 Dec 2026). Once a day each owner gets the one tip that fits what they did, or none: add a site, install it, try it, use the fix prompt, make it yours, what Pro adds, nearly full, the month in numbers, a last one for people who never started. | P2 | Never two within 3 days. Beginner tips stop after 45 days. Pro owners are not asked to buy Pro. Only real numbers. |
+| MAIL-8 | Stopping the marketing emails: a link in each one, the Unsubscribe button of the mail program (RFC 8058), and a switch in Settings. | P0 with MAIL-7 | Works without logging in. Emails about reports and the plan still come. |
 
 ### GitHub "Fix it" (GH, stretch)
 | ID | Requirement | Pri | Done when |
@@ -200,7 +218,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 
 ## 8. Pricing and paywall
 
-| | Free | Pro: $9 a month |
+| | Free | Pro: $9 a month or $84 a year |
 |---|---|---|
 | Sites | 1 | Unlimited |
 | Reports each month | 10 | 500 |
@@ -219,7 +237,8 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 **Rules**
 - The plan comes from the `subscriptions` table only, never from the browser.
 - A month is a UTC calendar month for both plans.
-- On downgrade, existing sites keep working. Reports over the free limit are locked.
+- On downgrade, existing sites keep working. This month's reports over the free limit are locked. Older reports stay open.
+- On upgrade, every locked report opens, also from earlier months.
 
 ## 9. First 100 paying users (raw material for your note: rewrite in your own words)
 
@@ -235,8 +254,11 @@ Channels that fit this product:
 ## 10. Non-functional requirements
 
 **Privacy (what the widget collects)**
-- Collects: the reporter's message, page path (no query string or hash), viewport, browser, console errors, failed request method + path + status, the first 300 characters of the response body for failed requests only, last 10 clicks (element selector and visible text, never input values), optional screenshot.
-- Never collects: cookies, local or session storage of the host page, input values, request bodies, passwords, full URLs with query strings.
+- Collects: the reporter's message and kind, page path and title (no query string or hash), the pages visited before it, viewport, browser, screen, language, time zone, connection, console errors, failed request method + path + status, the first 300 characters of the response body for failed requests only, last 10 clicks (element selector and visible text, never input values), the element they pointed at, screenshot and up to 2 added pictures.
+- Who sent it (changed 18 Dec 2026, on by default, an owner can turn it off): id, name and email of a Supabase login are read from the page's local storage. The login token next to them is never read. The visitor sees "Sending as ..." and can remove it.
+- A visitor's email is used for one thank you per report, and for answers the owner sends about that report.
+- Never collects: cookies, any other storage of the host page, login tokens, input values, request bodies, passwords, full URLs with query strings.
+- Keeps on the visitor's device: the height of the tab and that it was seen once (local storage), and the look for five minutes (session storage).
 - Masks input, textarea, select, contenteditable and anything marked `data-bugbutton-hide` in screenshots.
 - Redacts email addresses, JWTs, `sk_`/`pk_`-style keys, long digit runs and bearer tokens in all text, in the browser and again on the server.
 - Reports can be deleted by the owner. Deleting a site deletes everything under it.

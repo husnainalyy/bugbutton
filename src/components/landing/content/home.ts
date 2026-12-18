@@ -8,7 +8,7 @@ export const home = {
     paragraph:
       "One line of code adds a Report a bug button to your Lovable, Cursor, Bolt or v0 app. Each report comes with a screenshot, the errors, and a prompt you can paste into your AI builder.",
     cta: "Start free",
-    ctaHref: "#start",
+    ctaHref: "/signup",
   },
   marquee: {
     label: "One script. The tools you already build with.",
