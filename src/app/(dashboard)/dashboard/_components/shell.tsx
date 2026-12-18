@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -11,7 +12,8 @@ type ShellValue = {
   theme: Theme;
   /** `from` is where the circle opens. */
   setTheme: (next: Theme, from?: HTMLElement | null) => void;
-  toast: (text: string) => void;
+  /** With `href` it stays longer and can be opened. */
+  toast: (text: string, href?: string) => void;
 };
 
 const ShellContext = createContext<ShellValue | null>(null);
@@ -50,7 +52,7 @@ function wipe(flip: () => void, from: HTMLElement) {
 export function Shell({ initialTheme, zone, children }: { initialTheme: Theme; zone: string | null; children: ReactNode }) {
   const router = useRouter();
   const [theme, setThemeState] = useState(initialTheme);
-  const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
+  const [toasts, setToasts] = useState<{ id: number; text: string; href?: string }[]>([]);
 
   // Charts are drawn on the server, so it has to know the visitor's time zone.
   useEffect(() => {
@@ -68,10 +70,10 @@ export function Shell({ initialTheme, zone, children }: { initialTheme: Theme; z
     else flip();
   }, []);
 
-  const toast = useCallback((text: string) => {
+  const toast = useCallback((text: string, href?: string) => {
     const id = Date.now() + Math.random();
-    setToasts((list) => [...list.slice(-2), { id, text }]);
-    window.setTimeout(() => setToasts((list) => list.filter((item) => item.id !== id)), 3200);
+    setToasts((list) => [...list.slice(-2), { id, text, href }]);
+    window.setTimeout(() => setToasts((list) => list.filter((item) => item.id !== id)), href ? 9000 : 3200);
   }, []);
 
   return (
@@ -91,7 +93,16 @@ export function Shell({ initialTheme, zone, children }: { initialTheme: Theme; z
               <span className="grid size-[26px] flex-none place-items-center rounded-full bg-accent-muted text-black">
                 <Check size={14} strokeWidth={2.6} aria-hidden="true" />
               </span>
-              {item.text}
+              <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{item.text}</span>
+              {item.href ? (
+                <Link
+                  href={item.href}
+                  className="app-link pointer-events-auto flex-none"
+                  onClick={() => setToasts((list) => list.filter((other) => other.id !== item.id))}
+                >
+                  Open
+                </Link>
+              ) : null}
             </p>
           ))}
         </div>

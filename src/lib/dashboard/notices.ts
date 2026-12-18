@@ -1,4 +1,5 @@
 import type { Account } from "@/lib/dashboard/data";
+import { monthStart } from "@/lib/plans";
 
 export type Notice = {
   id: string;
@@ -11,7 +12,7 @@ export type Notice = {
 
 const SHOWN = 7;
 
-/** Built from what is already loaded. Nothing here is stored except the time of the last "Mark all read". */
+/** Built from what is already loaded. Nothing here is stored except how far the owner has read. */
 export function noticesOf(account: Account): Notice[] {
   const { sites, reports, limits, usedThisMonth, preferences } = account;
   const all: Omit<Notice, "unread">[] = [];
@@ -32,12 +33,15 @@ export function noticesOf(account: Account): Notice[] {
         : { id: `w-${site.id}`, kind: "waiting", text: `${site.name} is waiting for its first visit`, at: site.created_at, href },
     );
   }
-  if (usedThisMonth >= limits.reportsPerMonth && reports[0]) {
+  // Dated by the report that filled the plan, so later reports do not make this look new again.
+  const thisMonth = reports.filter((report) => Date.parse(report.createdAt) >= monthStart().getTime());
+  const filledBy = thisMonth[Math.max(0, thisMonth.length - limits.reportsPerMonth)];
+  if (usedThisMonth >= limits.reportsPerMonth && filledBy) {
     all.push({
       id: "limit",
       kind: "limit",
       text: `You used all ${limits.reportsPerMonth} reports for this month`,
-      at: reports[0].createdAt,
+      at: filledBy.createdAt,
       href: "/dashboard/billing",
     });
   }
