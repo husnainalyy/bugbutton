@@ -28,7 +28,7 @@ export const faq = {
       id: "limit",
       question: "What happens at the free limit?",
       answer:
-        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month or $90 a year, with 500 reports and the badge removed.",
+        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month or $84 a year, with 500 reports and the badge removed.",
     },
     {
       id: "cancel",

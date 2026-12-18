@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "eval": "tsx evals/run.ts",
     "eval:code": "tsx evals/code/run.ts",
-    "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.ts"
+    "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.ts",
+    "stripe:listen": "sh scripts/stripe-listen.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -368,7 +368,7 @@ If the call fails, times out at 20 seconds, returns invalid JSON, or the daily b
 7. `openPortal` opens the Customer Portal: manage, switch between monthly and yearly, or cancel at the end of the period.
 8. Billing page: the plan comes from the database, the payment details from Stripe. If the webhook is slower than the redirect, show "Confirming payment..." and look again for up to 15 seconds.
 
-Local testing: Stripe CLI `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+Local testing: run `npm run stripe:listen` next to `npm run dev`. `STRIPE_WEBHOOK_SECRET` is what `stripe listen --print-secret` prints for the same key.
 
 ### 6.5 GitHub "Fix it" (stretch, P2)
 
