@@ -38,7 +38,7 @@ Section titles step down: impact `40 / 64 / 80px`, the closing panel `40 / 56 / 
 
 ## Shape
 
-Base radius is `5px` (`--radius`). Inputs, the FAQ link focus, and the statement video use it.
+Base radius is `5px` (`--radius`). Inputs, the FAQ link focus, and the statement video use it. The video also has a 1px hairline, because the film is white on a white page.
 
 Pills are `rounded-full`. That includes eyebrows, the header and closing-panel buttons, the loop chips, and the orbit nodes. Do not flatten those into `5px` rectangles. The landing already uses pills.
 
