@@ -2,13 +2,13 @@ import { createHash, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { PLANS, monthStart } from "@/lib/plans";
 import { savePrompt } from "@/lib/prompt/save";
-import { emailOwner } from "@/lib/reports/emails";
+import { emailOwner, thankVisitor } from "@/lib/reports/emails";
 import { payloadSchema, type Payload } from "@/lib/reports/payload";
 import { savePicture } from "@/lib/reports/pictures";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkOrigin, findSite, planOf, preflight, reply, withinLimit, type WidgetSite } from "@/lib/widget/site";
 
-/** The prompt and the email are written after the visitor has their answer. */
+/** The prompt and the emails are written after the visitor has their answer. */
 export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 4_400_000; // what Vercel lets through
@@ -120,6 +120,7 @@ export async function POST(request: Request) {
       Promise.allSettled([
         report.locked ? null : savePrompt(report),
         emailOwner(admin, { site, report, filledPlan: filledPlan && plan === "free" }),
+        thankVisitor(admin, { site, report }),
       ]),
     );
     return reply(202, { sent: true }, origin);

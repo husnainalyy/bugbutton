@@ -22,7 +22,7 @@ function insideOf(plan: PlanId): string[] {
     "The errors, the page and the last clicks",
     "A screenshot of what went wrong",
     "A fix prompt for Lovable, Cursor, Bolt or v0",
-    ...(PLANS[plan].tickets ? ["Tickets with status, priority and notes"] : []),
+    ...(PLANS[plan].tickets ? ["Tickets with status, priority and notes", "Ready emails to visitors, with or without credits"] : []),
   ];
 }
 

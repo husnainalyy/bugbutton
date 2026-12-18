@@ -123,7 +123,7 @@ export function DetailsPane({ report, evidence, siteName }: { report: Report; ev
     ["Scrolled", context.scroll === undefined ? null : `${context.scroll}% down`],
   ];
   return (
-    <Pane i={4} title="Details">
+    <Pane i={5} title="Details">
       <dl className="grid grid-cols-[100px_minmax(0,1fr)] gap-x-4 gap-y-2.5 [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-[color:var(--faint)]">
         {rows.map(([label, value]) =>
           value ? (

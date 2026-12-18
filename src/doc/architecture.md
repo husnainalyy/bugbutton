@@ -327,8 +327,15 @@ Usage for the month (UTC): `count(*) from reports where owner_id = $1 and create
    7. Count this month's reports for the owner. If at or over the plan limit: `locked = true`. The AI is asked when it opens.
    8. Upload the pictures and insert the report (service role).
    9. Answer `202 { sent: true }` with `Access-Control-Allow-Origin` set to the request origin.
-   10. `after()` writes the prompt if not locked, and emails the owner.
+   10. `after()` writes the prompt if not locked, emails the owner, and thanks the visitor if there is an address (MAIL-3).
 3. The dashboard report page polls the report every 2 seconds while `ai_status = 'pending'`, then stops.
+
+### 6.1b Answers to a visitor (MAIL-4, MAIL-5)
+
+1. `src/lib/reports/answers.ts` holds the ready texts and the checks. The form on the report page and the server both use it.
+2. The server action `answerVisitor` reads the plan and the report with the owner's session. Limits: one email in 5 seconds and 5 a day for a report, 50 a day for an owner. "It is fixed" goes out once and only when the report is resolved. Credits can be promised once.
+3. The email is written to `report_events` first (kind `told`: the template and the number of credits on the first line, the text under it), then sent. If Resend refuses it, the entry is taken out again. So no promise goes out without a trace.
+4. Credits are only words in the email. We have no link to the owner's own credit system.
 
 ### 6.2 Demo (journey A)
 

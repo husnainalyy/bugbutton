@@ -1,18 +1,19 @@
 "use client";
 
-import { Send } from "lucide-react";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import type { ReportEventRow } from "@/lib/dashboard/data";
 import { COLUMNS, columnOf, PRIORITIES, STATUS, type ReportPriority, type ReportStatus } from "@/lib/dashboard/status";
-import { addNote, deleteNote, setPriority, setReportStatus, tellVisitor, type Result } from "@/lib/dashboard/ticket-actions";
+import { addNote, deleteNote, setPriority, setReportStatus, type Result } from "@/lib/dashboard/ticket-actions";
+import { creditsLabel, readSent } from "@/lib/reports/answers";
 import { Segmented } from "./segmented";
-import { useShell } from "./shell";
 import { Time } from "./ui";
 
 function storyOf(event: ReportEventRow): string {
   if (event.kind === "status") return `Moved to ${STATUS[event.body as ReportStatus]?.label ?? event.body}`;
   if (event.kind === "priority") return `Priority set to ${PRIORITIES.find((item) => item.id === event.body)?.label ?? event.body}`;
-  return event.kind === "told" ? "Told the visitor it is fixed" : event.body;
+  if (event.kind !== "told") return event.body;
+  const { label, credits } = readSent(event.body);
+  return `Email: ${label}${credits ? `, with ${creditsLabel(credits)}` : ""}`;
 }
 
 type Props = { id: string; status: ReportStatus; priority: ReportPriority; events: ReportEventRow[]; createdAt: string };
@@ -92,35 +93,6 @@ export function TicketPanel({ id, status, priority, events, createdAt }: Props) 
           Save note
         </button>
       </form>
-    </div>
-  );
-}
-
-/** One email, once. */
-export function TellVisitor({ id }: { id: string }) {
-  const { toast } = useShell();
-  const [problem, setProblem] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  return (
-    <div className="grid justify-items-start gap-2">
-      <button
-        type="button"
-        className="app-btn"
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
-            const { error } = await tellVisitor(id);
-            setProblem(error);
-            if (!error) toast("Email sent to the visitor");
-          })
-        }
-      >
-        <Send size={15} aria-hidden="true" />
-        {pending ? "Sending" : "Tell them it is fixed"}
-      </button>
-      <p role="alert" className="app-error empty:hidden">
-        {problem}
-      </p>
     </div>
   );
 }

@@ -84,6 +84,8 @@ Checked with reports sent through the real widget.
 - [x] TKT-1 Ticket board for Pro: To do, In progress, Resolved, Closed. Drag or use the menu
 - [x] TKT-2 Priority, notes and history on a report
 - [x] TKT-3 Tell the visitor it is fixed, once
+- [x] MAIL-4 Answer the visitor with one of six ready emails, words can be changed (Pro)
+- [x] MAIL-5 Nothing or credits, the owner decides. We only send the email, the owner adds the credits. No money
 
 ## 6. AI fix prompt
 
@@ -116,6 +118,7 @@ Checked with reports sent through the real widget.
 
 - [ ] Deploy to Vercel on the owner's own account
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
+- [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3, 4 and 5 were run in a browser with a stand-in for Resend, so a real inbox is not checked
 - [ ] Test on a real Lovable app and a plain HTML page
 - [ ] README, note, Loom, submit
 

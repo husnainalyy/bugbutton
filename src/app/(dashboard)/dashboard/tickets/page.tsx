@@ -10,7 +10,7 @@ const REASONS = [
   "Move each report from To do to In progress, Resolved or Closed",
   "Set a priority, so the worst bug is on top",
   "Keep notes and see what happened when",
-  "Tell the visitor by email when it is fixed",
+  "Answer visitors with ready emails, and tell them about credits if you give some",
 ];
 
 export default async function TicketsPage() {

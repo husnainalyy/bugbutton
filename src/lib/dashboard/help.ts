@@ -74,7 +74,25 @@ export const ARTICLES: Article[] = [
     question: "What are tickets?",
     answer: [
       "On Pro, every report is also a ticket. The Tickets page shows what is to do, in progress, resolved and closed. Drag a ticket to move it.",
-      "On a report you can set a priority, keep notes, and tell the visitor by email that it is fixed.",
+      "On a report you can set a priority, keep notes, and answer the visitor with a ready email.",
+    ],
+  },
+  {
+    id: "answer",
+    topic: "reports",
+    question: "How do I answer the visitor?",
+    answer: [
+      "If they left an email, they get a thank you automatically when the report comes in. That works on every plan.",
+      "On Pro, open the report and go to Answer them. Pick a ready email, change the words if you want, and press Send email. Their answer comes to your inbox.",
+    ],
+  },
+  {
+    id: "credits",
+    topic: "reports",
+    question: "Can I give credits to someone who found a bug?",
+    answer: [
+      "Yes, if you want to. Under Answer them, choose Nothing or Credits. With credits, the email tells them how many are coming.",
+      "BugButton only sends the email. You add the credits in your own app, so the box to tick reminds you. One report can promise credits once.",
     ],
   },
   {
