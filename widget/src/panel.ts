@@ -156,7 +156,7 @@ export function createPanel({ config, badge, root, inline, preview, send, onClos
   const name = h("input", { class: "in", name: "name", autocomplete: "name", maxlength: 80, placeholder: "Your name", "aria-label": "Your name, optional" });
   const email = h("input", { class: "in", name: "email", type: "email", inputmode: "email", autocomplete: "email", maxlength: 254, placeholder: "Your email", "aria-label": "Your email, optional" });
   const contact = h("div", { class: "two" }, name, email);
-  const contactHint = h("p", { class: "hint" }, "Optional. Leave your email if you want an answer.");
+  const contactHint = h("p", { class: "hint" }, "Optional. With an email you get a confirmation, and the owner can write back.");
   const who = h("div", { class: "who" });
 
   function showWho() {

@@ -18,7 +18,7 @@ const SECTIONS: DocSection[] = [
         <Facts
           items={[
             ["Their words", "The message, and whether something broke, looks wrong or is an idea."],
-            ["Name and email", "Only if they fill them in, to get an answer."],
+            ["Name and email", "Only if they fill them in. With an email they get a thank you, and the owner can answer them."],
             [
               "Their account",
               "If they are logged in to the app: their user ID, email and name. The app can pass these on, or the button reads them from the app's Supabase login in the browser. The panel shows it, they can remove it, and the site owner can turn it off.",
@@ -80,7 +80,7 @@ const SECTIONS: DocSection[] = [
         items={[
           ["Supabase", "Stores accounts, reports and pictures. Pictures are private."],
           ["OpenAI", "Writes the fix prompt. It gets the message, page path, errors, failed requests, clicks and the element pointed at. It does not get the name, email, account or pictures."],
-          ["Resend", "Sends our emails. The site owner gets new reports, with the message and the visitor's name and email. A visitor who left an email can get one message when it is fixed."],
+          ["Resend", "Sends our emails. The site owner gets new reports, with the message and the visitor's name and email. A visitor who left an email gets a thank you, and the site owner can send them answers about that report."],
           ["Stripe", "Takes payments. Card numbers go to Stripe and never reach us."],
           ["Vercel", "Runs this website and counts visits to it."],
         ]}

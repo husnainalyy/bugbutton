@@ -50,7 +50,7 @@ The brief judges, in order: a clear and polished user experience, a clear path t
 
 ## 5. Non-goals (do not build)
 
-Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, white label, on-premise.
+Paying visitors, or moving credits for an owner (MAIL-5 only writes about them). Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, analytics dashboards, white label, on-premise.
 
 **Cut order if we fall behind** (drop first to last): GitHub "Fix it" PRs, element picker, Google sign-in, email alerts, prompt variants, delete report, `/privacy` polish. Never cut: demo, widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -180,7 +180,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 |---|---|---|---|
 | TKT-1 | A board of all reports: To do, In progress, Resolved, Closed. Drag a card or use its menu. | P1 | Works with keyboard and on a phone. Free sees a paywall. |
 | TKT-2 | On a report: number, status, priority, notes, and what happened when. | P1 | The plan is checked on the server for each change. |
-| TKT-3 | Tell the visitor it is fixed, one email, once. | P1 | Only when they left an address. |
+| TKT-3 | Tell the visitor it is fixed, one email, once. Since 18 Dec 2026 this is one of the ready emails of MAIL-4. | P1 | Only when they left an address. |
 
 ### Billing (BILL)
 | ID | Requirement | Pri | Done when |
@@ -197,6 +197,9 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 |---|---|---|---|
 | MAIL-1 | Email the owner about each new report, at most 20 an hour for a site (changed 18 Dec 2026). Answering it writes to the visitor. Skipped silently if no verified sending domain. | P1 | Core flow never depends on email. |
 | MAIL-2 | Welcome email. | P2 | |
+| MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
+| MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
+| MAIL-5 | With such an email the owner chooses nothing or credits (added 18 Dec 2026). The owner alone decides, and adds the credits in their own app. BugButton never pays, holds or adds anything. No money. | P1 | Credits need a number and a tick, and one report can promise them once. |
 
 ### GitHub "Fix it" (GH, stretch)
 | ID | Requirement | Pri | Done when |
@@ -250,6 +253,7 @@ Channels that fit this product:
 **Privacy (what the widget collects)**
 - Collects: the reporter's message and kind, page path and title (no query string or hash), the pages visited before it, viewport, browser, screen, language, time zone, connection, console errors, failed request method + path + status, the first 300 characters of the response body for failed requests only, last 10 clicks (element selector and visible text, never input values), the element they pointed at, screenshot and up to 2 added pictures.
 - Who sent it (changed 18 Dec 2026, on by default, an owner can turn it off): id, name and email of a Supabase login are read from the page's local storage. The login token next to them is never read. The visitor sees "Sending as ..." and can remove it.
+- A visitor's email is used for one thank you per report, and for answers the owner sends about that report.
 - Never collects: cookies, any other storage of the host page, login tokens, input values, request bodies, passwords, full URLs with query strings.
 - Keeps on the visitor's device: the height of the tab and that it was seen once (local storage), and the look for five minutes (session storage).
 - Masks input, textarea, select, contenteditable and anything marked `data-bugbutton-hide` in screenshots.

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { billingPath } from "@/lib/billing/offer";
 import { getAccount, getReport, getReportEvents } from "@/lib/dashboard/data";
 import { readEvidence } from "@/lib/dashboard/evidence";
 import { KINDS } from "@/lib/dashboard/status";
+import { readSent } from "@/lib/reports/answers";
+import { AnswerVisitor, SentEmails } from "../../_components/answer-visitor";
 import { AutoRefresh, CopyPrompt, DeleteReport, ResolveButton, RewritePrompt } from "../../_components/client";
-import { TellVisitor, TicketPanel } from "../../_components/ticket-panel";
+import { TicketPanel } from "../../_components/ticket-panel";
 import { BackLink, Pane, Paywall, StatusLabel, Time } from "../../_components/ui";
 import { CapturedPane, DetailsPane, PicturesPane } from "./evidence";
 
@@ -35,7 +38,8 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
   const site = account.sites.find((item) => item.id === report.site_id);
   const evidence = readEvidence(report);
   const hasTickets = account.limits.tickets;
-  const events = hasTickets ? await getReportEvents(report.id) : [];
+  const events = await getReportEvents(report.id);
+  const sent = events.filter((event) => event.kind === "told").map((event) => ({ id: event.id, at: event.created_at, ...readSent(event.body) }));
   const { reporter_name: name, reporter_email: email } = report;
 
   return (
@@ -105,24 +109,42 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
                   <p className="app-quiet text-[13px]">They typed this themselves, so it is not checked.</p>
                 )}
                 {email ? (
-                  <div className="flex flex-wrap gap-2">
-                    <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Your report on ${site?.name ?? "our site"}`)}`} className="app-btn">
-                      Write to them
-                    </a>
-                    {hasTickets && report.status === "resolved" && !report.reporter_told_at ? <TellVisitor id={report.id} /> : null}
-                  </div>
-                ) : null}
-                {report.reporter_told_at ? (
-                  <p className="app-quiet text-[13px]">
-                    They got the email that it is fixed. <Time iso={report.reporter_told_at} />
-                  </p>
-                ) : null}
+                  <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Your report on ${site?.name ?? "our site"}`)}`} className="app-btn justify-self-start">
+                    Write from your own inbox
+                  </a>
+                ) : (
+                  <p className="app-quiet text-[13px]">They left no email, so you cannot answer them.</p>
+                )}
               </div>
             ) : (
               <p className="app-quiet">This visitor was not logged in and left no name.</p>
             )}
           </Pane>
-          <Pane i={2} title="In plain words">
+          {email ? (
+            <Pane i={2} title="Answer them">
+              <div className="grid gap-4">
+                {sent.length > 0 ? <SentEmails sent={sent} /> : null}
+                {hasTickets ? (
+                  <AnswerVisitor
+                    id={report.id}
+                    resolved={report.status === "resolved"}
+                    toldFixed={Boolean(report.reporter_told_at)}
+                    sent={sent}
+                    to={email}
+                    answersTo={site?.notify_email ?? account.email}
+                  />
+                ) : (
+                  <p className="app-quiet">
+                    Ready emails, with credits if you want to give some, are part of Pro.{" "}
+                    <Link href={billingPath("pro", "month")} className="app-link text-[color:var(--ink)]">
+                      See Pro
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </Pane>
+          ) : null}
+          <Pane i={3} title="In plain words">
             <div className="grid gap-4 text-[15px]">
               {report.ai_summary ? <p>{report.ai_summary}</p> : null}
               {report.ai_cause ? (
@@ -137,7 +159,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
               </div>
             </div>
           </Pane>
-          <Pane i={3} title="Ticket">
+          <Pane i={4} title="Ticket">
             {hasTickets ? (
               <TicketPanel id={report.id} status={report.status} priority={report.priority} events={events} createdAt={report.created_at} />
             ) : (
