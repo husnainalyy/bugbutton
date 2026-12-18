@@ -109,7 +109,7 @@ If the built landing page and this file disagree, the landing page wins and this
   1. **Header:** wordmark on the left; links "Install guide", "Pricing"; "Log in" as a text link; "Start free" as the one button.
   2. **Hero:** two columns, left-aligned. Left: headline (two lines at most), one short paragraph, one primary button, one text link ("See a real report"). Right: the live demo. On mobile the demo sits under the text.
   3. **How it works:** three numbered steps as a vertical list separated by thin rules, next to the sample report at real size. Not cards.
-  4. **Pricing:** a plain two-column comparison table. Not floating cards.
+  4. **Pricing:** two questions (sites, reports) that lead to Free or Pro, with what you get and the price (`pricing-section-1.tsx`, decided 18 Dec 2026). The dashboard's Billing page uses the same one.
   5. **FAQ:** accordion, five real questions (what is collected, does it work with Lovable, do I need to code, what happens at the limit, can I cancel).
   6. **Footer:** a few links and the privacy link.
 - Draft copy (rewrite freely, keep the style): headline "Visitors report the bug. You paste the fix." Sub: "One line of code adds a Report a bug button to your Lovable, Cursor or Bolt app. Every report arrives with a screenshot, the errors, and a prompt your AI builder can use."

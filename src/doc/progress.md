@@ -34,10 +34,10 @@ The test account is kept until the interview. Its email and password are in `.en
 - [x] A new account sees the full dashboard with made-up numbers, marked "Sample numbers, no site yet" at the top right, until it adds a site
 - [x] Our black, white and mint in the dashboard, light and dark
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
-- [x] Demo data on the test account: 4 sites, 91 made-up reports, Free plan. Dates are fixed, so the "this month" numbers are only full in December 2026
+- [x] Demo data on the test account: 4 made-up sites and 91 made-up reports, plus the owner's real Lovable app (Peachy Calculator). On Pro since 18 Dec, set by hand in the database, not by Stripe. Dates are fixed, so the "this month" numbers are only full in December 2026
 - [x] Settings: name, light or dark, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read. Emails for new reports wait for step 4
-- [x] Site page: figures, reports, install line, and a phone preview of the button. The real widget (step 3) has to match that preview
+- [x] Site page: figures, reports, install line, and a phone preview of the button, on a drawing or on the real site. The real widget (step 3) has to match that preview
 - [x] Help center with search
 - [x] Edit a site, export reports as CSV
 - [x] A lost Supabase connection no longer holds a page: a read is asked again after 4 seconds, a write stops after 15 and is never repeated
@@ -85,7 +85,7 @@ Checked with temporary reports written straight to the database. Real ones need 
 ## 7. Landing demo
 
 - [ ] LND-1, ING-6 Live demo on `/`, no account
-- [~] LND-2 Pricing numbers are on the page, the page does not read them from `plans.ts` yet
+- [x] LND-2 Pricing section: two questions lead to Free or Pro, numbers come from `plans.ts`. The same component is on Billing
 - [ ] LND-3 Example report at real size
 - [ ] LND-4, 5 `/docs/install` and `/privacy` (P1)
 
