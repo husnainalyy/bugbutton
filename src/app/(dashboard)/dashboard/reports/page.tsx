@@ -6,7 +6,7 @@ import { FigureTiles, PageTitle } from "../_components/ui";
 
 export const metadata: Metadata = { title: "Reports · BugButton" };
 
-const FILTERS: Filter[] = ["all", "new", "copied", "resolved", "locked"];
+const FILTERS: Filter[] = ["all", "new", "copied", "in_progress", "resolved", "closed", "locked"];
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -20,7 +20,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const figures = [
     { label: "New", value: newCount, note: "Waiting for you" },
-    { label: "Prompt copied", value: count("copied"), note: "A fix is under way" },
+    { label: "Under way", value: count("copied") + count("in_progress"), note: "Prompt copied or in progress" },
     { label: "Resolved", value: count("resolved"), note: "Marked as fixed" },
     { label: "This month", value: usedThisMonth, note: locked > 0 ? `${locked} locked` : `${limits.reportsPerMonth} included` },
   ];

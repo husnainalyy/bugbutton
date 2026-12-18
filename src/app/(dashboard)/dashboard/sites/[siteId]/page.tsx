@@ -5,16 +5,18 @@ import { notFound } from "next/navigation";
 import { getAccount } from "@/lib/dashboard/data";
 import { relativeTime } from "@/lib/dashboard/format";
 import { scriptTag, tellYourBuilder } from "@/lib/dashboard/install";
+import { readWidgetConfig } from "@/lib/widget/config";
 import { AutoRefresh, DeleteSite, SiteForm } from "../../_components/client";
 import { InstallPane } from "../../_components/install";
 import { ReportsTable } from "../../_components/reports-table";
+import { AddressForm, ExtraAddresses, RefusedVisit } from "../../_components/site-panes";
+import { Studio } from "../../_components/studio";
 import { BackLink, EmptyState, FigureTiles, PageTitle, Pane, SiteStatus } from "../../_components/ui";
-import { WidgetPreview } from "../../_components/widget-preview";
 
 export const metadata: Metadata = { title: "Site · BugButton" };
 
 export default async function SitePage({ params }: { params: Promise<{ siteId: string }> }) {
-  const [{ siteId }, { sites, reports, limits }] = await Promise.all([params, getAccount()]);
+  const [{ siteId }, { sites, reports, limits, email }] = await Promise.all([params, getAccount()]);
   const site = sites.find((item) => item.id === siteId);
   if (!site) notFound();
 
@@ -22,6 +24,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
   const count = (status: string) => own.filter((report) => !report.locked && report.status === status).length;
   const locked = own.filter((report) => report.locked).length;
   const connected = Boolean(site.last_seen_at);
+  const refused = site.last_rejected_origin;
 
   const install = (
     <InstallPane
@@ -57,7 +60,8 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
   const details = (
     <Pane i={2} title="Name and address" className="order-3 xl:col-span-full">
       <SiteForm wide={connected} site={{ id: site.id, name: site.name, url: site.url }} />
-      <p className="app-quiet mt-4">The button only sends reports from this address.</p>
+      <p className="app-quiet mt-4">The button only works on this address{site.allowed_origins.length > 1 ? " and on:" : "."}</p>
+      <ExtraAddresses siteId={site.id} origins={site.allowed_origins.slice(1)} />
     </Pane>
   );
 
@@ -89,15 +93,20 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         ]}
       />
 
-      {/* Two columns on wide screens. Below that the wrappers disappear and `order` puts the phone first and Delete last. */}
+      {refused && !site.allowed_origins.includes(refused) ? <RefusedVisit siteId={site.id} origin={refused} /> : null}
+      {connected ? null : <div className="mb-4">{install}</div>}
+      <Studio key={site.id} site={{ id: site.id, name: site.name, url: site.url }} saved={readWidgetConfig(site.widget)} badge={limits.badge} />
+
+      {/* Two columns on wide screens. Below that the wrappers disappear and `order` puts Delete last. */}
       <div className="grid items-start gap-4 xl:grid-cols-12">
         <div className="contents min-w-0 gap-4 xl:col-span-8 xl:grid">
-          {connected ? null : install}
           {reportList}
           {connected ? install : details}
         </div>
         <div className="contents min-w-0 gap-4 xl:col-span-4 xl:grid">
-          <WidgetPreview name={site.name} url={site.url} badge={limits.badge} className="order-1" />
+          <Pane i={2} title="Emails about reports" className="order-2">
+            <AddressForm key={site.notify_email ?? email} siteId={site.id} current={site.notify_email ?? email} login={email} />
+          </Pane>
           <Pane i={3} title="Delete this site" className="order-4">
             <p className="app-quiet mb-4 [overflow-wrap:anywhere]">Its reports go too, and the button stops working on {site.url}.</p>
             <DeleteSite id={site.id} name={site.name} />

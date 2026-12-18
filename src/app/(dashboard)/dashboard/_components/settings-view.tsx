@@ -6,6 +6,7 @@ import { changePassword, saveEmailChoices, saveProfile, sendTestEmail } from "@/
 import { emptySettings, type Preferences } from "@/lib/account/preferences";
 import { Segmented } from "./segmented";
 import { useShell, type Theme } from "./shell";
+import { Switch } from "./switch";
 import { Pane } from "./ui";
 
 const TABS = [
@@ -116,25 +117,6 @@ function Appearance() {
   );
 }
 
-function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`inline-flex h-7 w-12 flex-none items-center rounded-full p-[3px] transition-colors ${on ? "bg-[var(--pill)]" : "bg-[var(--line-strong)]"}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`app-glide block size-[22px] rounded-full ${on ? "bg-accent-muted" : "bg-white"}`}
-        style={{ transform: `translateX(${on ? 20 : 0}px)` }}
-      />
-    </button>
-  );
-}
-
 function Emails({ email, choices: saved }: { email: string; choices: Choices }) {
   const { toast } = useShell();
   const [choices, setChoices] = useState(saved);
@@ -163,7 +145,7 @@ function Emails({ email, choices: saved }: { email: string; choices: Choices }) 
 
   return (
     <Pane title="Emails">
-      <Row title="New reports" body="When a visitor reports a bug. At most one email every 10 minutes for each site.">
+      <Row title="New reports" body="One for each report, at most 20 an hour for a site. You choose the address on the page of each site.">
         <Switch label="New reports" on={choices.email_new_reports} onChange={(on) => change({ ...choices, email_new_reports: on })} />
       </Row>
       <Row title="Monthly limit" body="When you have used all the reports in your plan.">

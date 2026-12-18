@@ -42,19 +42,75 @@ export function testEmail(appUrl: string): Content {
   };
 }
 
-type NewReport = { appUrl: string; reportId: string; siteName: string; page: string; message: string };
+type NewReport = {
+  appUrl: string;
+  reportId: string;
+  ticket: number;
+  siteName: string;
+  page: string;
+  message: string;
+  /** Name and email the visitor gave, or an empty string. */
+  from: string;
+  hasPicture: boolean;
+};
 
-/** MAIL-1. The report endpoint sends this, at most once per site every 10 minutes. */
-export function newReportEmail({ appUrl, reportId, siteName, page, message }: NewReport): Content {
+/** MAIL-1. The report endpoint sends this. */
+export function newReportEmail({ appUrl, reportId, ticket, siteName, page, message, from, hasPicture }: NewReport): Content {
+  const who = from ? oneLine(from, 160) : "A visitor";
   return {
-    subject: oneLine(`New bug report on ${siteName}`, 120),
+    subject: oneLine(`Bug #${ticket} on ${siteName}: ${message}`, 120),
     ...layout({
       title: `New bug report on ${oneLine(siteName, 80)}`,
-      body: `A visitor wrote this on ${oneLine(page, 120)}:`,
+      body: `${who} wrote this on ${oneLine(page, 120)}:`,
       quote: message.slice(0, 400),
-      button: "Read it and copy the fix prompt",
+      button: hasPicture ? "See the screenshot and the fix prompt" : "Read it and copy the fix prompt",
       href: `${appUrl}/dashboard/reports/${reportId}`,
+      foot: from.includes("@") ? `Answer this email to write to the visitor. ${SETTINGS_NOTE}` : SETTINGS_NOTE,
+    }),
+  };
+}
+
+/** The report is over the free limit, so the email does not give its words away either. */
+export function lockedReportEmail({ appUrl, siteName, page }: { appUrl: string; siteName: string; page: string }): Content {
+  return {
+    subject: oneLine(`A bug report on ${siteName} is waiting`, 120),
+    ...layout({
+      title: "A report is waiting",
+      body: `A visitor reported a problem on ${oneLine(siteName, 80)}, on ${oneLine(page, 120)}. It is saved, and opens when you upgrade.`,
+      button: "See the plans",
+      href: `${appUrl}/dashboard/billing?plan=pro&period=month`,
       foot: SETTINGS_NOTE,
+    }),
+  };
+}
+
+/** Goes to a visitor who left an address, once, when the owner presses the button for it. */
+export function fixedEmail({ siteName, siteUrl, message }: { siteName: string; siteUrl: string; message: string }): Content {
+  const name = oneLine(siteName, 80);
+  return {
+    subject: oneLine(`The problem you reported on ${siteName} is fixed`, 120),
+    ...layout({
+      title: "It is fixed",
+      body: `You told ${name} about this problem, and it is now marked as fixed:`,
+      quote: message.slice(0, 400),
+      button: `Open ${name}`,
+      href: siteUrl,
+      foot: `You get this one email because you left your address with a report on ${name}.`,
+    }),
+  };
+}
+
+/** A new address for reports has to be confirmed by the person who reads it. */
+export function confirmAddressEmail({ siteName, href }: { siteName: string; href: string }): Content {
+  const name = oneLine(siteName, 80);
+  return {
+    subject: oneLine(`Confirm: get bug reports from ${siteName} here`, 120),
+    ...layout({
+      title: "Get bug reports at this address?",
+      body: `Someone asked BugButton to send bug reports from ${name} to you. Confirm it and they start coming here.`,
+      button: "Yes, send them here",
+      href,
+      foot: "The link works for one day. If you did not expect this, do nothing and you will get no more emails.",
     }),
   };
 }

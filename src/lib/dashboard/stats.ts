@@ -51,9 +51,9 @@ export type Stats = {
 
 const DAY = 86_400_000;
 
-const isOpen = (event: ReportEvent) => event.status === "new" || event.status === "copied";
+const isOpen = (event: ReportEvent) => event.status === "new" || event.status === "copied" || event.status === "in_progress";
 const isResolved = (event: ReportEvent) => event.status === "resolved";
-const isUsed = (event: ReportEvent) => event.status === "copied" || event.status === "resolved";
+const isUsed = (event: ReportEvent) => event.status === "copied" || event.status === "in_progress" || event.status === "resolved";
 
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 

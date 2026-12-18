@@ -12,6 +12,7 @@ import {
   Plus,
   Settings,
   Sun,
+  Ticket,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +28,7 @@ type Page = { href: string; label: string; icon: LucideIcon };
 const TABS: Page[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/dashboard/reports", label: "Reports", icon: Inbox },
+  { href: "/dashboard/tickets", label: "Tickets", icon: Ticket },
   { href: "/dashboard/sites", label: "Sites", icon: Globe },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
 ];
@@ -36,8 +38,9 @@ const TOOLS: Page[] = [
   { href: "/dashboard/help", label: "Help center", icon: CircleHelp },
 ];
 /** On phones these three are in the bar and the rest open from "More". */
-const PHONE_BAR = TABS.slice(0, 3);
-const PHONE_MORE = [TABS[3], ...TOOLS];
+const inBar = (page: Page) => ["Dashboard", "Reports", "Sites"].includes(page.label);
+const PHONE_BAR = TABS.filter(inBar);
+const PHONE_MORE = [...TABS.filter((page) => !inBar(page)), ...TOOLS];
 
 /** The most exact match wins, so "Add a site" does not also light up Sites in the dock. */
 function useCurrent(pages: Page[]) {

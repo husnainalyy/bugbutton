@@ -45,8 +45,36 @@ export const ARTICLES: Article[] = [
     topic: "reports",
     question: "What is in a report?",
     answer: [
-      "What the visitor wrote, the page they were on, the errors on that page, requests that failed, their last clicks, and their browser.",
+      "What the visitor wrote, a screenshot, the page they were on, the errors on that page, requests that failed, their last clicks, and their browser and device.",
+      "If your app uses Supabase login, their name and email come along too. They see that before they send, and can take it out. Other visitors can type a name and email if they want an answer.",
       "From that, BugButton writes a short summary and a prompt to paste into your AI builder.",
+    ],
+  },
+  {
+    id: "look",
+    topic: "start",
+    question: "How do I change how the button looks?",
+    answer: [
+      "Open Sites and choose your site. Under Make it yours you pick a tab in the side, a button in the corner, or a form in your own page, with your color and your words.",
+      "The phone next to it shows the real button. Press Save the look, and your site shows it within five minutes.",
+    ],
+  },
+  {
+    id: "email",
+    topic: "reports",
+    question: "Where do emails about reports go?",
+    answer: [
+      "To your login email. You can choose another address on the page of each site. We send a link there first, and it works once that link is confirmed.",
+      "Answer such an email to write straight to the visitor, if they left an address.",
+    ],
+  },
+  {
+    id: "tickets",
+    topic: "reports",
+    question: "What are tickets?",
+    answer: [
+      "On Pro, every report is also a ticket. The Tickets page shows what is to do, in progress, resolved and closed. Drag a ticket to move it.",
+      "On a report you can set a priority, keep notes, and tell the visitor by email that it is fixed.",
     ],
   },
   {
@@ -72,7 +100,7 @@ export const ARTICLES: Article[] = [
     topic: "privacy",
     question: "Are passwords or private details saved?",
     answer: [
-      "No field values are collected. Email addresses, keys and long numbers in errors are replaced with [redacted] before a report is saved.",
+      "What people type in fields is never collected, and it is hidden in screenshots. Email addresses, keys and long numbers in errors are replaced with [redacted] before a report is saved.",
       "A visitor can still type something private into their message. You can delete any report.",
     ],
   },
@@ -80,7 +108,7 @@ export const ARTICLES: Article[] = [
     id: "delete",
     topic: "privacy",
     question: "How do I delete reports?",
-    answer: ["Open a report and press Delete. Deleting a site also deletes all its reports. Neither can be undone."],
+    answer: ["Open a report and press Delete. Its pictures go too. Deleting a site also deletes all its reports. Neither can be undone."],
   },
   {
     id: "limit",
@@ -96,7 +124,7 @@ export const ARTICLES: Article[] = [
     topic: "plan",
     question: "What do I get with Pro?",
     answer: [
-      `$${pro.priceUsd.month} a month, or $${pro.priceUsd.year} a year, for unlimited sites and ${pro.reportsPerMonth} reports a month, without the BugButton badge on your button.`,
+      `$${pro.priceUsd.month} a month, or $${pro.priceUsd.year} a year, for unlimited sites and ${pro.reportsPerMonth} reports a month, with tickets, and without the BugButton badge on your button.`,
     ],
   },
 ];

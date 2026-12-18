@@ -11,11 +11,22 @@ export async function GET() {
   await requireClaims();
   const { reports } = await getAccount();
   const rows = [
-    ["Sent", "Site", "Page", "Status", "Browser", "Report"],
+    ["Ticket", "Sent", "Site", "Page", "Status", "Kind", "Priority", "Name or email", "Browser", "Report"],
     ...reports.map((report) =>
       report.locked
-        ? [report.createdAt, report.siteName, report.page, "locked", "", ""]
-        : [report.createdAt, report.siteName, report.page, report.status, report.browser ?? "", report.message],
+        ? ["", report.createdAt, report.siteName, report.page, "locked", "", "", "", "", ""]
+        : [
+            String(report.ticket),
+            report.createdAt,
+            report.siteName,
+            report.page,
+            report.status,
+            report.kind,
+            report.priority,
+            report.from ?? "",
+            report.browser ?? "",
+            report.message,
+          ],
     ),
   ];
   // The mark at the start makes Excel read the file as UTF-8.

@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { billingPath } from "@/lib/billing/offer";
-import { addSite, deleteReport, deleteSite, rewritePrompt, setReportStatus, updateSite } from "@/lib/dashboard/actions";
+import { addSite, deleteReport, deleteSite, rewritePrompt, updateSite } from "@/lib/dashboard/actions";
 import { emptySiteForm } from "@/lib/dashboard/site-form";
+import { setReportStatus } from "@/lib/dashboard/ticket-actions";
 import { useShell } from "./shell";
 
 /** Re-reads the page from the server until the thing being waited for has happened. */
@@ -201,13 +202,19 @@ export function CopyPrompt({ id, prompt, isNew }: { id: string; prompt: string; 
 }
 
 export function ResolveButton({ id, resolved }: { id: string; resolved: boolean }) {
+  const { toast } = useShell();
   const [pending, start] = useTransition();
   return (
     <button
       type="button"
       className="app-btn"
       disabled={pending}
-      onClick={() => start(() => setReportStatus(id, resolved ? "new" : "resolved"))}
+      onClick={() =>
+        start(async () => {
+          const { error } = await setReportStatus(id, resolved ? "new" : "resolved");
+          toast(error ?? (resolved ? "Report is open again" : "Marked as resolved"));
+        })
+      }
     >
       {resolved ? "Reopen" : "Mark resolved"}
     </button>
