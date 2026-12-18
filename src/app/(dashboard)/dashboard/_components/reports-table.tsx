@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReportItem } from "@/lib/dashboard/data";
+import { BlurredWords } from "./locked";
 import { StatusLabel, Time } from "./ui";
 
 const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 px-5 max-sm:px-4";
@@ -38,10 +39,17 @@ export function ReportsTable({ reports, oneSite = false }: { reports: ReportItem
             >
               <span className="min-w-0">
                 <span className="block truncate text-[14.5px] font-semibold">
-                  {report.locked ? "Upgrade to read this report" : report.message}
+                  {report.locked ? (
+                    <span className="flex h-[21px] items-center overflow-hidden pl-1">
+                      <span className="sr-only">A locked report.</span>
+                      <BlurredWords widths={[52, 34, 78, 46]} />
+                    </span>
+                  ) : (
+                    report.message
+                  )}
                 </span>
                 <span className="app-faint block truncate text-[12.5px]">
-                  {report.locked ? report.page : `#${report.ticket} · ${report.page}${report.from ? ` · ${report.from}` : ""}`}
+                  {report.locked ? `${report.page} · Upgrade to read it` : `#${report.ticket} · ${report.page}${report.from ? ` · ${report.from}` : ""}`}
                 </span>
               </span>
               {oneSite ? null : (

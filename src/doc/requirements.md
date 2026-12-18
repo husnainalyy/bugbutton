@@ -163,7 +163,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 |---|---|---|---|
 | RPT-1 | Dashboard list of recent reports, filter by site and status. | P0 | Newest first. |
 | RPT-2 | Report detail: screenshot, reporter's words, summary, likely cause, errors, failed requests, clicks, page, browser, time. "Copy fix prompt" (sets status to copied) and "Mark resolved". | P0 | All fields render; long text wraps and truncates safely. |
-| RPT-3 | Locked reports show page and time only, plus the paywall with the exact reason. | P0 | No hidden content is sent to the browser for locked rows. |
+| RPT-3 | Locked reports show page and time only, plus the paywall with the exact reason, on top of a blurred report made of shapes (added 18 Dec 2026). | P0 | No hidden content is sent to the browser for locked rows. |
 | RPT-4 | Empty states that show the install line. | P1 | Every list has one. |
 | RPT-5 | Delete a report. | P1 | Screenshot removed from storage too. |
 

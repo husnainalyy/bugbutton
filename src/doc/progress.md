@@ -66,7 +66,7 @@ The test account is kept until the interview. Its email and password are in `.en
 ## 4. Report endpoint
 
 - [x] ING-1 Accept a report. Wrong input gets a clear 4xx
-- [x] ING-2 Rate limits: 10 an hour for one visitor, 60 for one site
+- [x] ING-2 Rate limits: 20 an hour for one visitor (more than the free plan holds, so one tester can reach the paywall), 60 for one site
 - [x] ING-3 Lock report 11 and skip the AI call
 - [x] ING-4 Redact again on the server
 - [x] ING-5 The look, which also marks the site as connected
@@ -110,6 +110,7 @@ Checked with reports sent through the real widget.
 - [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card
 - On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
 - [x] BILL-4 Usage meter
+- [x] Whole path on the real Lovable app with a new account (18 Dec, app on localhost, Stripe test mode): sign up, connect, 10 open reports, 11 and 12 locked and blurred, emails and notifications, declined card, paid card, both reports open with their prompts. The words of a locked report are not in the pages, the emails, the export or the database answer
 - [x] BILL-5 Paywalls lead to Billing with Pro already chosen
 - [x] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (three quarters) sits beside Monthly reports (a quarter), then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
 - [x] A card changed on Stripe's page is also used for renewals (`customer.updated`): run with a real test card change. The deployed webhook endpoint needs this event too
