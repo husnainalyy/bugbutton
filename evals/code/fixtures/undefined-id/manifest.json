@@ -1,0 +1,13 @@
+{
+  "id": "undefined-id",
+  "why": "The click handler reads .id when the visitor clicked nothing.",
+  "graders": ["json_valid", "quotes_evidence", "no_invented_files", "no_banned_advice", "cursor_task"],
+  "params": { "must_quote": ["reading 'id'"] },
+  "input": {
+    "message": "The page crashed when I clicked.",
+    "page_path": "/recipes/12",
+    "console_errors": ["TypeError: Cannot read properties of undefined (reading 'id')"],
+    "failed_requests": [],
+    "recent_clicks": [{ "text": "Save recipe" }]
+  }
+}

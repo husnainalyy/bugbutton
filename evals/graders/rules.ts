@@ -98,6 +98,21 @@ export function grade(name: string, raw: unknown, testCase: EvalCase): string | 
     return latinRatio(all) >= 0.9 ? null : "The answer is not in English.";
   }
 
+  if (name === "cursor_task") {
+    const edit = /edit the existing code/i.test(output.fix_prompt);
+    const small = /smallest change|small change|keep the change small/i.test(output.fix_prompt);
+    const test = /run the test|steps to test/i.test(output.fix_prompt);
+    if (edit && small && test) return null;
+    return "The Cursor brief does not ask for a small edit in the existing code and a test run.";
+  }
+
+  if (name === "lovable_task") {
+    const chat = /builder chat/i.test(output.fix_prompt);
+    const diff = /edit the existing code|git diff/i.test(output.fix_prompt);
+    if (chat && !diff) return null;
+    return "The Lovable brief does not stay a chat description.";
+  }
+
   return `Unknown grader: ${name}`;
 }
 
