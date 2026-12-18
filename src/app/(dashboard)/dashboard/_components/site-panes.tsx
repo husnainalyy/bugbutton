@@ -19,10 +19,7 @@ export function AddressForm({ siteId, current, login }: { siteId: string; curren
   }, [state.saved, toast]);
 
   return (
-    <form action={action} noValidate className="grid gap-3">
-      <p className="app-quiet [overflow-wrap:anywhere]">
-        Every new report is emailed to <strong className="font-semibold text-[color:var(--ink)]">{current}</strong>. Answer that email to write to the visitor, if they left an address.
-      </p>
+    <form action={action} noValidate className="grid max-w-[460px] gap-3">
       <div className="grid gap-1.5">
         <label htmlFor="notify-email" className="font-semibold">
           Send them to
@@ -42,6 +39,7 @@ export function AddressForm({ siteId, current, login }: { siteId: string; curren
           aria-describedby="notify-answer"
         />
       </div>
+      <p className="app-quiet text-[13px]">Answer a report email to write to the visitor, if they left an address.</p>
       <div id="notify-answer" role="status" className="[overflow-wrap:anywhere] empty:hidden">
         {state.error ? <p className="app-error">{state.error}</p> : null}
         {state.sentTo ? (

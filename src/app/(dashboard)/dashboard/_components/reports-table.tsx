@@ -6,7 +6,7 @@ import { StatusLabel, Time } from "./ui";
 const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 px-5 max-sm:px-4";
 const COLUMNS = {
   allSites: "md:grid-cols-[minmax(0,1fr)_130px_100px_125px_16px] xl:grid-cols-[minmax(0,1fr)_150px_150px_110px_130px_16px]",
-  oneSite: "md:grid-cols-[minmax(0,1fr)_110px_130px_16px]",
+  oneSite: "sm:px-7 md:grid-cols-[minmax(0,1fr)_110px_130px_16px]",
 };
 
 /** `oneSite` leaves out what the page already says, and the browser, to fit a narrower place. */
