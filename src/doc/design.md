@@ -77,7 +77,7 @@ The landing is `/`. The sections stay in this order:
 1. Header. Logo, links (How it works, Pricing, The loop, Examples, FAQ), “Start free”.
 2. Hero. “Report” / “the bug”. The WebGL scene stays as it is.
 3. Tool band. Lovable, Cursor, Bolt, v0, Supabase. Names only. No customer logos.
-4. Statement. “Paste” / “the fix”, then the plan limits. `#pricing`.
+4. Statement. “Paste” / “the fix”, then the plan limits. `#paste`. The pricing section (`#pricing`) comes before the FAQ.
 5. How it works. Three cards: Report, Evidence, Prompt. `#how`.
 6. The loop. Four pinned steps. The hub stays 188px and does not move. `#loop`.
 7. Builders. Four testimonials. Names and portraits were made for this page. `#examples`.
