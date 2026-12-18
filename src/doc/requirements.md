@@ -180,6 +180,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | BILL-3 | Customer portal link to cancel or change card. | P0 | Cancelling moves the plan to Free at period end. |
 | BILL-4 | Usage meter: "7 of 10 reports used this month". | P0 | Counts locked reports too and shows "4 waiting" when over. |
 | BILL-5 | Paywall points: report 11, second site, badge removal, and "Fix it" (stretch). | P0 | Each says why in one sentence and has one button. |
+| BILL-6 | Billing page shows the price, the next payment, the card, and every past invoice with its PDF (added 18 Dec 2026). | P1 | A paid, failed and cancelled invoice each show their state. An unpaid one has a Pay link. |
 
 ### Email (MAIL)
 | ID | Requirement | Pri | Done when |

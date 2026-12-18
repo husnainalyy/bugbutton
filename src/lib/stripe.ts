@@ -18,7 +18,7 @@ export const isOpen = (subscription: Stripe.Subscription | null) => Boolean(subs
 
 /** The subscription that counts: an open one if there is one, otherwise the newest. */
 export async function currentSubscription(stripe: Stripe, customer: string): Promise<Stripe.Subscription | null> {
-  const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 20 });
+  const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 20, expand: ["data.default_payment_method"] });
   return data.find(isOpen) ?? data[0] ?? null;
 }
 
