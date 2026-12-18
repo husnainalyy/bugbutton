@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export type BillingState = { error: string | null };
 
 const periodSchema = z.enum(PERIODS).catch("month");
-const intentSchema = z.enum(["manage", "switch", "cancel"]).catch("manage");
+const intentSchema = z.enum(["manage", "card", "switch", "cancel"]).catch("manage");
 
 async function readPayer(): Promise<Payer & { plan: "free" | "pro" }> {
   const claims = await requireClaims();

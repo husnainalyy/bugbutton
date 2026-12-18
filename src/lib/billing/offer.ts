@@ -7,7 +7,7 @@ export type Owner = {
   paid: { period: Period; endsOn: string | null } | "nothing" | "unknown";
 };
 
-export type PortalIntent = "manage" | "switch" | "cancel";
+export type PortalIntent = "manage" | "card" | "switch" | "cancel";
 
 export type Offer = { label: string; note: string } & (
   | { kind: "link"; href: string }

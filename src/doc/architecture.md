@@ -363,10 +363,10 @@ If the call fails, times out at 20 seconds, returns invalid JSON, or the daily b
 2. Prices are found by lookup key (`bugbutton_pro_month`, `bugbutton_pro_year`). `npm run stripe:setup` creates the product, both prices and the portal settings from `plans.ts`. It is safe to run again, and refuses a live key.
 3. User pays with a test card and returns to `/dashboard/billing?paid=1`.
 4. Stripe calls `POST /api/stripe/webhook`. Read the **raw body**, verify the signature with `STRIPE_WEBHOOK_SECRET`.
-5. On `checkout.session.completed`, `customer.subscription.created|updated|deleted` and `invoice.payment_failed`, read the subscription from Stripe again and copy it into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no `stripe_events` table.
+5. On `checkout.session.completed`, `customer.subscription.created|updated|deleted` and `invoice.payment_failed`, read the subscription from Stripe again and copy it into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no `stripe_events` table. On `customer.updated` with another default card, the subscription gets that card: the portal saves it on the customer only, and a subscription's own card is charged first.
 6. `active`, `trialing` and `past_due` are Pro. Everything else is Free. Locks then follow the plan (`src/lib/billing/reports.ts`). Reports that open without a prompt get one, up to 50, after the webhook has answered.
-7. `openPortal` opens the Customer Portal: manage, switch between monthly and yearly, or cancel at the end of the period.
-8. Billing page: the plan comes from the database, the payment details from Stripe. If the webhook is slower than the redirect, show "Confirming payment..." and look again for up to 15 seconds.
+7. `openPortal` opens the Customer Portal: manage, change the card, switch between monthly and yearly, or cancel at the end of the period.
+8. Billing page: the plan comes from the database, the payment details and the last 12 invoices from Stripe. If the webhook is slower than the redirect, show "Confirming payment..." and look again for up to 15 seconds.
 
 Local testing: run `npm run stripe:listen` next to `npm run dev`. `STRIPE_WEBHOOK_SECRET` is what `stripe listen --print-secret` prints for the same key.
 
@@ -465,7 +465,7 @@ Only `NEXT_PUBLIC_` values may reach the browser. Use your own accounts and proj
 ## 11. Deployment
 
 1. Create the Supabase project. Run migrations. Create the `screenshots` bucket (private). Turn off email confirmation. Add the Vercel URL to the allowed redirect URLs.
-2. Run `npm run stripe:setup` with the test key. Add the webhook endpoint for the Vercel URL. Copy the signing secret.
+2. Run `npm run stripe:setup` with the test key. Add the webhook endpoint for the Vercel URL, with the events listed in `scripts/stripe-listen.sh`. Copy the signing secret.
 3. Import the repo into Vercel. Add all env vars. Deploy.
 4. Set Google OAuth to "In production" if using Google sign-in.
 5. Resend: only if a domain is verified.

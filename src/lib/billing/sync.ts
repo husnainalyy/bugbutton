@@ -45,3 +45,24 @@ export async function syncPlan(stripe: Stripe, customerId: string): Promise<Repo
 
   return matchLocks(row.user_id, plan);
 }
+
+/**
+ * Stripe's portal saves a new card on the customer, but a subscription goes on charging its own card.
+ * This gives the subscription the new one. Safe to repeat.
+ */
+export async function chargeNewCard(stripe: Stripe, customerId: string) {
+  const { data: row, error } = await createAdminClient()
+    .from("subscriptions")
+    .select("user_id")
+    .eq("stripe_customer_id", customerId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!row) return; // a customer of another app in the same Stripe account
+
+  const [customer, subscription] = await Promise.all([stripe.customers.retrieve(customerId), currentSubscription(stripe, customerId)]);
+  const card = customer.deleted ? null : idOf(customer.invoice_settings.default_payment_method);
+  if (!card || !subscription || !isOpen(subscription) || idOf(subscription.default_payment_method) === card) return;
+  await stripe.subscriptions.update(subscription.id, { default_payment_method: card });
+}
+
+const idOf = (method: string | Stripe.PaymentMethod | null) => (typeof method === "string" ? method : (method?.id ?? null));

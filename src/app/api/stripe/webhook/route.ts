@@ -2,7 +2,7 @@ import { after } from "next/server";
 import type Stripe from "stripe";
 import { z } from "zod";
 import { writeMissingPrompts } from "@/lib/billing/reports";
-import { syncPlan } from "@/lib/billing/sync";
+import { chargeNewCard, syncPlan } from "@/lib/billing/sync";
 import { createStripe } from "@/lib/stripe";
 
 /** Up to 50 prompts are written after the answer has gone out. */
@@ -24,6 +24,12 @@ function customerOf(event: Stripe.Event): string | null {
   }
 }
 
+/** The customer who just got another default card. Null for every other event. */
+function newCardOf(event: Stripe.Event): string | null {
+  if (event.type !== "customer.updated") return null;
+  return event.data.previous_attributes?.invoice_settings?.default_payment_method === undefined ? null : event.data.object.id;
+}
+
 export async function POST(request: Request) {
   const stripe = createStripe();
   const secret = z.string().min(1).safeParse(process.env.STRIPE_WEBHOOK_SECRET);
@@ -38,10 +44,12 @@ export async function POST(request: Request) {
   }
 
   const customer = customerOf(event);
-  if (!customer) return Response.json({ received: true });
+  const newCard = newCardOf(event);
+  if (!customer && !newCard) return Response.json({ received: true });
 
   try {
-    const opened = await syncPlan(stripe, customer);
+    if (newCard) await chargeNewCard(stripe, newCard);
+    const opened = customer ? await syncPlan(stripe, customer) : [];
     if (opened.length > 0) after(() => writeMissingPrompts(opened));
   } catch (error) {
     console.error("stripe webhook", event.type, error instanceof Error ? error.message : error);

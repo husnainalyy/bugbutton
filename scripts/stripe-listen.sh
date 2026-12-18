@@ -11,5 +11,5 @@ case "$STRIPE_API_KEY" in
 esac
 
 exec stripe listen \
-  --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.payment_failed \
+  --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.updated,invoice.payment_failed \
   --forward-to localhost:3000/api/stripe/webhook

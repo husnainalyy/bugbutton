@@ -56,11 +56,13 @@ export async function checkoutUrl(stripe: Stripe, payer: Payer, period: Period):
 
 async function flowFor(stripe: Stripe, customer: string, intent: PortalIntent, period: Period) {
   if (intent === "manage") return undefined;
+  const after_completion = { type: "redirect" as const, redirect: { return_url: here("/dashboard/billing") } };
+  if (intent === "card") return { type: "payment_method_update" as const, after_completion };
+
   const subscription = await currentSubscription(stripe, customer);
   const item = subscription?.items.data[0];
   if (!subscription || !item || !isOpen(subscription)) return undefined;
 
-  const after_completion = { type: "redirect" as const, redirect: { return_url: here("/dashboard/billing") } };
   if (intent === "cancel") {
     return { type: "subscription_cancel" as const, subscription_cancel: { subscription: subscription.id }, after_completion };
   }

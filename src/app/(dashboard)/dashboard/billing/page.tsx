@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { z } from "zod";
-import { PricingPicker, StripeButton } from "@/components/ui/pricing-section-1";
+import { PricingPicker } from "@/components/ui/pricing-section-1";
 import { getBilling } from "@/lib/billing/data";
 import { getAccount } from "@/lib/dashboard/data";
 import { PERIODS } from "@/lib/plans";
 import { PageTitle, Pane } from "../_components/ui";
 import { UsagePane } from "../_components/usage-pane";
 import { Confirming } from "./confirming";
+import { HistoryPane } from "./history-pane";
+import { PaymentPane } from "./payment-pane";
 
 export const metadata: Metadata = { title: "Billing · BugButton" };
 
@@ -21,7 +23,8 @@ const choiceSchema = z.object({
 export default async function BillingPage({ searchParams }: { searchParams: Promise<Search> }) {
   const [account, search] = await Promise.all([getAccount(), searchParams]);
   const choice = choiceSchema.parse(search);
-  const { paid, hasCustomer, line } = await getBilling(account.plan);
+  const billing = await getBilling(account.plan);
+  const { paid } = billing;
   const paidPeriod = typeof paid === "object" ? paid.period : "month";
   const confirming = choice.paid === "1" && account.plan === "free";
 
@@ -35,26 +38,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         Billing
       </PageTitle>
       <div className="grid items-start gap-4 xl:grid-cols-12">
-        {confirming || hasCustomer ? (
-          <Pane className="flex flex-wrap items-center justify-between gap-4 xl:col-span-12">
-            <div aria-live="polite" className="text-[15px]">
-              {confirming ? (
-                <Confirming />
-              ) : (
-                <>
-                  {choice.paid === "1" ? <p className="font-semibold">Payment received. You are on Pro.</p> : null}
-                  <p>{line ?? (paid === "unknown" ? "Stripe did not answer, so payment details are missing here. Your plan is not affected." : "You have no active payment.")}</p>
-                </>
-              )}
-            </div>
-            {hasCustomer ? (
-              <StripeButton
-                offer={{ kind: "portal", intent: "manage", label: "Invoices and card", note: "" }}
-                period={paidPeriod}
-                className="app-btn min-h-11"
-              />
-            ) : null}
+        {confirming ? (
+          <Pane className="xl:col-span-12">
+            <Confirming />
           </Pane>
+        ) : billing.hasCustomer ? (
+          <PaymentPane billing={billing} period={paidPeriod} justPaid={choice.paid === "1"} />
         ) : null}
         <UsagePane account={account} link={false} className="xl:col-span-4" />
         <Pane i={1} className="p-6 sm:p-8 xl:col-span-8">
@@ -66,6 +55,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             start={{ plan: choice.plan ?? account.plan, period: choice.period ?? paidPeriod }}
           />
         </Pane>
+        <HistoryPane history={billing.history} period={paidPeriod} />
       </div>
     </>
   );
