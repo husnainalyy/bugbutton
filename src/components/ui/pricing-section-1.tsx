@@ -149,7 +149,8 @@ function Action({ offer, period }: { offer: Offer; period: Period }) {
 }
 
 const { month, year } = PLANS.pro.priceUsd;
-const YEARLY_LINE = `$${(year / 12).toFixed(2)} a month. You save $${month * 12 - year} a year.`;
+const YEARLY_HINT = `Yearly saves you $${month * 12 - year} a year.`;
+const YEARLY_LINE = `That is ${(year / 12).toLocaleString("en-US", { style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger" })} a month.`;
 
 type PickerProps = {
   place: "landing" | "billing";
@@ -213,7 +214,7 @@ export function PricingPicker({ place, owner, start, className }: PickerProps) {
         />
         <PricingSwitch<Period>
           title="How do you want to pay?"
-          hint={plan === "free" ? "Free costs nothing. Pick one to see Pro." : "Yearly costs the same as ten months."}
+          hint={plan === "free" ? "Free costs nothing. Pick one to see Pro." : YEARLY_HINT}
           options={[
             { value: "month", label: "Monthly" },
             { value: "year", label: "Yearly" },

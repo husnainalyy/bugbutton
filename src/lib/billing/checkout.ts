@@ -32,18 +32,21 @@ async function findOrCreateCustomer(stripe: Stripe, { userId, email, customerId 
 
 /** The payment page. An owner who already pays goes to the customer portal, so nobody pays twice. */
 export async function checkoutUrl(stripe: Stripe, payer: Payer, period: Period): Promise<string> {
-  const customer = await findOrCreateCustomer(stripe, payer);
-  if (isOpen(await currentSubscription(stripe, customer))) return portalUrl(stripe, customer, "manage", period);
+  const [customer, price] = await Promise.all([findOrCreateCustomer(stripe, payer), priceId(stripe, period)]);
+  const [subscription, open] = await Promise.all([
+    currentSubscription(stripe, customer),
+    stripe.checkout.sessions.list({ customer, status: "open", limit: 20 }),
+  ]);
+  if (isOpen(subscription)) return portalUrl(stripe, customer, "manage", period);
 
   // A payment page left open in another tab could be paid as well.
-  const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 20 });
   await Promise.all(open.data.map((session) => stripe.checkout.sessions.expire(session.id)));
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer,
     client_reference_id: payer.userId,
-    line_items: [{ price: await priceId(stripe, period), quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     success_url: here("/dashboard/billing?paid=1"),
     cancel_url: here(billingPath("pro", period)),
   });

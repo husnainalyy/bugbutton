@@ -201,7 +201,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 
 ## 8. Pricing and paywall
 
-| | Free | Pro: $9 a month or $90 a year |
+| | Free | Pro: $9 a month or $84 a year |
 |---|---|---|
 | Sites | 1 | Unlimited |
 | Reports each month | 10 | 500 |

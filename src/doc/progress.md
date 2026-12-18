@@ -92,10 +92,11 @@ Checked with temporary reports written straight to the database. Real ones need 
 
 ## 8. Billing
 
-- [ ] Put the keys of the right Stripe sandbox in `.env.local`, then `npm run stripe:setup`. The CLI is logged in to "New business", which belongs to another app, so nothing has been created there
-- [~] BILL-1 Checkout, $9 a month or $90 a year: built, no test payment made yet
-- [~] BILL-2 Webhook: signature checks pass, and plan changes, locks and prompts pass on the live database with a stand-in for Stripe. Not yet run with real Stripe events
-- [~] BILL-3 Customer portal, switch and cancel: built, not yet opened
+- [x] Stripe sandbox: "New business", chosen by the owner on 18 Dec. It also holds another app (FollowUp Timer), so leave everything there that is not tagged `bugbutton`
+- [x] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
+- [x] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
+- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card
+- On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
 - [x] BILL-4 Usage meter
 - [x] BILL-5 Paywalls lead to Billing with Pro already chosen
 
