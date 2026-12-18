@@ -10,7 +10,7 @@ They run in order. A later job does not start if the one before it fails.
 
 1. **Security Scan.** TruffleHog checks the git history for verified secrets. Semgrep runs the default SAST rules and fails the job on a finding.
 2. **BugButton Tests.** `npm ci`, then `npm run lint`, then the fix-prompt eval with rules only (`npm run eval -- --template --no-judge --runs 1`). That grades the template Sara gets when the model is off. It does not call OpenAI. The model judge is a separate manual workflow, `.github/workflows/eval.yml`, described in `src/doc/eval.md`.
-3. **BugButton Build.** `npm run build`, then `npm run typecheck`, then Trivy. Trivy fails the job on a fixed CRITICAL or HIGH vulnerability in the lockfile.
+3. **BugButton Build.** `npm run build`, then `npm run typecheck`, then Trivy. Trivy looks at libraries only and fails the job on a fixed CRITICAL or HIGH vulnerability in the lockfile. Secrets stay with TruffleHog. The eval fixtures contain fake keys on purpose, and a second secret scan would fail the build for that.
 
 The app is Next.js and deploys on Vercel. There is no Docker image, so the build job compiles the app with `next build` and Trivy scans the repository. That is the production build this code actually ships.
 
