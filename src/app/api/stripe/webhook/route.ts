@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { z } from "zod";
 import { writeMissingPrompts } from "@/lib/billing/reports";
 import { chargeNewCard, syncPlan } from "@/lib/billing/sync";
+import { sendPlanChange } from "@/lib/email/account-emails";
 import { createStripe } from "@/lib/stripe";
 
 /** Up to 50 prompts are written after the answer has gone out. */
@@ -49,8 +50,11 @@ export async function POST(request: Request) {
 
   try {
     if (newCard) await chargeNewCard(stripe, newCard);
-    const opened = customer ? await syncPlan(stripe, customer) : [];
-    if (opened.length > 0) after(() => writeMissingPrompts(opened));
+    if (customer) {
+      const { opened, change } = await syncPlan(stripe, customer);
+      if (change) after(() => sendPlanChange(change));
+      if (opened.length > 0) after(() => writeMissingPrompts(opened));
+    }
   } catch (error) {
     console.error("stripe webhook", event.type, error instanceof Error ? error.message : error);
     return Response.json({ error: "Could not save this event." }, { status: 500 }); // Stripe sends it again

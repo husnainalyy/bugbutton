@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { sendConnected } from "@/lib/email/account-emails";
 import { PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readWidgetConfig } from "@/lib/widget/config";
@@ -29,6 +31,7 @@ export async function GET(request: Request) {
             .eq("id", site.id)
         : null,
     ]);
+    if (!site.first_seen_at) after(() => sendConnected(site));
     return reply(200, { config: readWidgetConfig(site.widget), badge: PLANS[plan].badge }, origin);
   } catch (error) {
     console.error("widget", error instanceof Error ? error.message : error);

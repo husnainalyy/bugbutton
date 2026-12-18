@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   CONFIG_ERROR,
   friendlyAuthError,
@@ -15,6 +16,7 @@ import {
   firstIssue,
   passwordSchema,
 } from "@/lib/auth/schema";
+import { sendWelcome } from "@/lib/email/account-emails";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -83,7 +85,9 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     };
   }
 
-  if (!data.session) finish(`/login?notice=confirm&next=${encodeURIComponent(next)}`);
+  const { user, session } = data;
+  if (user && session) after(() => sendWelcome(user.id)); // with email confirmation on, the callback does this
+  if (!session) finish(`/login?notice=confirm&next=${encodeURIComponent(next)}`);
 
   finish(next);
 }
