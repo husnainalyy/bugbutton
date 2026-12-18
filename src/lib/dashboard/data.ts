@@ -1,0 +1,147 @@
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { readPreferences } from "@/lib/account/preferences";
+import { requireClaims } from "@/lib/auth/session";
+import { browserName, deviceOf } from "@/lib/dashboard/browser";
+import { buildStats, exampleEvents, type ReportEvent } from "@/lib/dashboard/stats";
+import { monthStart, PLANS, type PlanId } from "@/lib/plans";
+import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/types/database";
+
+/** Newest reports loaded for the overview and the list. */
+export const REPORTS_SHOWN = 200;
+
+export type Site = Database["public"]["Tables"]["sites"]["Row"];
+export type Report = Database["public"]["Tables"]["reports"]["Row"];
+export type ReportStatus = Database["public"]["Enums"]["report_status"];
+
+/** A row in the list. A locked report has a page and a time, and nothing else. */
+export type ReportItem = {
+  id: string;
+  siteId: string;
+  siteName: string;
+  page: string;
+  createdAt: string;
+} & ({ locked: true } | { locked: false; message: string; status: ReportStatus; browser: string | null });
+
+function must<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (result.error) throw new Error(result.error.message);
+  return result.data as NonNullable<T>;
+}
+
+/** Everything the shell and the overview need. All reads use the owner's session, so RLS applies. */
+export const getAccount = cache(async () => {
+  const claims = await requireClaims();
+  const supabase = await createClient();
+  const since = monthStart().toISOString();
+
+  const [user, subscription, siteRows, reportRows, lockedRows, openThisMonth] = await Promise.all([
+    supabase.auth.getUser(), // the session token can hold old settings, this does not
+    supabase.from("subscriptions").select("plan").eq("user_id", claims.sub).maybeSingle(),
+    supabase.from("sites").select("*").order("created_at"),
+    supabase
+      .from("reports")
+      .select("id, site_id, message, page_path, status, created_at, user_agent")
+      .order("created_at", { ascending: false })
+      .limit(REPORTS_SHOWN),
+    supabase.rpc("locked_reports", undefined, { get: true }),
+    supabase.from("reports").select("id", { count: "exact", head: true }).gte("created_at", since),
+  ]);
+
+  if (subscription.error) throw new Error(subscription.error.message);
+  if (openThisMonth.error) throw new Error(openThisMonth.error.message);
+
+  const plan: PlanId = subscription.data?.plan ?? "free";
+  const sites = must(siteRows);
+  const locked = must(lockedRows);
+  const names = new Map(sites.map((site) => [site.id, site.name]));
+
+  const items: ReportItem[] = [
+    ...must(reportRows).map((row) => ({
+      id: row.id,
+      siteId: row.site_id,
+      siteName: names.get(row.site_id) ?? "Deleted site",
+      page: row.page_path || "/",
+      createdAt: row.created_at,
+      locked: false as const,
+      message: row.message,
+      status: row.status,
+      browser: browserName(row.user_agent),
+    })),
+    ...locked.map((row) => ({
+      id: row.id,
+      siteId: row.site_id,
+      siteName: names.get(row.site_id) ?? "Deleted site",
+      page: row.page_path || "/",
+      createdAt: row.created_at,
+      locked: true as const,
+    })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const lockedThisMonth = locked.filter((row) => new Date(row.created_at) >= new Date(since)).length;
+
+  return {
+    email: typeof claims.email === "string" ? claims.email : "",
+    preferences: readPreferences(user.data.user?.user_metadata),
+    hasPassword: user.data.user?.app_metadata.providers?.includes("email") ?? true,
+    plan,
+    limits: PLANS[plan],
+    sites,
+    reports: items,
+    newCount: items.filter((item) => !item.locked && item.status === "new").length,
+    usedThisMonth: (openThisMonth.count ?? 0) + lockedThisMonth,
+    lockedThisMonth,
+  };
+});
+
+export type Account = Awaited<ReturnType<typeof getAccount>>;
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Null when there is no such report for this owner, or when it is locked. */
+export async function getReport(id: string): Promise<Report | null> {
+  if (!UUID.test(id)) return null;
+  await requireClaims();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+const PAGE = 1000; // the most rows Supabase returns at once
+const MAX_PAGES = 12; // two years at the Pro limit
+
+async function readEvents(): Promise<ReportEvent[]> {
+  await requireClaims();
+  const supabase = await createClient();
+  const locked = supabase.rpc("locked_reports", undefined, { get: true }).select("created_at");
+  const events: ReportEvent[] = [];
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const rows = must(
+      await supabase
+        .from("reports")
+        .select("status, created_at, user_agent")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(page * PAGE, (page + 1) * PAGE - 1),
+    );
+    for (const row of rows) {
+      events.push({ at: Date.parse(row.created_at), status: row.status, device: deviceOf(row.user_agent) });
+    }
+    if (rows.length < PAGE) break;
+  }
+  for (const row of must(await locked)) {
+    events.push({ at: Date.parse(row.created_at), status: "locked", device: null });
+  }
+  return events;
+}
+
+/** The numbers behind the charts, in the visitor's own time zone. */
+export async function getStats({ example }: { example: boolean }) {
+  const saved = Number((await cookies()).get("bb-tz")?.value);
+  const offset = Number.isFinite(saved) && Math.abs(saved) <= 840 ? saved : 0;
+  const now = Date.now();
+  const events = example ? exampleEvents(now, offset) : await readEvents();
+  return buildStats(events, now, offset);
+}
