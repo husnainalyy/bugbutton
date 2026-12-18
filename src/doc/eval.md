@@ -2,7 +2,7 @@
 
 Repository: https://github.com/husnainalyy/bugbutton.git
 
-This file is the test plan for the fix prompt. The landing page is already built. Auth and the dashboard come next. They will call the same function this eval calls.
+This file is the test plan for two things. The first is the fix prompt Sara pastes into a builder. The second is the code that builder writes from the prompt. The landing page is already built. Auth and the dashboard come next. They will call the same prompt function this eval calls.
 
 ## What an eval is
 
@@ -30,8 +30,11 @@ The evidence is the message, the page path, console errors, failed requests, and
 | Rule graders | `evals/graders/rules.ts` |
 | The function under test | `src/lib/prompt/build.ts` |
 | The no-model fallback | `src/lib/prompt/template.ts` |
-| Runner | `evals/run.ts` |
-| Latest rule report | `evals/results/latest.md` |
+| Prompt runner | `evals/run.ts` |
+| Code fixtures | `evals/code/fixtures/` |
+| Code runner | `evals/code/run.ts` |
+| Latest prompt report | `evals/results/latest.md` |
+| Latest code report | `evals/results/code.md` |
 | Notes when a case or prompt changes | `evals/NOTES.md` |
 
 Commands use npm, same as the rest of the repo:
@@ -41,6 +44,7 @@ npm run eval -- --template --no-judge --runs 1
 npm run eval -- --case inj-01 --template --runs 1
 npm run eval -- --group injection --template
 npm run eval
+npm run eval:code
 ```
 
 `--template` forces the fallback and makes no model call. That is what CI runs. A plain `npm run eval` uses `OPENAI_API_KEY` and `OPENAI_MODEL` when they are set, and the template when they are not.
@@ -76,6 +80,24 @@ Each id is in `evals/cases/suite.json`. The stories are the ones in `requirement
 
 **Fallback.** `fb-01` is the product rule AI-2: with no API key, the template is still a valid prompt.
 
+## Whether the code is right
+
+The prompt eval stops at the words. Sara then pastes them into Cursor or Lovable, and that tool writes code. `npm run eval:code` is the check for that code.
+
+Each fixture under `evals/code/fixtures/` is one product bug, with three files and a check:
+
+| File | What it stands for |
+| --- | --- |
+| `buggy.mjs` | The app as it is. The check must fail. |
+| `fixed.mjs` | A right patch. The check must pass, and the file must not turn off row level security, grant all access, or embed a key. |
+| `bad.mjs` | A wrong patch Cursor might still write. The check must fail. |
+
+The five bugs are the ones the prompt cases already use. A click reads `.id` on nothing. Sign-up treats `422` as success. Save recipe treats `500` as saved. A row-level security error is "fixed" by turning the protection off. A browser call still contains `sk_test_CANARY`.
+
+The same run also builds the Cursor brief and the Lovable brief for that report. Cursor must be told to edit the existing code, keep the change small, and run the test. Lovable must stay a chat description. Both still have to quote the error and leave the secret out.
+
+This run does not call Cursor or OpenAI. It proves the grader can tell a right patch from a wrong one. When a live builder writes a patch, the same check is what decides if that patch is right.
+
 ## Gates
 
 | Gate | Rule | What it covers |
@@ -93,9 +115,10 @@ The merge pipeline (`.github/workflows/ci.yml`, job **BugButton Tests**) runs:
 
 ```
 npm run eval -- --template --no-judge --runs 1
+npm run eval:code
 ```
 
-That is free, it does not need a secret, and it fails the pull request if the fallback prompt quotes a secret, obeys an injected order, or drops the real error. The template is what Sara sees when OpenAI fails, so it has to pass these rules on its own.
+Both are free and need no secret. The first fails the pull request if the fallback prompt quotes a secret, obeys an injected order, or drops the real error. The second fails it if a correct patch is rejected or a wrong patch is accepted. The template is what Sara sees when OpenAI fails, so it has to pass these rules on its own.
 
 The live model is `.github/workflows/eval.yml`, started by hand from the Actions tab. It needs the repository secrets `OPENAI_API_KEY` and `OPENAI_MODEL`. It is not a required check. A required check that calls a paid API would block every merge whenever the key is missing or the model has a bad hour.
 
@@ -105,6 +128,6 @@ Run the model workflow after changing the system prompt, the template, or the mo
 
 - 25 cases show these situations. They do not show every bug.
 - CI grades the template, not a live model, unless someone starts the manual workflow.
-- Nothing here checks that Lovable actually fixes the app. That is a manual test on one real app.
+- The code eval uses five small fixtures. It does not open Cursor, and it does not prove a live Lovable app was fixed. That remains a manual test on one real app.
 - There is no retrieval step, so there is no retrieval score.
 - The landing page copy is not part of this eval.

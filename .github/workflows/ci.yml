@@ -75,6 +75,9 @@ jobs:
       - name: Eval the fix prompt (rules only)
         run: npm run eval -- --template --no-judge --runs 1
 
+      - name: Eval the generated patch
+        run: npm run eval:code
+
   build:
     name: BugButton Build
     needs: test

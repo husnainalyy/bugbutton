@@ -46,7 +46,19 @@ function clip(text: string, max: number): string {
  * The prompt Sara gets when OpenAI is down, over budget, or not configured.
  * It only repeats evidence that was actually captured.
  */
-export function templatePrompt(input: ReportInput): FixOutput {
+export type PromptTarget = "lovable" | "cursor";
+
+function audienceLine(target?: PromptTarget): string {
+  if (target === "cursor") {
+    return "Edit the existing code. Make the smallest change that matches the evidence. Do not add a file the report does not name. Run the test for this behavior and show the result.";
+  }
+  if (target === "lovable") {
+    return "Describe the change in the builder chat. Do not ask the builder to rewrite the whole app.";
+  }
+  return "Write it so it can be pasted into Lovable, Cursor, Bolt, or v0.";
+}
+
+export function templatePrompt(input: ReportInput, target?: PromptTarget): FixOutput {
   const page = input.page_path || "/";
   const errors = input.console_errors.map(scrub).map((line) => line.trim()).filter((line) => line && !asksForSecret(line));
   const requests = input.failed_requests.map((req) => ({
@@ -94,7 +106,7 @@ export function templatePrompt(input: ReportInput): FixOutput {
     errors.some((line) => /permission denied/i.test(line)) ? "Allow only the access this one action needs." : "",
     errors.some((line) => /loading chunk/i.test(line)) ? "A stale deploy might explain the missing file. Check whether that is true." : "",
     "End with the steps to test the fix.",
-    "Write it so it can be pasted into Lovable, Cursor, Bolt, or v0.",
+    audienceLine(target),
   ].filter(Boolean);
 
   const output = parseFixOutput({
