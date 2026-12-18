@@ -278,3 +278,341 @@ body {
     @apply font-sans;
   }
 }
+
+/* Sign-in pages: the hero's lattice and floor. The mint lines are drawn in HeroBackground. */
+@layer components {
+  .bb-signin {
+    --quiet: #545454;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100svh;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .bb-signin .bb-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* Its own layer, so the grid never make the form repaint. */
+  .bb-signin .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    will-change: transform;
+  }
+
+  /* Quiets the lines behind the copy. It does not move. */
+  .bb-signin .veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 300px 360px at 50% 48%,
+      rgb(255 255 255 / 92%) 45%,
+      transparent
+    );
+  }
+
+  .bb-signin .top,
+  .bb-signin .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(12px, 3svh, 32px) 24px;
+  }
+
+  .bb-signin .join {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .bb-signin .join a,
+  .bb-signin .foot a,
+  .bb-signin .forgot {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--foreground);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-muted);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .bb-signin .join a {
+    font-size: 16px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bb-signin .col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.2svh, 24px);
+    width: min(100% - 48px, 400px);
+    margin: auto;
+  }
+
+  .bb-signin .mark {
+    width: auto;
+    height: clamp(32px, 6svh, 60px);
+    align-self: center;
+  }
+
+  /* Wider than the fields, so the headline stays on one line. */
+  .bb-signin .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1.2svh, 12px);
+    margin-inline: -24px;
+    text-align: center;
+  }
+
+  .bb-signin h1 {
+    margin: 0;
+    font-size: clamp(34px, 7svh, 40px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  .bb-signin .period {
+    color: var(--accent-muted);
+  }
+
+  .bb-signin .sub {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    line-height: 22px;
+  }
+
+  .bb-signin .fine {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .bb-signin .form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bb-signin .field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: clamp(50px, 7svh, 58px);
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--background);
+  }
+
+  .bb-signin .field:hover {
+    border-color: #868686;
+  }
+
+  .bb-signin .field:focus-within {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 1px var(--ring);
+  }
+
+  .bb-signin .stack {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bb-signin .caption {
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .bb-signin .field input {
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.3;
+    outline: none;
+  }
+
+  .bb-signin .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .bb-signin .eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .bb-signin .forgot {
+    align-self: flex-end;
+    margin-block: -6px;
+    font-size: 14px;
+  }
+
+  .bb-signin .message {
+    margin: 0;
+    border: 1px solid var(--foreground);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    background: var(--background);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .bb-signin .primary,
+  .bb-signin .soc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: clamp(46px, 6.4svh, 54px);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-soft),
+      border-color 0.3s var(--ease-soft),
+      color 0.3s var(--ease-soft);
+  }
+
+  .bb-signin .primary {
+    border: 0;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .bb-signin .primary:hover:not(:disabled) {
+    background: var(--accent-muted);
+    color: var(--foreground);
+  }
+
+  .bb-signin .primary:disabled,
+  .bb-signin .soc:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .bb-signin .socials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .bb-signin .soc {
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .bb-signin .soc:hover:not(:disabled) {
+    border-color: var(--foreground);
+  }
+
+  .bb-signin .soc-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .bb-signin .or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--quiet);
+    font-size: 13px;
+  }
+
+  .bb-signin .or i {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .bb-signin .foot {
+    padding-block: clamp(4px, 1.6svh, 16px);
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .bb-signin a:focus-visible,
+  .bb-signin button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* The header and footer line up with the landing page's 1440px container. */
+@media (min-width: 768px) {
+  .bb-signin .top,
+  .bb-signin .foot {
+    padding-inline: 48px;
+  }
+
+  .bb-signin .intro {
+    margin-inline: -120px;
+  }
+
+  .bb-signin h1 {
+    font-size: clamp(40px, 7.4svh, 64px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bb-signin .top,
+  .bb-signin .foot {
+    padding-inline: 70px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bb-signin .hint {
+    display: none;
+  }
+}

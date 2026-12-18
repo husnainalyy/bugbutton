@@ -1,7 +1,7 @@
 import { faq } from "@/components/landing/content/faq";
 import { Faq } from "@/components/ui/faq";
 
-export function LandingFaq() {
+export function LandingFaq({ signedIn }: { signedIn: boolean }) {
   return (
     <Faq
       id="faq"
@@ -13,10 +13,10 @@ export function LandingFaq() {
         <>
           {faq.footerLead}{" "}
           <a
-            href={faq.footerHref}
+            href={signedIn ? "/dashboard/help" : faq.footerHref}
             className="rounded-[5px] font-medium text-black underline decoration-accent-muted decoration-2 underline-offset-[6px] transition-colors outline-none hover:text-black/60 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            {faq.footerLabel}
+            {signedIn ? "Help center" : faq.footerLabel}
           </a>
         </>
       }

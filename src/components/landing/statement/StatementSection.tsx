@@ -170,7 +170,7 @@ export function StatementSection() {
   }, []);
 
   return (
-    <section id="pricing" ref={rootRef} className="relative w-full overflow-x-clip">
+    <section id="paste" ref={rootRef} className="relative w-full overflow-x-clip">
       <div aria-hidden="true" className="h-[80px] w-full shrink-0 md:h-[112px] lg:h-[128px]" />
       <div className="relative w-full">
         <div className="w-full">

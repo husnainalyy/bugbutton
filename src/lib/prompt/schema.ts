@@ -24,6 +24,8 @@ export const reportInputSchema = z.object({
       }),
     )
     .max(10),
+  /** The element the visitor pointed at, as they see it and as the code knows it. */
+  picked_element: z.string().max(330).optional(),
 });
 
 /** What Sara copies into Lovable, Cursor, Bolt, or v0. */

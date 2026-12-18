@@ -8,7 +8,7 @@ import { softOut } from "@/lib/ease";
 import { groupLines } from "@/lib/split-lines";
 import HeroBackground from "./HeroBackground";
 
-export function Hero() {
+export function Hero({ signedIn }: { signedIn: boolean }) {
   const rootRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -114,8 +114,8 @@ export function Hero() {
             <div aria-hidden className="h-[14px] w-full shrink-0 md:h-[18px] lg:h-[24px]" />
 
             <div data-hero-cta className="relative z-[3]">
-              <Button href={home.hero.ctaHref} variant="underline">
-                {home.hero.cta}
+              <Button href={signedIn ? "/dashboard" : home.hero.ctaHref} variant="underline">
+                {signedIn ? "Your dashboard" : home.hero.cta}
                 <span aria-hidden="true">→</span>
               </Button>
             </div>

@@ -4,13 +4,13 @@ export const faq = {
   description: "What the button collects, who it is for, and what happens when the free plan is full.",
   footerLead: "Still have questions?",
   footerLabel: "Start free",
-  footerHref: "#start",
+  footerHref: "/signup",
   items: [
     {
       id: "collects",
       question: "What does the button collect?",
       answer:
-        "The visitor’s message, the page path, the viewport, the browser, console errors, failed requests and the last 10 clicks. An optional screenshot. It never collects cookies, storage, input values, passwords or full URLs with query strings.",
+        "What the visitor writes, the page they are on, the errors and failed requests there, their last 10 clicks, their browser and device, and a screenshot with typed text hidden. If they are logged in to your app with Supabase, also their name and email, which they see first and can remove. It never collects cookies, login tokens, passwords, or what people type in fields.",
     },
     {
       id: "lovable",
@@ -28,13 +28,13 @@ export const faq = {
       id: "limit",
       question: "What happens at the free limit?",
       answer:
-        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month, with 500 reports and the badge removed.",
+        "Free includes 1 site and 10 reports a month. Report 11 is saved but locked: you see the page and the time, then a prompt to upgrade. Pro is $9 a month or $84 a year, with 500 reports, tickets and no badge.",
     },
     {
       id: "cancel",
       question: "Can I cancel?",
       answer:
-        "Yes. Pro is a monthly subscription. Cancel from the billing portal. At the end of the period the plan returns to Free, and reports over the free limit lock.",
+        "Yes. Pro is paid by the month or by the year. Cancel from the Billing page. At the end of the period the plan returns to Free, and reports over the free limit lock.",
     },
   ],
 };
