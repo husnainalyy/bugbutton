@@ -311,7 +311,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 **Evals (`npm run eval`, `npm run eval:code`):** the words of the fix prompt. See `eval.md`.
 
-**By hand, on the live site, before submitting.** The tests cannot reach these:
+**By hand, on the live site, before a release.** The tests cannot reach these:
 1. Open the landing page in a private window, on a desktop and at 390px width.
 2. Sign up, add a site, and paste the line into a real Lovable app. Its status turns to Connected.
 3. Break something on purpose and report it. The model writes the prompt within 20 seconds.

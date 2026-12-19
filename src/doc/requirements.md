@@ -300,7 +300,7 @@ Channels that fit this product:
 
 - [ ] Live URL works in a private window with no setup.
 - [x] The repository is public. The scan of the whole history finds no secrets.
-- [x] README: what it is, how to try it, sign-up steps, Stripe test card, env variable names.
+- [x] README: what it is, how to start, the plans, how to run it, env variable names.
 - [ ] Stripe checkout tested end to end on the live URL.
 - [ ] Widget tested on a real Lovable app with the live address. A plain HTML page is tested on every push.
 

@@ -14,7 +14,7 @@ Last updated: Sat 19 Dec 2026.
 - [x] CI in three workflows: security, tests and build. All green on `dev`
 - [x] Supabase project linked, `subscriptions` table live
 - [x] `sites` and `reports` tables live, with row level security
-- [x] Auth, dashboard, billing and widget are live on `main`. The fixes from the system tests, the new film and these documents wait on `dev`
+- [x] Auth, dashboard, billing and widget are live on `main`. The demo and the new README wait on `dev`
 - [x] README, and every document in `src/doc`, brought in line with the product (19 Dec)
 
 ## 1. Auth

@@ -20,7 +20,7 @@ One line of code adds a "Report a bug" button to any website. Each report comes 
 ## Contents
 
 - [What it is](#what-it-is)
-- [Try it in a few minutes](#try-it-in-a-few-minutes)
+- [Start in a few minutes](#start-in-a-few-minutes)
 - [What you get](#what-you-get)
 - [Plans](#plans)
 - [Add the button to a site](#add-the-button-to-a-site)
@@ -50,24 +50,19 @@ One line of code adds a "Report a bug" button to any website. Each report comes 
 | --- | --- |
 | <img src=".github/images/widget.webp" alt="The report panel open on a recipe website" width="440"> | <img src=".github/images/dashboard.webp" alt="The dashboard with reports over time, devices and the latest reports" width="440"> |
 
-## Try it in a few minutes
+## Start in a few minutes
 
-1. [Make a free account](https://bugbutton.vercel.app/signup). An email and a password are enough, and there is no email to confirm. The dashboard shows sample numbers until you add a site.
-2. Add a site with the address `http://localhost:3000`. Copy the install line from its page.
-3. Save this as `index.html` in an empty folder and replace the last comment with your line:
+**See it first.** Press **Try the demo** on [bugbutton.vercel.app](https://bugbutton.vercel.app). You report a bug as a visitor, then read the fix as the owner. It takes about 30 seconds and needs no account.
 
-   ```html
-   <!doctype html>
-   <title>Recipe box</title>
-   <h1>New recipe</h1>
-   <button onclick="fetch('/api/recipes', { method: 'POST' }).then((r) => { if (!r.ok) console.error('Failed to save recipe') })">Save recipe</button>
-   <!-- your BugButton line -->
-   ```
+**Then use it on your own site:**
 
-4. Run `npx serve` in that folder and open the address it prints. Press "Save recipe", pull out the tab on the right side, write "Save does nothing" and press Send.
-5. Open the report in your dashboard. It holds the screenshot, the error, the failed request, your click and the fix prompt.
+1. [Make a free account](https://bugbutton.vercel.app/signup). An email and a password are enough, and there is no email to confirm.
+2. Add your site with the address people use to open it, such as `https://myapp.com`.
+3. Copy the message from the site's page and paste it into the chat of Lovable, Cursor, Bolt or v0. If you edit the code yourself, copy the one line instead.
+4. Publish your app and open it once. The dashboard changes from "Waiting for the first visit" to "Connected".
+5. Pull out the tab on the side of your app and send yourself a report. It opens in the dashboard with the screenshot, the last errors and the fix prompt.
 
-**To see the paid side:** report 11 of a month is saved but locked. Choose Pro on the Billing page and pay with Stripe's test card `4242 4242 4242 4242`, any future date and any CVC. Payments run in Stripe's test mode, so nothing is charged.
+The [install guide](https://bugbutton.vercel.app/docs/install) shows the steps for each tool.
 
 ## What you get
 
@@ -102,7 +97,7 @@ One line of code adds a "Report a bug" button to any website. Each report comes 
 | Ticket board, priorities and notes | No | Yes |
 | Ready emails to visitors | No | Yes |
 
-Reports over the limit are never thrown away. They are saved and locked, and they open when the owner moves to Pro. Every number comes from one file, [`src/lib/plans.ts`](src/lib/plans.ts).
+Reports over the limit are never thrown away. They are saved and locked, and they open when the owner moves to Pro. The checkout does not take real cards yet. Every number comes from one file, [`src/lib/plans.ts`](src/lib/plans.ts).
 
 ## Add the button to a site
 
@@ -204,10 +199,10 @@ cp .env.example .env.local        # then fill in the values, see Settings
 ```sh
 npx supabase link                 # pick your project
 npx supabase db push              # makes the tables, the rules and the private bucket
-npm run dev                       # http://localhost:3000
+npm run dev                       # prints the address to open
 ```
 
-In Supabase, turn off "Confirm email" and add `http://localhost:3000/auth/callback` to the redirect addresses.
+In Supabase, turn off "Confirm email" and add that address with `/auth/callback` at the end to the redirect addresses.
 
 **With Docker**
 
@@ -228,7 +223,7 @@ Only the three Supabase values are needed. Each of the others switches on one pa
 | `NEXT_PUBLIC_SUPABASE_URL` | Database and login | The app does not work |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key. `NEXT_PUBLIC_SUPABASE_ANON_KEY` works too | The app does not work |
 | `SUPABASE_SERVICE_ROLE_KEY` | Receiving reports. **Secret** | No reports |
-| `NEXT_PUBLIC_APP_URL` | The address in the install line and in emails | `http://localhost:3000` |
+| `NEXT_PUBLIC_APP_URL` | The address in the install line and in emails | The address on your own computer |
 | `OPENAI_API_KEY` | Prompts by a model. **Secret** | The template writes them |
 | `OPENAI_MODEL` | Which model | `gpt-5.4-mini` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments. **Secret.** Test keys only, a live key is refused | No payments |
@@ -272,7 +267,7 @@ npx playwright install chromium
 npm run test:system
 ```
 
-They only run against localhost, and never send an email or charge a card. More in [ci.md](src/doc/ci.md) and [eval.md](src/doc/eval.md).
+They run only on your own computer, and never send an email or charge a card. More in [ci.md](src/doc/ci.md) and [eval.md](src/doc/eval.md).
 
 ## Put it online
 
@@ -281,13 +276,13 @@ The app is made for Vercel and a hosted Supabase project.
 1. **Database.** Run `npx supabase link` and `npx supabase db push`. Turn off "Confirm email" and add `<address>/auth/callback` to the redirect addresses. Google and GitHub login are optional.
 2. **Payments.** Run `npm run stripe:setup`. In Stripe, add a webhook to `<address>/api/stripe/webhook` with the events listed in [`scripts/stripe-listen.sh`](scripts/stripe-listen.sh).
 3. **App.** Import the repository into Vercel, add the variables from [Settings](#settings) and deploy. [`vercel.json`](vercel.json) starts the daily run for the tips.
-4. **Check it.** Sign up, add a site, send a report from it, and pay with the test card.
+4. **Check it.** Sign up, add a site, send a report from it, and go through the checkout once.
 
 Database changes do not run by themselves. Push new migrations before the code that needs them.
 
 ## API
 
-The widget uses two public endpoints. They need a site's public key and an address on that site's list. `localhost` is always allowed.
+The widget uses two public endpoints. They need a site's public key and an address on that site's list. An app that runs on your own computer is always allowed, so you can try the button while you build.
 
 | Endpoint | What it does | Answer |
 | --- | --- | --- |
@@ -346,11 +341,11 @@ src/doc/            the documents below
 
 ## Status
 
-The app is live, and everything above works. This is what you should know:
+The app is live at [bugbutton.vercel.app](https://bugbutton.vercel.app). What is still open:
 
-- **Payments are in test mode.** No real card can be charged.
-- **Tested in Chrome only.** Safari, Firefox and real phones have not been checked yet.
-- **Not built yet:** separate prompts for Lovable and for Cursor, and "Fix it" pull requests on GitHub.
+- **Payments:** the Pro checkout does not take real cards yet.
+- **Browsers:** checked in Chrome. Safari, Firefox and real phones come next.
+- **Planned:** separate prompts for Lovable and for Cursor, and "Fix it" pull requests on GitHub.
 
 [progress.md](src/doc/progress.md) has the full list.
 
