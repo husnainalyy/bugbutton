@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 /* A phone held sideways: wide enough for the tablet sizes, but with almost no height. */
 @custom-variant short (@media (max-height: 500px) and (max-width: 1023px));
+/* A big screen with height to spare. */
+@custom-variant roomy (@media (min-width: 1024px) and (min-height: 760px));
 
 /* Our colour scheme, mapped onto the shadcn tokens so shadcn components use it too. */
 :root {
@@ -616,5 +618,110 @@ body {
 @media (max-width: 640px) {
   .bb-signin .hint {
     display: none;
+  }
+}
+
+/* The hand-drawn arrow draws itself: first the loop, then the head. */
+.hand-arrow-line,
+.hand-arrow-head {
+  stroke-dasharray: 1;
+}
+
+/* The demo: it opens like a shutter, new words rise, and everything but the next button goes darker. */
+.demo-stage::backdrop {
+  background: transparent;
+}
+
+.demo-spot {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 2000px rgb(18 18 18 / 50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hand-arrow-line {
+    animation: hand-arrow 0.6s 0.4s ease-in-out backwards;
+  }
+
+  .hand-arrow-head {
+    animation: hand-arrow 0.22s 0.95s ease-out backwards;
+  }
+
+  .demo-stage {
+    animation: demo-open 0.6s var(--ease-soft);
+  }
+
+  .demo-say {
+    animation: demo-say 0.6s var(--ease-soft) backwards;
+  }
+
+  .demo-paper {
+    animation: demo-paper 0.6s var(--ease-soft);
+  }
+
+  .demo-spot {
+    animation: demo-fade 0.5s 0.35s ease-out backwards;
+  }
+
+  .demo-pointer {
+    animation: demo-fade 0.2s 0.35s ease-out backwards;
+  }
+
+  .demo-nudge {
+    animation: demo-nudge 0.7s ease-in-out infinite alternate;
+  }
+
+  .demo-nudge-side {
+    animation: demo-nudge-side 0.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hand-arrow {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+@keyframes demo-open {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes demo-say {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes demo-paper {
+  from {
+    transform: translateY(60px) rotate(1.5deg);
+  }
+}
+
+@keyframes demo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes demo-nudge {
+  to {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes demo-nudge-side {
+  to {
+    transform: translateX(-9px);
   }
 }

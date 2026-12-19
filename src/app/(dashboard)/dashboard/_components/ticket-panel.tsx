@@ -4,16 +4,14 @@ import { useOptimistic, useRef, useState, useTransition } from "react";
 import type { ReportEventRow } from "@/lib/dashboard/data";
 import { COLUMNS, columnOf, PRIORITIES, STATUS, type ReportPriority, type ReportStatus } from "@/lib/dashboard/status";
 import { addNote, deleteNote, setPriority, setReportStatus, type Result } from "@/lib/dashboard/ticket-actions";
-import { creditsLabel, readSent } from "@/lib/reports/answers";
+import { readSent } from "@/lib/reports/answers";
 import { Segmented } from "./segmented";
 import { Time } from "./ui";
 
 function storyOf(event: ReportEventRow): string {
   if (event.kind === "status") return `Moved to ${STATUS[event.body as ReportStatus]?.label ?? event.body}`;
   if (event.kind === "priority") return `Priority set to ${PRIORITIES.find((item) => item.id === event.body)?.label ?? event.body}`;
-  if (event.kind !== "told") return event.body;
-  const { label, credits } = readSent(event.body);
-  return `Email: ${label}${credits ? `, with ${creditsLabel(credits)}` : ""}`;
+  return event.kind === "told" ? `Email: ${readSent(event.body).label}` : event.body;
 }
 
 type Props = { id: string; status: ReportStatus; priority: ReportPriority; events: ReportEventRow[]; createdAt: string };

@@ -87,8 +87,8 @@ test("every status has one column on the ticket board", () => {
 
 test("settings with a wrong shape become the normal ones", () => {
   assert.deepEqual(readPreferences(null), readPreferences({}));
-  assert.equal(readPreferences({ email_tips: "no", name: 5 }).email_tips, true);
-  assert.equal(readPreferences({ email_tips: false }).email_tips, false);
+  assert.equal(readPreferences({ email_limit: "no", name: 5 }).email_limit, true);
+  assert.equal(readPreferences({ email_limit: false }).email_limit, false);
   assert.ok(!("plan" in readPreferences({ plan: "pro" })));
   assert.deepEqual([initialsOf("Sara Khan", "x@y.z"), initialsOf("", "ali@y.z")], ["SK", "A"]);
 });

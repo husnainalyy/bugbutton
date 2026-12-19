@@ -69,6 +69,7 @@ const SECTIONS: DocSection[] = [
       <>
         <p>The button asks our server how it should look, and we note when the site was last visited. The browser remembers those settings for the visit, where the visitor moved the button, and that they have seen it.</p>
         <p>When a report is sent, we turn the visitor&apos;s IP address into a code to limit how many one person can send. The address itself is not saved with the report.</p>
+        <p>The demo on our landing page works the same way, but we do not save its reports. The message and the errors go to OpenAI to write the fix prompt. The screenshot stays in your browser.</p>
       </>
     ),
   },
@@ -80,7 +81,7 @@ const SECTIONS: DocSection[] = [
         items={[
           ["Supabase", "Stores accounts, reports and pictures. Pictures are private."],
           ["OpenAI", "Writes the fix prompt. It gets the message, page path, errors, failed requests, clicks and the element pointed at. It does not get the name, email, account or pictures."],
-          ["Resend", "Sends our emails. Site owners get a welcome, news about their plan, tips they can stop, and new reports, with the message and the visitor's name and email. A visitor who left an email gets a thank you, and the site owner can send them answers about that report."],
+          ["Resend", "Sends our emails. Site owners get a welcome, news about their plan, and new reports, with the message and the visitor's name and email. A visitor who left an email gets a thank you, and the site owner can send them answers about that report."],
           ["Stripe", "Takes payments. Card numbers go to Stripe and never reach us."],
           ["Vercel", "Runs this website and counts visits to it."],
         ]}
@@ -93,9 +94,7 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>We keep your email, your name, your sites, your settings and your plan. Cookies keep you logged in and remember your time zone and whether you use light or dark.</p>
-        <p>
-          We also send you tips about using BugButton and about Pro. Which one you get depends on your account: whether a site is connected, how many reports came in, and your plan. We note which tips you got. Every one has a link to stop them, and there is a switch in Settings, under Emails.
-        </p>
+        <p>We email you about your account, your plan and your reports. We do not send marketing emails.</p>
       </>
     ),
   },
@@ -112,5 +111,5 @@ const SECTIONS: DocSection[] = [
 ];
 
 export default function PrivacyPage() {
-  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 18 December 2026." sections={SECTIONS} />;
+  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 19 December 2026." sections={SECTIONS} />;
 }

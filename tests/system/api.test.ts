@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import Stripe from "stripe";
-import { stopUrlOf } from "@/lib/email/unsubscribe";
 import { admin, APP, newOwner, newReport, newSite, ok, ORIGIN, readReport, send, until, visit, type Owner } from "./help";
 
-/* What the widget, Stripe, Vercel and mail programs ask our server, sent to the running app. */
+/* What the widget and Stripe ask our server, sent to the running app. */
 let sara: Owner;
 let site: Awaited<ReturnType<typeof newSite>>;
 before(async () => {
@@ -127,24 +126,25 @@ test("only Stripe can send us Stripe events", async () => {
   assert.equal((await post(body, signed(secret))).status, 200);
 });
 
-test("the daily run starts only with its secret", async () => {
-  const run = (authorization?: string) => fetch(`${APP}/api/cron/tips?dry=1`, { headers: authorization ? { authorization } : {} });
-  assert.deepEqual([(await run()).status, (await run("Bearer wrong")).status], [401, 401]);
-  assert.equal((await run(`Bearer ${process.env.CRON_SECRET}`)).status, 200);
-});
-
-test("the unsubscribe link stops the tips of its own user", async () => {
-  const token = new URL(stopUrlOf(sara.id)).searchParams.get("token") ?? "";
-  const stop = (value: string) => fetch(`${APP}/api/email/unsubscribe?token=${encodeURIComponent(value)}`, { method: "POST" });
-  assert.equal((await stop(`${sara.id}.wrong`)).status, 400);
-  assert.equal((await stop(token)).status, 200);
-  assert.equal(ok(await admin.auth.admin.getUserById(sara.id)).user?.user_metadata.email_tips, false);
-});
-
 test("visitors cannot turn a spreadsheet export into formulas", async () => {
   await newReport(sara, site.id, { message: '=HYPERLINK("https://evil.example")', reporter_name: "+cmd" });
   const answer = await visit("/dashboard/export", sara);
   const csv = await answer.text();
   assert.match(answer.headers.get("content-type") ?? "", /text\/csv/);
   assert.ok(csv.includes(`"'=HYPERLINK(""https://evil.example"")"`) && csv.includes(`"'+cmd"`));
+});
+
+test("the demo writes a clean prompt, only for our own page", async () => {
+  const ask = (body: string, origin: string | null = APP) => fetch(`${APP}/api/v1/demo`, { method: "POST", body, headers: origin ? { origin } : {} });
+  const report = JSON.stringify({ key: "demo", message: "Save does nothing", page: "/recipes/new?token=abc", errors: ["Failed for sara@private.example"], requests: [{ method: "POST", path: "/api/recipes", status: 500 }] });
+  const answer = await ask(report);
+  assert.equal(answer.status, 200);
+  const { prompt, cause, byAi } = (await answer.json()) as { prompt: string; cause: string; byAi: boolean };
+  assert.match(prompt, /\/api\/recipes 500/);
+  assert.doesNotMatch(prompt + cause, /sara@private|token=abc/);
+  assert.equal(byAi, false, "without a key the template writes");
+  for (const origin of ["https://copycat.example", "null", null]) assert.equal((await ask(report, origin)).status, 403, String(origin));
+  assert.equal((await ask("not json")).status, 400);
+  assert.equal((await ask(JSON.stringify({ key: "demo", message: " " }))).status, 400);
+  assert.equal((await ask("x".repeat(40_001))).status, 413);
 });

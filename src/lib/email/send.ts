@@ -14,15 +14,7 @@ export type Email = {
   replyTo?: string;
   /** The site this email speaks for, shown as "Recipe box via BugButton". */
   fromName?: string;
-  /** For emails people did not ask for. Gives them the Unsubscribe button that mail programs show at the top. */
-  stopUrl?: string;
 };
-
-/** The one-click address takes a POST, as RFC 8058 asks. The link in the email opens a page instead. */
-const stopHeaders = (stopUrl: string) => ({
-  "List-Unsubscribe": `<${stopUrl.replace("/unsubscribe?", "/api/email/unsubscribe?")}>`,
-  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-});
 
 /** Owners choose the name of a site, so only characters that cannot end the name early are kept. */
 function senderOf(from: string, name = ""): string {
@@ -32,7 +24,7 @@ function senderOf(from: string, name = ""): string {
 }
 
 /** Server only. Never throws: the product works the same when an email fails. */
-export async function sendEmail({ replyTo, fromName, stopUrl, ...email }: Email): Promise<boolean> {
+export async function sendEmail({ replyTo, fromName, ...email }: Email): Promise<boolean> {
   const env = envSchema.safeParse(process.env);
   if (!env.success) return false;
   try {
@@ -47,7 +39,6 @@ export async function sendEmail({ replyTo, fromName, stopUrl, ...email }: Email)
         from: senderOf(env.data.RESEND_FROM, fromName),
         ...email,
         reply_to: replyTo,
-        headers: stopUrl ? stopHeaders(stopUrl) : undefined,
         attachments: email.html.includes(`cid:${LOGO.id}`)
           ? [{ filename: "bugbutton.png", content: LOGO.png, content_type: "image/png", content_id: LOGO.id }]
           : undefined,

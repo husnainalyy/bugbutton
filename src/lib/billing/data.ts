@@ -4,7 +4,7 @@ import { toRows, type InvoiceRow } from "@/lib/billing/invoices";
 import type { Owner } from "@/lib/billing/offer";
 import { money, onDay } from "@/lib/dashboard/format";
 import type { Period, PlanId } from "@/lib/plans";
-import { createStripe, currentSubscription, isOpen } from "@/lib/stripe";
+import { createStripe, currentSubscription, endOf, isOpen } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 
 const INVOICES_SHOWN = 12;
@@ -46,7 +46,7 @@ function paymentOf({ subscription, customer }: Open): { paid: Owner["paid"]; pay
   if (!item) return { paid: "nothing", payment: null };
 
   const period: Period = item.price.recurring?.interval === "year" ? "year" : "month";
-  const end = subscription.cancel_at ?? (subscription.cancel_at_period_end ? item.current_period_end : null);
+  const end = endOf(subscription);
   const balance = customer.deleted ? 0 : customer.balance;
   const customerCard = customer.deleted ? null : customer.invoice_settings.default_payment_method;
   return {

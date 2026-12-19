@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "Dashboard · BugButton" };
 
 /** Before the first site the numbers are made up, and this is where the page says so. */
 function ConnectedPill({ sites, example }: { sites: Site[]; example: boolean }) {
-  const connected = sites.filter((site) => site.last_seen_at).length;
+  const connected = sites.filter((site) => site.last_seen_at && !site.paused).length;
+  const paused = sites.filter((site) => site.paused).length;
   return (
     <Link
       href="/dashboard/sites"
@@ -23,6 +24,7 @@ function ConnectedPill({ sites, example }: { sites: Site[]; example: boolean }) 
     >
       <span aria-hidden="true" className={`relative size-2 rounded-full ${connected ? "app-ping bg-accent-muted text-accent-muted" : "bg-[var(--c2)]"}`} />
       {example ? "Sample numbers, no site yet" : connected === 0 ? "No site connected" : connected === 1 ? "1 site connected" : `${connected} sites connected`}
+      {paused > 0 ? `, ${paused} paused` : null}
     </Link>
   );
 }
@@ -55,7 +57,7 @@ export default async function DashboardPage() {
   const { sites, reports, newCount } = account;
   const example = sites.length === 0 && reports.length === 0;
   const stats = await getStats({ example });
-  const waiting = sites.some((site) => site.last_seen_at) ? undefined : sites[0];
+  const waiting = sites.some((site) => site.last_seen_at && !site.paused) ? undefined : sites.find((site) => !site.paused);
 
   return (
     <>

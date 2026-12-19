@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
-import { admin, APP, newOwner, newSite, ok, until } from "./help";
+import { admin, APP, newOwner, newReport, newSite, ok, until, type Owner } from "./help";
 
 /* The whole loop in a real browser: an owner signs up and adds a site, a visitor reports a bug, the owner reads it. */
 let browser: Browser;
@@ -39,6 +39,10 @@ async function openWindow() {
   page.on("pageerror", (error) => problems.push(error.message));
   return { page, problems };
 }
+
+/** The owner's login, for a browser window. */
+const cookiesOf = (owner: Owner) =>
+  owner.cookie.split("; ").map((pair) => ({ name: pair.slice(0, pair.indexOf("=")), value: pair.slice(pair.indexOf("=") + 1), url: APP }));
 
 async function report(page: Page, message: string) {
   await page.getByRole("button", { name: "Report a bug" }).click();
@@ -117,6 +121,53 @@ test("a wrong password does not get in, the right one does", async () => {
   await page.waitForURL(`${APP}/dashboard/reports`);
 });
 
+test("a cancelled Pro says until when it stays", async () => {
+  const owner = await newOwner("pro");
+  await newSite(owner);
+  ok(await admin.from("subscriptions").update({ status: "ending", current_period_end: "2027-12-18T09:00:00Z" }).eq("user_id", owner.id).select());
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`${APP}/dashboard`);
+    await page.getByRole("link", { name: "Pro until 18 Dec 2027" }).waitFor();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(wide <= width, `the dashboard is ${wide}px wide on a ${width}px screen`);
+  }
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("navigation", { name: "Your account" }).getByText("Pro until 18 Dec 2027").waitFor();
+  assert.deepEqual(problems, []);
+});
+
+test("on Free with more sites, the owner sees which one is on and can switch", async () => {
+  const owner = await newOwner("pro");
+  const [first, second] = [await newSite(owner, "Recipe box"), await newSite(owner, "Garden app")];
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+
+  ok(await admin.from("subscriptions").update({ status: "ending", current_period_end: "2027-12-18T09:00:00Z" }).eq("user_id", owner.id).select());
+  await page.goto(`${APP}/dashboard/sites`);
+  await page.getByRole("heading", { name: "Pro ends on 18 Dec 2027. Then Recipe box stays on." }).waitFor();
+
+  ok(await admin.from("subscriptions").update({ plan: "free", status: "canceled" }).eq("user_id", owner.id).select());
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`${APP}/dashboard/sites`);
+  await page.getByRole("heading", { name: "Recipe box is on. Free covers one site." }).waitFor();
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 320, "it fits a phone");
+  await page.getByRole("button", { name: "Use this site on Free: Garden app" }).click();
+  await page.getByRole("heading", { name: "Garden app is on. Free covers one site." }).waitFor();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("link", { name: "Recipe box" }).click();
+  await page.waitForURL(`${APP}/dashboard/sites/${first.id}`);
+  const paused = page.getByRole("region", { name: "This site is paused" });
+  await paused.getByRole("button", { name: "Use this site: Recipe box" }).click();
+  await paused.waitFor({ state: "detached" });
+  await page.goto(`${APP}/dashboard/sites/${second.id}`);
+  await paused.waitFor();
+  assert.deepEqual(problems, []);
+});
+
 test("the public pages open without an error", async () => {
   const { page, problems } = await openWindow();
   for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy"]) {
@@ -148,4 +199,76 @@ test("the public pages fit a phone", async () => {
   });
   await menu.getByRole("link", { name: "Start free" }).click();
   await page.waitForURL("**/signup");
+});
+
+test("the demo shows the whole loop without an account", async () => {
+  const before = ok(await admin.from("reports").select("id")).length;
+  // Once with the buttons the arrow points at, once with only Next.
+  for (const { onlyNext, ...size } of [{ width: 1280, height: 800, onlyNext: false }, { width: 360, height: 640, onlyNext: true }]) {
+    const { page, problems } = await openWindow();
+    await page.setViewportSize(size);
+    await page.goto(APP);
+    await page.getByRole("link", { name: "Try the demo" }).click();
+    const demo = page.getByRole("dialog", { name: "BugButton demo" });
+    const scene = (name: string) => demo.getByRole("heading", { name }).waitFor();
+    const app = page.frameLocator('iframe[title="Recipe box, an example app"]');
+    const press = async (name: string) => {
+      const button = app.getByRole("button", { name, exact: true });
+      await until(`${name} in view without scrolling`, async () => {
+        const place = await button.boundingBox();
+        return place && place.y >= 0 && place.y + place.height <= size.height;
+      });
+      await (onlyNext ? demo.getByRole("button", { name: "Next" }) : button).click();
+    };
+
+    await scene("This app has a bug");
+    await press("Save recipe");
+    await scene("It failed, and the owner has no idea");
+    await press("Report a bug");
+    await scene("The words are in");
+    await app.getByRole("button", { name: "Take the screenshot out" }).waitFor();
+    await press("Send");
+
+    await scene("You see what broke");
+    await demo.getByAltText("The screenshot that came with the report").waitFor();
+    await demo.getByText("POST /api/recipes 500").waitFor();
+    await demo.getByRole("button", { name: "Next" }).click();
+    await scene("Your fix is written");
+    assert.match(await demo.innerText(), /Evidence: Failed to save recipe/, "the prompt holds the error");
+
+    await demo.getByRole("button", { name: "Back" }).click();
+    await scene("You see what broke");
+    await demo.getByRole("button", { name: "Next" }).click();
+    await demo.getByRole("button", { name: "Paste the fix" }).click();
+    await scene("Fixed. Save it again");
+    await press("Save recipe");
+    await scene("10 reports are free");
+    assert.equal(await demo.getByRole("link", { name: "Start free" }).getAttribute("href"), "/signup");
+    assert.match((await demo.getByRole("link", { name: "Get Pro" }).getAttribute("href")) ?? "", /^\/signup\?next=/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), size.width);
+
+    await page.goBack();
+    await demo.waitFor({ state: "detached" });
+    assert.deepEqual(problems, []);
+    await page.context().close();
+  }
+  assert.equal(ok(await admin.from("reports").select("id")).length, before, "the demo saves nothing");
+});
+
+test("an email to a visitor that cannot go out says so, keeps the words and leaves no history", async () => {
+  const owner = await newOwner("pro");
+  const { id } = await newReport(owner, (await newSite(owner)).id, { reporter_email: "ali@example.com" });
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+  await page.goto(`${APP}/dashboard/reports/${id}`);
+
+  await page.getByLabel("Email", { exact: true }).selectOption({ label: "Ask for more details" });
+  const message = page.getByLabel("Message", { exact: true });
+  assert.match(await message.inputValue(), /What did you press/, "the ready words are there");
+  await message.fill("Which browser do you use?");
+  await page.getByRole("button", { name: "Send email" }).click();
+  await page.getByText("The email could not be sent. Try again in a minute.").waitFor(); // the tests have no email service
+  assert.equal(await message.inputValue(), "Which browser do you use?");
+  assert.equal(ok(await admin.from("report_events").select("id").eq("report_id", id)).length, 0);
+  assert.deepEqual(problems, []);
 });

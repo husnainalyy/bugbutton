@@ -1,12 +1,12 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { PLANS, monthStart } from "@/lib/plans";
+import { PLANS, monthStart, type PlanId } from "@/lib/plans";
 import { savePrompt } from "@/lib/prompt/save";
 import { emailOwner, thankVisitor } from "@/lib/reports/emails";
 import { payloadSchema, type Payload } from "@/lib/reports/payload";
 import { savePicture } from "@/lib/reports/pictures";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { checkOrigin, findSite, planOf, preflight, reply, withinLimit, type WidgetSite } from "@/lib/widget/site";
+import { checkOrigin, findSite, preflight, reply, standingOf, visitorOf, withinLimit, type WidgetSite } from "@/lib/widget/site";
 
 /** The prompt and the emails are written after the visitor has their answer. */
 export const maxDuration = 60;
@@ -19,12 +19,6 @@ const PER_SITE = 60;
 export const OPTIONS = preflight;
 
 type Admin = ReturnType<typeof createAdminClient>;
-
-/** Who sent it, without keeping their address. */
-function visitorOf(request: Request): string {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  return createHash("sha256").update(address).digest("hex").slice(0, 24);
-}
 
 /**
  * How many reports the owner got this month, up to and including this ticket number.
@@ -62,11 +56,10 @@ function rowOf(payload: Payload, request: Request) {
   };
 }
 
-async function save(admin: Admin, site: WidgetSite, payload: Payload, form: FormData, request: Request) {
+async function save(admin: Admin, site: WidgetSite, plan: PlanId, payload: Payload, form: FormData, request: Request) {
   const id = randomUUID();
   const folder = `${site.owner_id}/${id}`;
-  const [plan, used, shot, ...added] = await Promise.all([
-    planOf(admin, site.owner_id),
+  const [used, shot, ...added] = await Promise.all([
     usedThisMonth(admin, site.owner_id),
     savePicture(admin, folder, "screenshot", form.get("screenshot")),
     savePicture(admin, folder, "added-1", form.get("picture1")),
@@ -89,7 +82,7 @@ async function save(admin: Admin, site: WidgetSite, payload: Payload, form: Form
     .select("*")
     .single();
   if (error) throw new Error(error.message);
-  if (lockedAtOnce) return { report: data, plan, filledPlan: false };
+  if (lockedAtOnce) return { report: data, filledPlan: false };
 
   // Reports that came in at the same moment all counted the same number before they were saved.
   // The database gives out ticket numbers one by one, so now each one knows its real place.
@@ -99,7 +92,7 @@ async function save(admin: Admin, site: WidgetSite, payload: Payload, form: Form
     const { error: lockError } = await admin.from("reports").update({ locked }).eq("id", id);
     if (lockError) throw new Error(lockError.message);
   }
-  return { report: { ...data, locked }, plan, filledPlan: place === limit };
+  return { report: { ...data, locked }, filledPlan: place === limit };
 }
 
 /** A visitor's report. Public, so everything in it is checked, cut and cleaned first. */
@@ -132,7 +125,10 @@ export async function POST(request: Request) {
     ]);
     if (!visitorOk || !siteOk) return reply(429, { error: "Too many reports for now. Try again in an hour." }, origin);
 
-    const { report, plan, filledPlan } = await save(admin, site, parsed.data, form, request);
+    const { plan, paused } = await standingOf(admin, site);
+    if (paused) return reply(403, { error: "This site does not take reports right now." }, origin); // the button was open when it paused
+
+    const { report, filledPlan } = await save(admin, site, plan, parsed.data, form, request);
     after(() =>
       Promise.allSettled([
         report.locked ? null : savePrompt(report),

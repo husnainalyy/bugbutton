@@ -34,7 +34,7 @@ test("what visitors write goes into an email as text, never as markup", () => {
     newReportEmail({ ...report, message: BAD, siteName: BAD, page: BAD, from: BAD }),
     lockedReportEmail({ appUrl: report.appUrl, siteName: BAD, page: BAD }),
     receivedEmail({ siteName: BAD, siteUrl: "https://recipebox.example" }),
-    answerEmail({ ...SITE, siteName: BAD, template: "fixed", text: BAD, credits: null, message: BAD }),
+    answerEmail({ ...SITE, siteName: BAD, template: "fixed", text: BAD, message: BAD }),
   ];
   for (const { html } of emails) assert.ok(!html.includes("<img src=x"));
 });
@@ -55,15 +55,6 @@ test("a site name cannot change who the email comes from", async () => {
   assert.match(String(sent[0].from), /^"[^"<>@]* via BugButton" <reports@app\.example>$/);
 });
 
-test("emails with tips carry the one-click unsubscribe headers", async () => {
-  const sent = catchMail();
-  await sendEmail({ to: "a@example.com", subject: "s", html: "h", text: "t", stopUrl: "https://app.example/unsubscribe?token=x" });
-  assert.deepEqual(sent[0].headers, {
-    "List-Unsubscribe": "<https://app.example/api/email/unsubscribe?token=x>",
-    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-  });
-});
-
 test("a failed email never breaks the product", async () => {
   const mail = { to: "a@example.com", subject: "s", html: "h", text: "t" };
   catchMail(500);
@@ -76,10 +67,11 @@ test("a failed email never breaks the product", async () => {
   assert.equal(await sendEmail(mail), false);
 });
 
-test("an answer with credits needs the owner's promise, and is read back as it was sent", () => {
-  const answer = { template: "fixed", text: "It works again.\nThank you.", credits: 50, willAdd: true } as const;
+test("an answer is read back as it was sent, also one from before credits were taken out", () => {
+  const answer = { template: "fixed", text: "It works again.\nThank you." } as const;
   assert.ok(answerSchema.safeParse(answer).success);
-  assert.ok(!answerSchema.safeParse({ ...answer, willAdd: false }).success);
-  for (const credits of [0, -1, 1.5, 1_000_001]) assert.ok(!answerSchema.safeParse({ ...answer, credits }).success, String(credits));
-  assert.deepEqual(readSent(writeSent(answer)), { template: "fixed", label: "It is fixed", credits: 50, text: answer.text });
+  for (const text of ["", " ", "x".repeat(801)]) assert.ok(!answerSchema.safeParse({ ...answer, text }).success);
+  const sent = { template: "fixed", label: "It is fixed", text: answer.text };
+  assert.deepEqual(readSent(writeSent(answer)), sent);
+  assert.deepEqual(readSent(`fixed 50\n${answer.text}`), sent);
 });

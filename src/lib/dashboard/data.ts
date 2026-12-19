@@ -1,18 +1,22 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { activeSite, isPaused } from "@/lib/active-site";
 import { readPreferences } from "@/lib/account/preferences";
 import { requireClaims } from "@/lib/auth/session";
 import { browserName, deviceOf } from "@/lib/dashboard/browser";
+import { onDay } from "@/lib/dashboard/format";
 import { buildStats, exampleEvents, type ReportEvent } from "@/lib/dashboard/stats";
 import type { ReportKind, ReportPriority, ReportStatus } from "@/lib/dashboard/status";
 import { monthStart, PLANS, type PlanId } from "@/lib/plans";
+import { ENDING } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
 /** Newest reports loaded for the overview and the list. */
 export const REPORTS_SHOWN = 200;
 
-export type Site = Database["public"]["Tables"]["sites"]["Row"];
+/** `paused`: the plan covers fewer sites than the owner has, and this one is not the chosen one. */
+export type Site = Database["public"]["Tables"]["sites"]["Row"] & { paused: boolean };
 export type Report = Database["public"]["Tables"]["reports"]["Row"];
 export type ReportEventRow = Database["public"]["Tables"]["report_events"]["Row"];
 export type { ReportStatus };
@@ -52,7 +56,7 @@ export const getAccount = cache(async () => {
 
   const [user, subscription, siteRows, reportRows, lockedRows, openThisMonth] = await Promise.all([
     supabase.auth.getUser(), // the session token can hold old settings, this does not
-    supabase.from("subscriptions").select("plan").eq("user_id", claims.sub).maybeSingle(),
+    supabase.from("subscriptions").select("plan, status, current_period_end").eq("user_id", claims.sub).maybeSingle(),
     supabase.from("sites").select("*").order("created_at"),
     supabase
       .from("reports")
@@ -67,7 +71,10 @@ export const getAccount = cache(async () => {
   if (openThisMonth.error) throw new Error(openThisMonth.error.message);
 
   const plan: PlanId = subscription.data?.plan ?? "free";
-  const sites = must(siteRows);
+  const end = subscription.data?.status === ENDING ? subscription.data.current_period_end : null;
+  const rows = must(siteRows);
+  const sites: Site[] = rows.map((site) => ({ ...site, paused: isPaused(plan, rows, site.id) }));
+  const proEndsOn = plan === "pro" && end ? onDay(Date.parse(end) / 1000, "short") : null;
   const locked = must(lockedRows);
   const names = new Map(sites.map((site) => [site.id, site.name]));
 
@@ -107,7 +114,12 @@ export const getAccount = cache(async () => {
     hasPassword: user.data.user?.app_metadata.providers?.includes("email") ?? true,
     plan,
     limits: PLANS[plan],
+    /** Their plan in two to five words. A cancelled Pro says until when, so nobody thinks the cancelling failed. */
+    planLabel: proEndsOn ? `Pro until ${proEndsOn}` : `${PLANS[plan].name} plan`,
+    proEndsOn,
     sites,
+    /** The one site that is on when Free covers fewer than they have. Null when there is nothing to choose. */
+    freeSite: sites.length > PLANS.free.sites ? activeSite(sites) : null,
     reports: items,
     newCount: items.filter((item) => !item.locked && item.status === "new").length,
     usedThisMonth: (openThisMonth.count ?? 0) + lockedThisMonth,

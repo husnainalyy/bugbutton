@@ -32,8 +32,8 @@ export function perDay(times: string[], days: number, now = Date.now()): number[
 }
 
 /** A day from Stripe, which counts in seconds. */
-export function onDay(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export function onDay(seconds: number, month: "long" | "short" = "long"): string {
+  return new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", timeZone: "UTC" });
 }
 
 /** An amount from Stripe, which counts in cents. Whole dollars have no cents. */

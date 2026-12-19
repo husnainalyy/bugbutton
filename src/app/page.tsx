@@ -1,3 +1,4 @@
+import { Demo } from "@/components/landing/demo/Demo";
 import { Header } from "@/components/landing/header/Header";
 import { Hero } from "@/components/landing/hero/Hero";
 import { LogoMarquee } from "@/components/landing/marquee/LogoMarquee";
@@ -29,6 +30,7 @@ export default async function HomePage() {
         <ContactCta signedIn={viewer !== null} />
       </main>
       <Footer signedIn={viewer !== null} />
+      <Demo signedIn={viewer !== null} />
     </>
   );
 }

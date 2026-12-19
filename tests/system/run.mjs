@@ -26,12 +26,10 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY,
   STRIPE_SECRET_KEY: ["sk", "test", "local_only_not_a_real_key"].join("_"),
   STRIPE_WEBHOOK_SECRET: ["whsec", "local_only_not_a_real_secret"].join("_"),
-  CRON_SECRET: "local-only-cron-secret",
   // Empty, not missing: Next.js would fill a missing one from .env.local and then send real emails.
   OPENAI_API_KEY: "",
   RESEND_API_KEY: "",
   RESEND_FROM: "",
-  MAIL_POSTAL_ADDRESS: "",
   NEXT_TELEMETRY_DISABLED: "1",
 };
 

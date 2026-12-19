@@ -16,6 +16,13 @@ export function createStripe(): Stripe | null {
 const OPEN: ReadonlySet<string> = new Set(["active", "trialing", "past_due"]);
 export const isOpen = (subscription: Stripe.Subscription | null) => Boolean(subscription && OPEN.has(subscription.status));
 
+/** When a cancelled subscription stops, in seconds. Null while it goes on. Until then it is paid for, so it stays open. */
+export const endOf = (subscription: Stripe.Subscription): number | null =>
+  subscription.cancel_at ?? (subscription.cancel_at_period_end ? (subscription.items.data[0]?.current_period_end ?? null) : null);
+
+/** Our own status in `subscriptions`, next to Stripe's: cancelled, but paid until `current_period_end`. */
+export const ENDING = "ending";
+
 /** The subscription that counts: an open one if there is one, otherwise the newest. */
 export async function currentSubscription(stripe: Stripe, customer: string): Promise<Stripe.Subscription | null> {
   const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 20, expand: ["data.default_payment_method"] });

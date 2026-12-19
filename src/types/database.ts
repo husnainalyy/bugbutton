@@ -174,6 +174,7 @@ export type Database = {
       sites: {
         Row: {
           allowed_origins: string[]
+          chosen_at: string | null
           created_at: string
           first_seen_at: string | null
           id: string
@@ -189,6 +190,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           allowed_origins?: string[]
+          chosen_at?: string | null
           created_at?: string
           first_seen_at?: string | null
           id?: string
@@ -203,6 +205,7 @@ export type Database = {
         }
         Update: {
           allowed_origins?: string[]
+          chosen_at?: string | null
           created_at?: string
           first_seen_at?: string | null
           id?: string

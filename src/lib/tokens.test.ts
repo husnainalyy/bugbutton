@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
-import { readStopToken, stopUrlOf } from "./email/unsubscribe";
 import { isSigned, sign } from "./signature";
 import { addressToken, readAddressToken } from "./widget/address-token";
 
@@ -41,16 +40,4 @@ test("the address link stops working after a day", () => {
   assert.ok(readAddressToken(token));
   mock.timers.setTime(Date.parse("2026-12-19T10:01:00Z"));
   assert.equal(readAddressToken(token), null);
-});
-
-test("the unsubscribe link works for its own user only", () => {
-  const token = new URL(stopUrlOf(USER)).searchParams.get("token") ?? "";
-  assert.equal(readStopToken(token), USER);
-  assert.equal(readStopToken(`${OTHER}.${token.split(".")[1]}`), null);
-  assert.equal(readStopToken(USER), null);
-});
-
-test("a link of one kind is not accepted as the other", () => {
-  assert.equal(readStopToken(addressToken(USER, "sara@example.com")), null);
-  assert.equal(readAddressToken(new URL(stopUrlOf(USER)).searchParams.get("token")), null);
 });

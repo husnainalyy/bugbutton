@@ -52,40 +52,25 @@ export const answerOf = (id: AnswerId) => ANSWERS.find((answer) => answer.id ===
 /** What the history calls the thank you that goes out by itself. */
 export const RECEIVED = "received";
 export const MAX_ANSWER = 800;
-const MAX_CREDITS = 1_000_000;
 
-const WHOLE = "Write how many credits, as a whole number.";
-
-export const answerSchema = z
-  .object({
-    template: z.enum(ANSWERS.map((answer) => answer.id)),
-    text: z.string().trim().min(1, "Write a message first.").max(MAX_ANSWER, `Use at most ${MAX_ANSWER} characters.`),
-    /** Null means nothing. BugButton only writes about credits, the owner adds them in their own app. */
-    credits: z.number({ error: WHOLE }).int(WHOLE).min(1, WHOLE).max(MAX_CREDITS, "That is too many credits.").nullable(),
-    willAdd: z.boolean(),
-  })
-  .refine((answer) => answer.credits === null || answer.willAdd, "Tick the box first: you add the credits yourself.");
+export const answerSchema = z.object({
+  template: z.enum(ANSWERS.map((answer) => answer.id)),
+  text: z.string().trim().min(1, "Write a message first.").max(MAX_ANSWER, `Use at most ${MAX_ANSWER} characters.`),
+});
 
 export type Answer = z.infer<typeof answerSchema>;
 
-export const creditsLabel = (credits: number) => `${credits.toLocaleString("en-US")} credit${credits === 1 ? "" : "s"}`;
-export const creditsLine = (credits: number) =>
-  `As a thank you, we are adding ${creditsLabel(credits)} to your account. It can take a little while before you see ${credits === 1 ? "it" : "them"}.`;
+/** One sent email as one history entry: which one on the first line, the text under it. */
+export const writeSent = ({ template, text }: Answer) => `${template}\n${text}`;
 
-/** One sent email as one history entry: which one and how many credits on the first line, the text under it. */
-export function writeSent({ template, credits, text }: Pick<Answer, "template" | "credits" | "text">): string {
-  return `${template}${credits === null ? "" : ` ${credits}`}\n${text}`;
-}
-
-export type Sent = { template: string; label: string; credits: number | null; text: string };
+export type Sent = { template: string; label: string; text: string };
 
 export function readSent(body: string): Sent {
   const [first, ...text] = body.split("\n");
-  const [template, credits] = first.split(" ");
+  const [template] = first.split(" "); // entries from before 19 Dec 2026 can have a number after it
   return {
     template,
     label: template === RECEIVED ? "Thank you, sent automatically" : (ANSWERS.find((answer) => answer.id === template)?.label ?? "Email"),
-    credits: Number(credits) || null,
     text: text.join("\n"),
   };
 }

@@ -10,11 +10,11 @@ Last updated: Sat 19 Dec 2026.
 
 ## 0. Foundation
 
-- [x] Landing page (the live demo is step 7)
+- [x] Landing page, with the demo of step 7
 - [x] CI in three workflows: security, tests and build. All green on `dev`
 - [x] Supabase project linked, `subscriptions` table live
 - [x] `sites` and `reports` tables live, with row level security
-- [x] Auth, dashboard, billing and widget are live on `main`. The fixes from the system tests, the new film and these documents wait on `dev`
+- [x] Auth, dashboard, billing and widget are live on `main`. The demo and the new README wait on `dev`
 - [x] README, and every document in `src/doc`, brought in line with the product (19 Dec)
 
 ## 1. Auth
@@ -35,7 +35,7 @@ There is a test account on the live project. Its email and password are in `.env
 - [x] A new account sees the full dashboard with made-up numbers, marked "Sample numbers, no site yet" at the top right, until it adds a site
 - [x] Our black, white and mint in the dashboard, light and dark
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
-- [x] Demo data on the test account: 4 made-up sites and 91 made-up reports, plus the owner's real Lovable app (Peachy Calculator). On Pro since 18 Dec, set by hand in the database, not by Stripe. Dates are fixed, so the "this month" numbers are only full in December 2026
+- [x] All accounts, sites and reports were deleted on 19 Dec for a fresh start, with the demo data and the test account
 - [x] Settings: name, light or dark, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read.
 - [x] Site page, calmer since 18 Dec: plain panels, no black or mint blocks. "Your button" with the phone preview beside it (Place always open, the rest in rows), then Settings in rows, then Reports with their figures in one line. A row shows its value and opens on its own
@@ -48,6 +48,7 @@ There is a test account on the live project. Its email and password are in `.env
 - [x] SITE-4 Paywall on a second site, also when the form was already open
 - [x] SITE-5 Allow an unknown address in one click, and remove it again
 - [x] SITE-6 Make it yours: side tab, corner button or in the page, with color, words and what is collected. The phone shows the real widget
+- [x] SITE-8 When Pro ends, one site stays on and the others pause (19 Dec). The owner chooses under Sites, also before Pro ends. Needs the migration `20261219120000_chosen_site.sql` on the live database before the code
 - [x] SITE-7 Reports go to an address the owner chooses, after it was confirmed there
 
 ## 3. Widget
@@ -87,7 +88,6 @@ Checked with reports sent through the real widget.
 - [x] TKT-3 Tell the visitor it is fixed, once
 - [~] "It is fixed" on an open report: one button marks it resolved and sends (19 Dec). Before, the button was switched off. Not yet run with a real email
 - [x] MAIL-4 Answer the visitor with one of six ready emails, words can be changed (Pro)
-- [x] MAIL-5 Nothing or credits, the owner decides. We only send the email, the owner adds the credits. No money
 
 ## 6. AI fix prompt
 
@@ -98,7 +98,7 @@ Checked with reports sent through the real widget.
 
 ## 7. Landing demo
 
-- [ ] LND-1, ING-6 Live demo on `/`, no account
+- [x] LND-1, ING-6 Live demo on `/`, no account (19 Dec): "Try the demo" in the hero opens it, and `/#demo` links to it. A story of seven scenes with an arrow on the thing to press, Next and Back: break the example app, report it with the real widget, read the report, get a fix prompt written by the AI (about 5 seconds), see the app fixed, see what Pro opens. Run in Chrome on desktop and phone sizes, not on a real phone
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
 - [x] Landing page on phones and tablets (19 Dec): no sideways scroll from 320px, 44px to press, sign-up in the menu, whole stats row and cards, film that follows a turned phone. Looked at in Chrome at 320 to 844px wide, not on a real phone. A system test now checks the widths
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
@@ -111,7 +111,7 @@ Checked with reports sent through the real widget.
 - [x] Stripe sandbox: "New business", chosen by the owner on 18 Dec. It also holds another app (FollowUp Timer), so leave everything there that is not tagged `bugbutton`
 - [x] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
 - [x] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
-- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card
+- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
 - On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
 - [x] BILL-4 Usage meter
 - [x] Whole path on the real Lovable app with a new account (18 Dec, app on localhost, Stripe test mode): sign up, connect, 10 open reports, 11 and 12 locked and blurred, emails and notifications, declined card, paid card, both reports open with their prompts. The words of a locked report are not in the pages, the emails, the export or the database answer
@@ -127,16 +127,15 @@ Checked with reports sent through the real widget.
 - [ ] Pay by hand on the live site with the test card. Stripe's payment page did not load in the automated browser, also without our app
 - [ ] The Lovable app still loads the button from localhost. Change its address to the live one
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
-- [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3, 4 and 5 were run in a browser with a stand-in for Resend, so a real inbox is not checked
+- [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3 and 4 were run in a browser with a stand-in for Resend, so a real inbox is not checked
 - [x] One design for all emails, from the dashboard, with the logo inside the email. `npm run emails` writes every email to `.next/emails/index.html` to look at
 - [x] MAIL-2 Welcome and MAIL-6 account emails (button is live, Pro started, payment failed, Pro ended): run with real sign-up, connection and Stripe test events on Resend's test addresses, each arrived once
-- [x] MAIL-7 Marketing emails: rules in `src/lib/email/tips.ts`, 10 tests (`npm test`), and a run over 20 days for one temporary account
-- [x] MAIL-8 Stopping them: one click, the page and the switch
-- [~] The daily run of MAIL-7 starts with the deploy (`vercel.json`, 14:00 UTC). Needs `CRON_SECRET` on Vercel. `MAIL_POSTAL_ADDRESS` is optional here, but many countries ask for an address in marketing emails
 - [x] Security and tests run on every push (`src/doc/ci.md`): secrets, unsafe code, weak packages and the workflows themselves, then unit tests and system tests against a real local database, the built app and a browser
 - [x] Found by the system tests and fixed: reports that arrived at the same moment could open more than the 10 free ones. Pages can no longer be framed by another site
 - [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [~] Test on a real Lovable app and a plain HTML page: the HTML page runs on every push. The Lovable app has to be tried with the live address
 - [ ] The four quotes under "Builders" on the landing page are made up. Replace them, label them as examples, or take them out
+
+Cut on 19 Dec, because they did not help with report, evidence, fix: credits for visitors (MAIL-5) and marketing emails with their unsubscribe page (MAIL-7, MAIL-8). `CRON_SECRET` and `MAIL_POSTAL_ADDRESS` can be removed on Vercel.
 
 Later, once everything above is solid: GitHub "Fix it" pull requests (GH-1 to GH-4).

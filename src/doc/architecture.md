@@ -20,7 +20,6 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Post
                                     ▼
                   ┌──────────────────────────────────┐
                   │ Next.js on Vercel                │
-   Vercel, daily ►│  /api/cron/tips                  │
                   │  /api/v1/widget, /api/v1/reports │
                   │  /api/stripe/webhook             │◄── Stripe
                   │  landing, login, dashboard       │
@@ -56,7 +55,6 @@ bugbutton/
 ├─ .github/workflows/             # ci, tests, security, eval
 ├─ .env.example                   # names only, no values
 ├─ next.config.ts                 # security headers
-├─ vercel.json                    # the daily run of the tips
 ├─ public/
 │  ├─ widget.js, widget-shot.js   # built, ignored by Git
 │  ├─ logos/, images/, og.jpg
@@ -94,14 +92,13 @@ bugbutton/
    │  │     ├─ export/            # reports as CSV
    │  │     ├─ notices/           # the bell asks this route
    │  │     └─ _components/
+   │  ├─ demo/recipe-box/         # the example app in the demo
    │  ├─ confirm-address/         # "Yes, send the reports to me"
-   │  ├─ unsubscribe/             # stops the tips
    │  └─ api/
    │     ├─ v1/widget/            # GET: the look
    │     ├─ v1/reports/           # POST: a report
-   │     ├─ stripe/webhook/
-   │     ├─ email/unsubscribe/    # the button in mail programs
-   │     └─ cron/tips/
+   │     ├─ v1/demo/              # POST: a report of the demo, answered with its prompt
+   │     └─ stripe/webhook/
    ├─ components/
    │  ├─ landing/                 # one folder for each section, words in content/
    │  ├─ providers/, analytics/
@@ -117,7 +114,7 @@ bugbutton/
       ├─ reports/                 # what a report may hold, pictures, emails, answers
       ├─ prompt/                  # build, template, schema, save
       ├─ billing/                 # checkout, sync, locks, invoices
-      └─ email/                   # layout, templates, tips, sending
+      └─ email/                   # layout, templates, sending
 ```
 
 **Rule:** a component used by one part lives in that part's `_components`. One used by several lives in `components/ui`. Checkout, the portal and every change in the dashboard are server actions, not API routes.
@@ -129,7 +126,7 @@ The real SQL is in `supabase/migrations`. Do not copy it here. This is what it h
 | Table | Holds | The owner may |
 |---|---|---|
 | `subscriptions` | Plan, Stripe customer and subscription, end of the period. One row for each user, made by a trigger at sign-up | Read |
-| `sites` | Name, address, public key, allowed addresses, the last unknown address, first and last visit, the look (`widget`), the confirmed email for reports | Read and delete. Add and change the name, address, allowed addresses and look |
+| `sites` | Name, address, public key, allowed addresses, the last unknown address, first and last visit, the look (`widget`), the confirmed email for reports | Read and delete. Add and change the name, address, allowed addresses and look. Choose it for Free (`chosen_at`) |
 | `reports` | What the visitor sent, pictures, kind, status, priority, number, lock, and the prompt | Read and delete. Change status and priority |
 | `report_events` | Notes, status and priority changes, and emails to the visitor | Read, add, and delete own notes |
 | `rate_limits` | How often something happened in a time window | Nothing |
@@ -170,7 +167,7 @@ A month is a UTC calendar month. Locked reports count.
 2. The route (`src/app/api/v1/reports/route.ts`):
    1. Over 4.4 MB: 413. Not readable, an empty message, or over 1000 characters: 400. Evidence with a wrong shape is cut or left out, because the visitor's words matter more.
    2. Every text is cleaned again on the way in (`src/lib/reports/payload.ts`).
-   3. Unknown key: 404. An address that is not on the site's list: 403, and the address is kept so the owner can allow it with one click. `localhost` is always allowed.
+   3. Unknown key: 404. An address that is not on the site's list: 403, and the address is kept so the owner can allow it with one click. `localhost` is always allowed. A paused site: 403.
    4. Over 20 reports an hour for one visitor, or 60 for one site: 429. A visitor is a hash of their IP address. The address is not saved.
    5. Pictures are saved if their first bytes say JPEG, PNG or WebP and they are under 1.5 MB. Others are dropped.
    6. The report is saved. Over the plan's limit it is locked.
@@ -181,7 +178,9 @@ A month is a UTC calendar month. Locked reports count.
 
 ### 6.2 The look of the button
 
-`GET /api/v1/widget?key=` answers with the look and whether to show the badge. It also marks the site as seen, at most once a minute. The first time, the owner gets "your button is live". The look is read through `src/lib/widget/config.ts`, where each field has its own default, so an old or half-filled row still gives a working button.
+`GET /api/v1/widget?key=` answers with the look and whether to show the badge. A paused site gets 403, and then the widget shows nothing. Otherwise the site is marked as seen, at most once a minute. The first time, the owner gets "your button is live". The look is read through `src/lib/widget/config.ts`, where each field has its own default, so an old or half-filled row still gives a working button.
+
+**The demo.** `/#demo` tells a story of seven scenes. The app in it is `/demo/recipe-box` in a frame of our own address, so the page can find its buttons, point at them, and press them for "Next". `POST /api/v1/demo` checks and cleans that report and writes the prompt with the same code as a real one, and answers with it. Nothing is saved or emailed, and the screenshot never leaves the browser. Only our own page may ask. The model is asked at most 8 times an hour for one visitor and `DEMO_DAILY_CAP` times a day for all. After that, or when the counter does not work, the template writes.
 
 ### 6.3 Writing the prompt (AI)
 
@@ -206,7 +205,7 @@ There is no daily cap on model calls. The plan limit and the rate limits bound t
 2. Prices are found by name (`bugbutton_pro_month`, `bugbutton_pro_year`). `npm run stripe:setup` makes them and the portal settings from `plans.ts`. It can be run again. A live key is refused everywhere.
 3. Stripe calls `POST /api/stripe/webhook`. The signature is checked on the raw body.
 4. For `checkout.session.completed`, `customer.subscription.created`, `.updated` and `.deleted`, and `invoice.payment_failed`, the subscription is read from Stripe again and copied into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no table of events.
-5. `active`, `trialing` and `past_due` are Pro. Everything else is Free. The locks follow the plan (`src/lib/billing/reports.ts`): Pro opens every report up to its limit, also from earlier months. Free locks what is over 10 this month and leaves older reports open. Up to 50 missing prompts are written after the answer to Stripe.
+5. `active`, `trialing` and `past_due` are Pro. Everything else is Free. A cancelled plan stays Pro until the day it is paid for. Until then its `status` is `ending` and `current_period_end` is that day, so every page can say "Pro until 18 Dec 2027". The locks follow the plan (`src/lib/billing/reports.ts`): Pro opens every report up to its limit, also from earlier months. Free locks what is over 10 this month and leaves older reports open. Up to 50 missing prompts are written after the answer to Stripe.
 6. On `customer.updated` with another default card, the subscription gets that card too. The portal saves it on the customer only, and a subscription's own card is charged first.
 7. The Stripe account also holds another app. Customers without our `user_id` are ignored.
 8. The Billing page reads the plan from the database, and the payment details and the last 12 invoices from Stripe. If the webhook is slower than the way back from Stripe, the page says "Confirming payment" and looks again for up to 15 seconds.
@@ -222,12 +221,9 @@ There is no daily cap on model calls. The plan limit and the rate limits bound t
 | Answer to a visitor (Pro) | The owner sends it | 1 in 5 seconds and 5 a day for a report, 50 a day for an owner |
 | Confirm the address for reports | The owner sets another address | 5 a day |
 | Welcome, button is live, Pro started, payment failed, Pro ended | After the event | Once each |
-| Tips | Daily, if one fits | 3 days apart, 50 in a run |
 
 - **Once each:** the first caller claims the email with `hit_limit`, so an event that repeats sends one.
-- **Answers:** the text is written to `report_events` first and taken out again if Resend refuses it. So no promise goes out without a trace. Credits are only words in the email. The owner adds them in their own app.
-- **Tips:** `tips.ts` holds the rules and knows nothing of the database, so they are easy to test. `run-tips.ts` runs daily through `/api/cron/tips` with `CRON_SECRET`. `?dry=1` sends nothing. What was sent is noted in `app_metadata`.
-- **Stopping them:** the link in the email is signed and needs no login. Mail programs use `/api/email/unsubscribe` for their own button.
+- **Answers:** the text is written to `report_events` first and taken out again if Resend refuses it. So no email goes out without a trace.
 
 ### 6.6 Login
 
@@ -266,6 +262,8 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 **Preview:** with `data-preview` the same file runs in the phone on the site page. It gets its look by `postMessage` from the dashboard and sends nothing.
 
+**Demo:** with `data-demo="words"` the same file runs on Recipe box, the example app of the landing page, with the words filled in. It hands the report to the page around it by `postMessage` (`src/lib/widget/demo.ts`) instead of sending it.
+
 ## 8. Security and privacy rules
 
 1. The browser holds only Supabase's public key and the site's public key. Every other key exists only on the server. A system test looks for them in the built files.
@@ -291,11 +289,9 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | The template prompt. Without the second, the default model |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | No payments. Test keys only |
 | `RESEND_API_KEY`, `RESEND_FROM` | No emails. The sender needs a verified domain |
-| `MAIL_POSTAL_ADDRESS` | No postal address under the tips |
-| `CRON_SECRET` | No daily tips. At least 16 characters |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | No Google Analytics. Vercel Analytics is always on |
 
-`DEMO_DAILY_CAP` is in the example file for the demo (LND-1), which is not built. Nothing reads it. Only `NEXT_PUBLIC_` values may reach the browser, and they are fixed when the app is built.
+`DEMO_DAILY_CAP` is how many times a day the demo (LND-1) may ask the model, 300 if it is not set. After that the template writes the prompt. Only `NEXT_PUBLIC_` values may reach the browser, and they are fixed when the app is built.
 
 ## 10. Testing
 
@@ -305,7 +301,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 **Evals (`npm run eval`, `npm run eval:code`):** the words of the fix prompt. See `eval.md`.
 
-**By hand, on the live site, before submitting.** The tests cannot reach these:
+**By hand, on the live site, before a release.** The tests cannot reach these:
 1. Open the landing page in a private window, on a desktop and at 390px width.
 2. Sign up, add a site, and paste the line into a real Lovable app. Its status turns to Connected.
 3. Break something on purpose and report it. The model writes the prompt within 20 seconds.
@@ -321,7 +317,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 1. Make a Supabase project and run `npx supabase db push`. It creates the tables and the private bucket. Turn off email confirmation. Add `<address>/auth/callback` to the allowed redirects. Turn on Google and GitHub if you want them.
 2. Run `npm run stripe:setup` with the test key. Add a webhook for `<address>/api/stripe/webhook` with the events in `scripts/stripe-listen.sh`, and copy its secret.
-3. Import the repository into Vercel, add the variables from section 9 and deploy. `vercel.json` starts the daily run.
+3. Import the repository into Vercel, add the variables from section 9 and deploy.
 4. Publish the Google login app "In production", or only test users can use it.
 5. Go through the list by hand in section 10.
 
@@ -344,6 +340,9 @@ Supabase migrations do not run by themselves. Push them before the code that nee
 | The webhook reads Stripe again | Repeated and late events end in the same state |
 | A report counts its own place after saving | Counting first let reports that arrived together pass the limit |
 | Counting rows without `head: true` | With many requests at once it made the database API drop other requests |
+| On Free one site is on, and which one is worked out every time (`src/lib/active-site.ts`) | The plan and the owner's choice are enough. No row has to change when a plan starts or ends, so nothing can be left in the wrong state |
+| A paused site hides its button | A visitor must never write a report that is then refused |
+| No credits for visitors and no marketing emails (both were built, and taken out on 19 Dec 2026) | Neither helps with report, evidence, fix. Credits were only a promise in an email that the owner had to keep somewhere else. Tips asked for attention when nothing was broken |
 | Light and dark in the dashboard, light only on the landing page | The dashboard stays open all day |
 
 ## 13. Not built: GitHub "Fix it" (GH, P2)

@@ -83,7 +83,7 @@ test("private pages are never kept by a shared cache", async () => {
 });
 
 test("no server secret is in the files a browser can download", async () => {
-  const names = ["SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "CRON_SECRET"];
+  const names = ["SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"];
   let looked = 0;
   for (const folder of [".next/static", "public"]) {
     const full = path.join(ROOT, folder);

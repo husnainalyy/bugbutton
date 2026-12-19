@@ -1,19 +1,19 @@
 import { PLANS } from "@/lib/plans";
-import { answerOf, creditsLine, type Answer } from "@/lib/reports/answers";
+import { answerOf, type Answer } from "@/lib/reports/answers";
 import { buttonPicture, facts, layout, meter, oneLine, paragraph, quote, reportPicture, steps, type Block } from "./layout";
 import type { Email } from "./send";
 
 type Content = Omit<Email, "to">;
 
 /** The plain shape most emails have: a sentence, sometimes a quote, and one button. */
-type Simple = { brand?: string; preview?: string; title: string; body: string; extra?: string; quoted?: string; more?: Block[]; button: string; href: string; foot: string };
+type Simple = { brand?: string; preview?: string; title: string; body: string; quoted?: string; more?: Block[]; button: string; href: string; foot: string };
 
-const simple = ({ brand, preview, title, body, extra, quoted, more = [], button, href, foot }: Simple) =>
+const simple = ({ brand, preview, title, body, quoted, more = [], button, href, foot }: Simple) =>
   layout({
     brand,
     preview,
     title,
-    blocks: [paragraph(body), ...(extra ? [paragraph(extra, true)] : []), ...(quoted ? [quote(quoted)] : []), ...more],
+    blocks: [paragraph(body), ...(quoted ? [quote(quoted)] : []), ...more],
     button: { label: button, href },
     foot,
   });
@@ -97,10 +97,10 @@ export function receivedEmail({ siteName, siteUrl }: ToVisitor): Content {
   };
 }
 
-type ToReporter = ToVisitor & Pick<Answer, "template" | "text" | "credits"> & { message: string };
+type ToReporter = ToVisitor & Answer & { message: string };
 
 /** Written by the owner from a ready text, and sent when they press the button. */
-export function answerEmail({ siteName, siteUrl, template, text, credits, message }: ToReporter): Content {
+export function answerEmail({ siteName, siteUrl, template, text, message }: ToReporter): Content {
   const name = oneLine(siteName, 80);
   const { subject, title } = answerOf(template);
   return {
@@ -110,7 +110,6 @@ export function answerEmail({ siteName, siteUrl, template, text, credits, messag
       brand: name,
       title,
       body: text,
-      extra: credits === null ? undefined : creditsLine(credits),
       quoted: `You wrote: ${message.slice(0, 400)}`,
       button: `Open ${name}`,
       href: siteUrl,
@@ -149,7 +148,7 @@ export function limitEmail({ appUrl, limit }: { appUrl: string; limit: number })
 }
 
 /** MAIL-2. Straight after sign-up. */
-export function welcomeEmail({ appUrl, stopUrl }: { appUrl: string; stopUrl: string }): Content {
+export function welcomeEmail({ appUrl }: { appUrl: string }): Content {
   const { sites, reportsPerMonth } = PLANS.free;
   return {
     subject: "Welcome to BugButton",
@@ -167,8 +166,7 @@ export function welcomeEmail({ appUrl, stopUrl }: { appUrl: string; stopUrl: str
         paragraph(`Free covers ${sites} site and ${reportsPerMonth} reports a month. No card needed.`),
       ],
       button: { label: "Add your site", href: `${appUrl}/dashboard/sites/new` },
-      foot: "You get this because someone made a BugButton account with this address. If that was not you, stop the emails below and nothing more comes.",
-      links: [{ label: "Stop emails with tips", href: stopUrl }],
+      foot: "You get this because someone made a BugButton account with this address. If that was not you, you can ignore it.",
     }),
   };
 }
@@ -236,13 +234,18 @@ export function paymentFailedEmail({ appUrl, price }: { appUrl: string; price: s
   };
 }
 
-export function proEndedEmail({ appUrl }: { appUrl: string }): Content {
+/** `active` is the site that stays on, and `paused` how many do not. */
+export function proEndedEmail({ appUrl, active, paused }: { appUrl: string; active: string | null; paused: number }): Content {
+  const others = paused === 1 ? "your other site" : `your other ${paused} sites`;
   return {
     subject: "Your Pro plan has ended",
     ...layout({
       title: "Your Pro plan has ended",
       blocks: [
-        paragraph("You are on Free now, and nothing more is charged. Your button keeps working on every site you have."),
+        paragraph("You are on Free now, and nothing more is charged. Nothing is deleted."),
+        ...(active && paused > 0
+          ? [paragraph(`Free covers one site. ${oneLine(active, 80)} stays on, and the button is hidden on ${others}. You can choose another site, and with Pro they are all on again.`)]
+          : []),
         facts([
           ["Reports you can read", `${PLANS.free.reportsPerMonth} a month`],
           ["More than that", "Saved, but locked"],
@@ -250,7 +253,7 @@ export function proEndedEmail({ appUrl }: { appUrl: string }): Content {
           ["BugButton badge", "Shown again"],
         ]),
       ],
-      button: { label: "See your plan", href: `${appUrl}/dashboard/billing` },
+      button: paused > 0 ? { label: "Choose your site", href: `${appUrl}/dashboard/sites` } : { label: "See your plan", href: `${appUrl}/dashboard/billing` },
       foot: "You get this because you had BugButton Pro.",
     }),
   };

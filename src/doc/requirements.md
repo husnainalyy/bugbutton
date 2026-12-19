@@ -4,7 +4,7 @@ Repository: https://github.com/husnainalyy/bugbutton.git
 
 Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.vercel.app.
 
-**Not built yet:** the demo without an account (LND-1, ING-6), the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
+**Not built yet:** the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
 
 ---
 
@@ -32,7 +32,7 @@ BugButton adds a "Report a bug" button to a website with one line of code. When 
 | **Sara** (our customer) | Solo builder. Made a recipe app in Lovable. Not a developer. | To know when something breaks, and what to tell her AI tool. |
 | **Ali** (reporter) | Visitor of Sara's app. Never signs up with us. | To say "it's broken" in 10 seconds and get on with his day. |
 
-Design for a new visitor's first minute. The landing page shows the idea in a 15 second film, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
+Design for a new visitor's first minute. The demo on the landing page shows the whole loop without an account, the film shows the idea in 15 seconds, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
 
 ## 4. Goals
 
@@ -40,7 +40,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 | Goal | How we meet it |
 |---|---|
-| Value within the first minute, no instructions | The film on `/`, a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. A demo on `/` without an account (LND-1) would be faster still. It is not built. |
+| Value within the first minute, no instructions | The demo on `/` (LND-1): break an app, report it and read the fix prompt without an account. Then a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. |
 | Fewer features, done well | One loop: report, evidence, prompt. Everything else is cut (section 5). |
 | Path to money built into the product | Free plan stops at 10 reports a month. Paywall sits on report 11, on the second site, and on tickets and answers to visitors. |
 | Working checkout | Stripe Checkout + webhook + customer portal, test mode. |
@@ -49,7 +49,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 ## 5. Non-goals (do not build)
 
-Paying visitors, or moving credits for an owner (MAIL-5 only writes about them). Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
+Paying visitors or promising them credits (MAIL-5) and marketing emails (MAIL-7, MAIL-8): all three were built, and cut on 19 Dec 2026 because they do not help with report, evidence, fix. Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
 
 **Lowest priority first:** GitHub "Fix it" PRs, prompt variants, the demo. Always kept: widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -57,12 +57,16 @@ Paying visitors, or moving credits for an owner (MAIL-5 only writes about them).
 
 ## 6. User journeys
 
-### A. Visitor tries the demo (no account, not built yet)
-1. Visitor opens `/`. Next to the headline is a small "Recipe box" app. A line under it says the app is broken.
-2. They click "Save recipe". Nothing visible happens. The page throws a real error underneath.
-3. They click "Report a bug", type "Save does nothing", press Send.
-4. Within 15 seconds a panel shows: a plain summary, the likely cause, and a fix prompt with a Copy button.
-5. Below it: "Get this for your own app" with a Start free button.
+### A. Visitor tries the demo (no account)
+The demo is a story of seven scenes, like the stories on Instagram: one sentence and one thing to press, with a hand-drawn arrow on it. "Next" does that step for them and "Back" goes back.
+
+1. Visitor opens `/` and presses "Try the demo". They see "Recipe box", an example app with a bug. The arrow is on "Save recipe".
+2. They press it and nothing happens. The arrow moves to "Report a bug".
+3. "Save does nothing" is already written. They press Send.
+4. Now they are the owner: the visitor's words, the screenshot, and what really went wrong.
+5. The fix prompt, with a Copy button, within 15 seconds.
+6. They press "Paste the fix" and the app is loaded again without the bug. Saving works.
+7. The price: 10 reports are free, report 11 is saved but locked, and Pro opens it. "Start free" and "Get Pro".
 
 ### B. Sara signs up
 1. Sara clicks Start free and enters an email and a password, or uses Google or GitHub. There is no email to confirm.
@@ -108,7 +112,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 ### Landing (LND)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| LND-1 | `/` has a live demo: broken demo app, real widget, result panel (journey A). **Not built.** | P0 | A new visitor reaches a visible fix prompt in under 60 seconds, no sign-up, no help. Works at 390px width. |
+| LND-1 | `/` has a live demo: broken demo app, real widget, result panel (journey A). Every link to `/#demo` opens it. | P0 | A new visitor reaches a visible fix prompt in under 60 seconds, no sign-up, no help. Works at 390px width. |
 | LND-2 | Pricing block shows Free and Pro with exact limits and a Start button. | P0 | Numbers match section 8 and `src/lib/plans.ts`. |
 | LND-3 | A sample report is shown at real size, labelled "Example". **Not built.** | P0 | It is the same component as the dashboard report detail. |
 | LND-4 | `/docs/install` explains install for Lovable and for Cursor/Bolt/other, with copyable text. | P1 | Each path has a snippet and the sentence to paste into the AI tool. |
@@ -131,6 +135,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | SITE-2 | Install status: "Waiting for the first visit" then "Connected" with last-seen time. | P0 | Changes on the first visit to the site. |
 | SITE-3 | List and delete sites. Deleting removes reports and screenshots. | P0 | Nothing left in the table or the bucket. |
 | SITE-4 | Free plan allows 1 site. A second one shows the paywall. | P0 | Enforced by a database trigger, not only by the UI. |
+| SITE-8 | When Pro ends, one site stays on: the one the owner chose, or else the oldest connected one (added 19 Dec 2026). On a paused site the button is hidden, no reports come in, and everything is kept. The owner can choose before Pro ends and change it later. With Pro all sites are on again. | P0 | A paused site gives visitors no button and refuses reports. The choice and the upgrade work at once. |
 | SITE-5 | Allowed addresses. When the button is opened on an unknown address, show it on the site page with one button to allow it. | P1 | One click adds the address. It can be removed again. |
 | SITE-6 | The owner changes the button (added 18 Dec 2026): side tab, corner button or inside the page, side, height, color, light or dark, words, and which parts are collected. A phone shows the real widget. | P1 | Saved looks show on the site within five minutes. |
 | SITE-7 | The owner chooses where reports of a site are emailed (added 18 Dec 2026). Any address but the login email has to be confirmed by its reader. | P1 | Nothing is sent to an address that did not press Yes. |
@@ -156,7 +161,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | ING-3 | Over the plan limit: save as locked, skip the AI call. | P0 | Report 11 is stored, locked, and costs us nothing. Also when many reports arrive at the same moment. |
 | ING-4 | Server-side redaction pass on every text field before saving. | P0 | Unit test with sample tokens, emails, JWTs. |
 | ING-5 | The widget asks for its look with `GET /api/v1/widget`. That also updates `last_seen_at`, at most once a minute. | P0 | Powers SITE-2. |
-| ING-6 | Demo key runs the pipeline without saving anything and returns the result in the response. **Not built.** | P0 | Powers LND-1. Daily cap with a fallback prompt. |
+| ING-6 | Demo key runs the pipeline without saving anything and returns the result in the response (`POST /api/v1/demo`). | P0 | Powers LND-1. Daily cap with a fallback prompt. |
 
 ### Reports (RPT)
 | ID | Requirement | Pri | Done when |
@@ -199,10 +204,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | MAIL-2 | Welcome email after sign-up: what BugButton does, an example report and three steps (built 18 Dec 2026). | P2 | Once per account, with email, Google and GitHub. It says what to do if it was not you, because sign-up does not confirm the address. |
 | MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
 | MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
-| MAIL-5 | With such an email the owner chooses nothing or credits (added 18 Dec 2026). The owner alone decides, and adds the credits in their own app. BugButton never pays, holds or adds anything. No money. | P1 | Credits need a number and a tick, and one report can promise them once. |
 | MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Stripe or a browser reports the same thing several times. |
-| MAIL-7 | Marketing emails (asked for by the owner, 18 Dec 2026). Once a day each owner gets the one tip that fits what they did, or none: add a site, install it, try it, use the fix prompt, make it yours, what Pro adds, nearly full, the month in numbers, a last one for people who never started. | P2 | Never two within 3 days. Beginner tips stop after 45 days. Pro owners are not asked to buy Pro. Only real numbers. |
-| MAIL-8 | Stopping the marketing emails: a link in each one, the Unsubscribe button of the mail program (RFC 8058), and a switch in Settings. | P0 with MAIL-7 | Works without logging in. Emails about reports and the plan still come. |
 
 ### GitHub "Fix it" (GH, stretch, not built)
 | ID | Requirement | Pri | Done when |
@@ -225,7 +227,7 @@ Nothing in the product mentions GitHub "Fix it" until it works end to end.
 | AI fix prompt | Yes | Yes |
 | "Powered by BugButton" badge | Shown | Removed |
 | Ticket board, priorities, notes and history | No | Yes |
-| Ready emails to visitors, with or without credits | No | Yes |
+| Ready emails to visitors | No | Yes |
 
 **Where the paywall appears**
 1. Report 11 of the month: the report is saved but locked.
@@ -240,7 +242,7 @@ The badge is a reason to pay, but it has no paywall of its own. It is listed wit
 **Rules**
 - The plan comes from the `subscriptions` table only, never from the browser.
 - A month is a UTC calendar month for both plans.
-- On downgrade, existing sites keep working. This month's reports over the free limit are locked. Older reports stay open.
+- On downgrade, nothing is deleted. One site stays on and the others pause (SITE-8, changed 19 Dec 2026, before that every site kept working). This month's reports over the free limit are locked. Older reports stay open.
 - On upgrade, every locked report opens, also from earlier months, up to 500 this month.
 
 ## 9. First 100 paying users
@@ -296,7 +298,7 @@ Channels that fit this product:
 
 - [ ] Live URL works in a private window with no setup.
 - [x] The repository is public. The scan of the whole history finds no secrets.
-- [x] README: what it is, how to try it, sign-up steps, Stripe test card, env variable names.
+- [x] README: what it is, how to start, the plans, how to run it, env variable names.
 - [ ] Stripe checkout tested end to end on the live URL.
 - [ ] Widget tested on a real Lovable app with the live address. A plain HTML page is tested on every push.
 
