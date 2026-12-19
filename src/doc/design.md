@@ -76,7 +76,7 @@ Eyebrows are `src/components/ui/eyebrow.tsx`. `ink` on white, `paper` on the bla
 The landing is `/`. The sections stay in this order:
 
 1. Header. Logo, links (How it works, Pricing, The loop, Builders, FAQ), “Log in”, “Start free”, “Menu”. Someone who is signed in sees their initials instead, which lead to the dashboard. It hides on the way down and comes back on the way up.
-2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. “Try the demo” is the main action, “Start free” the second.
+2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. It stops drawing while a full-screen window, such as the demo, covers it. “Try the demo” is the main action, “Start free” the second.
 3. Tool band. Lovable, Cursor, Bolt, v0, Supabase. Names only. No customer logos.
 4. Statement. The film slot grows as you scroll, then “Paste” / “the fix” and the plan limits. `#paste`. Pressing the slot plays the film full screen with sound.
 5. How it works. Three cards: Report, Evidence, Prompt. `#how`.

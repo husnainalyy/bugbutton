@@ -1226,7 +1226,8 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      if (!visible) return;
+      // Nothing is drawn behind a full-screen window, such as the demo. On a slow computer that made the demo slow.
+      if (!visible || document.querySelector("dialog[open]")) return;
 
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
