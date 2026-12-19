@@ -42,7 +42,7 @@ jobs:
       - name: Set up Node.js environment
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24" # npm 10 in Node 22 sometimes says a signing key is missing when it is not
 
       - name: Install the scanners
         run: |
