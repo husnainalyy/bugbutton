@@ -5,7 +5,7 @@ import { readPreferences } from "@/lib/account/preferences";
 import { requireClaims } from "@/lib/auth/session";
 import { browserName, deviceOf } from "@/lib/dashboard/browser";
 import { onDay } from "@/lib/dashboard/format";
-import { buildStats, exampleEvents, type ReportEvent } from "@/lib/dashboard/stats";
+import { buildStats, type ReportEvent } from "@/lib/dashboard/stats";
 import type { ReportKind, ReportPriority, ReportStatus } from "@/lib/dashboard/status";
 import { monthStart, PLANS, type PlanId } from "@/lib/plans";
 import { ENDING } from "@/lib/stripe";
@@ -179,10 +179,8 @@ async function readEvents(): Promise<ReportEvent[]> {
 }
 
 /** The numbers behind the charts, in the visitor's own time zone. */
-export async function getStats({ example }: { example: boolean }) {
+export async function getStats() {
   const saved = Number((await cookies()).get("bb-tz")?.value);
   const offset = Number.isFinite(saved) && Math.abs(saved) <= 840 ? saved : 0;
-  const now = Date.now();
-  const events = example ? exampleEvents(now, offset) : await readEvents();
-  return buildStats(events, now, offset);
+  return buildStats(await readEvents(), Date.now(), offset);
 }

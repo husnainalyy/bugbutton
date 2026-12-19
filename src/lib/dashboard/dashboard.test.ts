@@ -7,7 +7,7 @@ import { browserName, deviceOf } from "./browser";
 import { money, onDay, perDay, relativeTime } from "./format";
 import { scriptTag, tellYourBuilder } from "./install";
 import { siteSchema } from "./site-schema";
-import { buildStats, exampleEvents, type ReportEvent } from "./stats";
+import { buildStats, type ReportEvent } from "./stats";
 import { COLUMNS, columnOf, isDone, STATUS, type ReportStatus } from "./status";
 
 const DAY = 86_400_000;
@@ -70,11 +70,6 @@ test("an account without reports has zeros, never NaN", () => {
   assert.doesNotMatch(JSON.stringify(buildStats([], NOW, 0)), /NaN|Infinity/);
   const { resolvedShare, usedShare } = buildStats([], NOW, 0).ranges["7d"];
   assert.deepEqual([resolvedShare, usedShare], [0, 0]);
-});
-
-test("the sample numbers are the same on every load and never in the future", () => {
-  assert.deepEqual(exampleEvents(NOW, 0), exampleEvents(NOW, 0));
-  assert.ok(exampleEvents(NOW, -300).every((event) => event.at <= NOW));
 });
 
 test("every status has one column on the ticket board", () => {
