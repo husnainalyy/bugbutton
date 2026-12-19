@@ -1,7 +1,9 @@
 "use client";
 
-import { Mail, ShieldAlert } from "lucide-react";
+import { Mail, Pause, ShieldAlert } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { billingPath } from "@/lib/billing/offer";
+import { chooseSite } from "@/lib/dashboard/actions";
 import { allowLastOrigin, removeOrigin, saveAddress, type AddressState } from "@/lib/widget/actions";
 import { useShell } from "./shell";
 
@@ -60,6 +62,44 @@ export function AddressForm({ siteId, current, login }: { siteId: string; curren
         ) : null}
       </div>
     </form>
+  );
+}
+
+/** Makes this the one site that is on while the plan is Free. */
+export function ChooseSite({ id, name, label, className = "app-btn" }: { id: string; name: string; label: string; className?: string }) {
+  const { toast } = useShell();
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      aria-label={`${label}: ${name}`}
+      className={className}
+      disabled={pending}
+      onClick={() => start(async () => toast((await chooseSite(id)).error ?? `You chose ${name}`))}
+    >
+      {pending ? "Saving" : label}
+    </button>
+  );
+}
+
+/** On the page of a paused site: why its button is gone, and the two ways to get it back. */
+export function PausedSite({ id, name, active }: { id: string; name: string; active: string }) {
+  return (
+    <section aria-label="This site is paused" className="app-land app-tile app-tone-sand mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-4">
+      <div className="flex min-w-0 flex-[1_1_320px] items-start gap-3">
+        <Pause size={18} aria-hidden="true" className="mt-0.5 flex-none" />
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <p className="font-semibold">This site is paused, so its button is hidden.</p>
+          <p className="app-quiet">The Free plan covers one site, and that is {active} now. Reports and settings of this site are kept.</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <ChooseSite id={id} name={name} label="Use this site" />
+        <a href={billingPath("pro", "month")} className="app-btn app-btn-ink">
+          Upgrade to Pro
+        </a>
+      </div>
+    </section>
   );
 }
 

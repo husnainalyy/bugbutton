@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Clock, Lock } from "lucide-react";
+import { ArrowLeft, Check, Clock, Lock, Pause } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { billingPath } from "@/lib/billing/offer";
@@ -86,7 +86,15 @@ export function StatusLabel({ status }: { status: ReportStatus | "locked" }) {
   );
 }
 
-export function SiteStatus({ site }: { site: Pick<Site, "last_seen_at"> }) {
+export function SiteStatus({ site }: { site: Pick<Site, "last_seen_at" | "paused"> }) {
+  if (site.paused) {
+    return (
+      <span className="app-quiet inline-flex items-center gap-1.5 text-[13px] font-medium">
+        <Pause size={14} aria-hidden="true" />
+        Paused
+      </span>
+    );
+  }
   if (!site.last_seen_at) {
     return (
       <span className="app-quiet inline-flex items-center gap-1.5 text-[13px] font-medium">

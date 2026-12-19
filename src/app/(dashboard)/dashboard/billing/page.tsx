@@ -44,7 +44,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <Confirming />
           </Pane>
         ) : (
-          <PaymentPane billing={billing} plan={account.plan} period={paidPeriod} justPaid={choice.paid === "1"} />
+          <PaymentPane billing={billing} plan={account.plan} period={paidPeriod} justPaid={choice.paid === "1"} freeSite={account.freeSite?.name ?? null} />
         )}
         <UsagePane account={account} link={false} />
         <Pane i={1} className="p-6 sm:p-8 lg:col-span-4">

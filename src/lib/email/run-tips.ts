@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import { isPaused } from "@/lib/active-site";
 import { readPreferences } from "@/lib/account/preferences";
 import { tellYourBuilder } from "@/lib/dashboard/install";
 import { readAppUrl } from "@/lib/env";
@@ -28,7 +29,7 @@ async function factsOf(admin: Admin, user: User, now: Date): Promise<Facts> {
 
   const [plan, sites, ...counts] = await Promise.all([
     planOf(admin, user.id),
-    admin.from("sites").select("id, name, url, public_key, created_at, first_seen_at, widget").eq("owner_id", user.id).order("created_at"),
+    admin.from("sites").select("id, name, url, public_key, created_at, first_seen_at, chosen_at, widget").eq("owner_id", user.id).order("created_at"),
     count(),
     count().neq("status", "new"),
     count().gte("created_at", thisMonth.toISOString()),
@@ -44,7 +45,7 @@ async function factsOf(admin: Admin, user: User, now: Date): Promise<Facts> {
   return {
     plan,
     createdAt: user.created_at,
-    sites: sites.data.map((site) => {
+    sites: sites.data.filter((site) => !isPaused(plan, sites.data, site.id)).map((site) => {
       const look = readWidgetConfig(site.widget);
       return {
         id: site.id,

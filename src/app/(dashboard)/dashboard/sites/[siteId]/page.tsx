@@ -9,7 +9,7 @@ import { AutoRefresh, DeleteSite, SiteForm } from "../../_components/client";
 import { InstallSteps } from "../../_components/install";
 import { ReportsTable } from "../../_components/reports-table";
 import { Row } from "../../_components/rows";
-import { AddressForm, ExtraAddresses, RefusedVisit } from "../../_components/site-panes";
+import { AddressForm, ExtraAddresses, PausedSite, RefusedVisit } from "../../_components/site-panes";
 import { Studio } from "../../_components/studio";
 import { BackLink, EmptyState, PageTitle, Pane, SiteStatus } from "../../_components/ui";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Site · BugButton" };
 const SHOWN = 5;
 
 export default async function SitePage({ params }: { params: Promise<{ siteId: string }> }) {
-  const [{ siteId }, { sites, reports, limits, email }] = await Promise.all([params, getAccount()]);
+  const [{ siteId }, { sites, reports, limits, email, freeSite }] = await Promise.all([params, getAccount()]);
   const site = sites.find((item) => item.id === siteId);
   if (!site) notFound();
 
@@ -35,7 +35,7 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
 
   return (
     <>
-      {connected ? null : <AutoRefresh seconds={5} />}
+      {connected || site.paused ? null : <AutoRefresh seconds={5} />}
       <BackLink href="/dashboard/sites">All sites</BackLink>
       <PageTitle
         action={
@@ -51,9 +51,11 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         {site.name}
       </PageTitle>
 
+      {site.paused && freeSite ? <PausedSite id={site.id} name={site.name} active={freeSite.name} /> : null}
+
       {refused && !site.allowed_origins.includes(refused) ? <RefusedVisit siteId={site.id} origin={refused} /> : null}
 
-      {connected ? null : (
+      {connected || site.paused ? null : (
         <Pane title="Add one line to your app" className="mb-5 sm:p-7">
           {install}
         </Pane>
@@ -103,8 +105,10 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         ) : (
           <EmptyState title="No reports yet">
             {connected
-              ? "The site is connected. Reports show up here when a visitor sends one."
-              : "Add the line at the top of this page and publish. Then open your site once."}
+              ? "Reports show up here when a visitor sends one."
+              : site.paused
+                ? "This site was not connected yet. Choose it for Free, or go back to Pro, to use it."
+                : "Add the line at the top of this page and publish. Then open your site once."}
           </EmptyState>
         )}
       </Pane>

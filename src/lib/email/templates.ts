@@ -236,13 +236,18 @@ export function paymentFailedEmail({ appUrl, price }: { appUrl: string; price: s
   };
 }
 
-export function proEndedEmail({ appUrl }: { appUrl: string }): Content {
+/** `active` is the site that stays on, and `paused` how many do not. */
+export function proEndedEmail({ appUrl, active, paused }: { appUrl: string; active: string | null; paused: number }): Content {
+  const others = paused === 1 ? "your other site" : `your other ${paused} sites`;
   return {
     subject: "Your Pro plan has ended",
     ...layout({
       title: "Your Pro plan has ended",
       blocks: [
-        paragraph("You are on Free now, and nothing more is charged. Your button keeps working on every site you have."),
+        paragraph("You are on Free now, and nothing more is charged. Nothing is deleted."),
+        ...(active && paused > 0
+          ? [paragraph(`Free covers one site. ${oneLine(active, 80)} stays on, and the button is hidden on ${others}. You can choose another site, and with Pro they are all on again.`)]
+          : []),
         facts([
           ["Reports you can read", `${PLANS.free.reportsPerMonth} a month`],
           ["More than that", "Saved, but locked"],
@@ -250,7 +255,7 @@ export function proEndedEmail({ appUrl }: { appUrl: string }): Content {
           ["BugButton badge", "Shown again"],
         ]),
       ],
-      button: { label: "See your plan", href: `${appUrl}/dashboard/billing` },
+      button: paused > 0 ? { label: "Choose your site", href: `${appUrl}/dashboard/sites` } : { label: "See your plan", href: `${appUrl}/dashboard/billing` },
       foot: "You get this because you had BugButton Pro.",
     }),
   };

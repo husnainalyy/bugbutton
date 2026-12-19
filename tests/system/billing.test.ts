@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type Stripe from "stripe";
 import { writeMissingPrompts } from "@/lib/billing/reports";
 import { chargeNewCard, syncPlan } from "@/lib/billing/sync";
-import { admin, newOwner, newReport, newSite, ok, readReport, type Owner } from "./help";
+import { admin, APP, newOwner, newReport, newSite, ok, ORIGIN, readReport, send, type Owner } from "./help";
 
 /* What a payment does to an owner's plan and reports. Stripe's answers are made up, the database is real. */
 type Status = Stripe.Subscription.Status;
@@ -64,6 +64,40 @@ test("a cancelled plan stays Pro until the day it is paid for, and knows that da
   assert.deepEqual(await saved(), ["pro", "active", 1_800_000_000], "they kept Pro after all");
   await syncPlan(stripeSays(customer, owner, "canceled", { cancel_at: 1_790_000_000 }).stripe, customer);
   assert.deepEqual((await saved()).slice(0, 2), ["free", "canceled"]);
+});
+
+test("when Pro ends one site stays on, the owner chooses which, and Pro turns them all on again", async () => {
+  const owner = await newOwner("pro");
+  const other = await newOwner();
+  const customer = newCustomer();
+  const sites: Awaited<ReturnType<typeof newSite>>[] = [];
+  for (const name of ["Old test", "Live app", "Side project"]) sites.push(await newSite(owner, name));
+  const look = (key: string) => fetch(`${APP}/api/v1/widget?key=${key}`, { headers: { origin: ORIGIN } });
+  const on = async () => {
+    const answers = [];
+    for (const site of sites) answers.push((await look(site.public_key)).status === 200);
+    return answers;
+  };
+  assert.equal((await look(sites[1].public_key)).status, 200); // only the live app has had a visit
+  await newReport(owner, sites[2].id, { message: "kept" });
+
+  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+  await syncPlan(stripeSays(customer, owner, "canceled").stripe, customer);
+  assert.deepEqual(await on(), [false, true, false], "the connected site, not the older test site");
+  const refused = await send(sites[0].public_key);
+  assert.deepEqual([refused.status, await refused.json()], [403, { error: "This site does not take reports right now." }]);
+  assert.equal((await send(sites[1].public_key)).status, 202);
+  assert.equal(ok(await owner.db.from("sites").select("id")).length, 3, "no site is gone");
+  assert.equal(ok(await owner.db.from("reports").select("message").eq("site_id", sites[2].id))[0].message, "kept");
+
+  const choose = (who: Owner, id: string) => who.db.from("sites").update({ chosen_at: new Date().toISOString() }).eq("id", id).select("id");
+  assert.equal(ok(await choose(other, sites[0].id)).length, 0, "someone else cannot choose");
+  ok(await choose(owner, sites[2].id));
+  assert.deepEqual(await on(), [false, false, true]);
+  assert.match((await owner.db.from("sites").insert({ name: "Fourth", url: ORIGIN, allowed_origins: [ORIGIN] })).error?.message ?? "", /site_limit_reached/);
+
+  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+  assert.deepEqual(await on(), [true, true, true]);
 });
 
 test("customers of another app in the same Stripe account change nothing", async () => {

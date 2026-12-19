@@ -65,7 +65,7 @@ function offerOnBilling(plan: PlanId, period: Period, { plan: current, paid }: O
       : { kind: "portal", intent: "manage", label: "Keep Pro", note: `Pro ends on ${paid.endsOn} unless you renew it.` };
   }
   if (plan === "free") {
-    return { kind: "portal", intent: "cancel", label: "Go back to Free", note: "Pro stays open until the time you paid for ends." };
+    return { kind: "portal", intent: "cancel", label: "Go back to Free", note: "Pro stays open until the time you paid for ends. Then one site stays on, and you choose which." };
   }
   if (period === paid.period) return { kind: "none", label: "Your plan", note: `You pay ${price(period)}.` };
   return { kind: "portal", intent: "switch", label: `Switch to ${everyPeriod[period]}`, note: "Stripe shows what you pay before you confirm." };

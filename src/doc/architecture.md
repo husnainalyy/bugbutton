@@ -131,7 +131,7 @@ The real SQL is in `supabase/migrations`. Do not copy it here. This is what it h
 | Table | Holds | The owner may |
 |---|---|---|
 | `subscriptions` | Plan, Stripe customer and subscription, end of the period. One row for each user, made by a trigger at sign-up | Read |
-| `sites` | Name, address, public key, allowed addresses, the last unknown address, first and last visit, the look (`widget`), the confirmed email for reports | Read and delete. Add and change the name, address, allowed addresses and look |
+| `sites` | Name, address, public key, allowed addresses, the last unknown address, first and last visit, the look (`widget`), the confirmed email for reports | Read and delete. Add and change the name, address, allowed addresses and look. Choose it for Free (`chosen_at`) |
 | `reports` | What the visitor sent, pictures, kind, status, priority, number, lock, and the prompt | Read and delete. Change status and priority |
 | `report_events` | Notes, status and priority changes, and emails to the visitor | Read, add, and delete own notes |
 | `rate_limits` | How often something happened in a time window | Nothing |
@@ -172,7 +172,7 @@ A month is a UTC calendar month. Locked reports count.
 2. The route (`src/app/api/v1/reports/route.ts`):
    1. Over 4.4 MB: 413. Not readable, an empty message, or over 1000 characters: 400. Evidence with a wrong shape is cut or left out, because the visitor's words matter more.
    2. Every text is cleaned again on the way in (`src/lib/reports/payload.ts`).
-   3. Unknown key: 404. An address that is not on the site's list: 403, and the address is kept so the owner can allow it with one click. `localhost` is always allowed.
+   3. Unknown key: 404. An address that is not on the site's list: 403, and the address is kept so the owner can allow it with one click. `localhost` is always allowed. A paused site: 403.
    4. Over 20 reports an hour for one visitor, or 60 for one site: 429. A visitor is a hash of their IP address. The address is not saved.
    5. Pictures are saved if their first bytes say JPEG, PNG or WebP and they are under 1.5 MB. Others are dropped.
    6. The report is saved. Over the plan's limit it is locked.
@@ -183,7 +183,7 @@ A month is a UTC calendar month. Locked reports count.
 
 ### 6.2 The look of the button
 
-`GET /api/v1/widget?key=` answers with the look and whether to show the badge. It also marks the site as seen, at most once a minute. The first time, the owner gets "your button is live". The look is read through `src/lib/widget/config.ts`, where each field has its own default, so an old or half-filled row still gives a working button.
+`GET /api/v1/widget?key=` answers with the look and whether to show the badge. A paused site gets 403, and then the widget shows nothing. Otherwise the site is marked as seen, at most once a minute. The first time, the owner gets "your button is live". The look is read through `src/lib/widget/config.ts`, where each field has its own default, so an old or half-filled row still gives a working button.
 
 **The demo.** `/#demo` tells a story of seven scenes. The app in it is `/demo/recipe-box` in a frame of our own address, so the page can find its buttons, point at them, and press them for "Next". `POST /api/v1/demo` checks and cleans that report and writes the prompt with the same code as a real one, and answers with it. Nothing is saved or emailed, and the screenshot never leaves the browser. Only our own page may ask. The model is asked at most 8 times an hour for one visitor and `DEMO_DAILY_CAP` times a day for all. After that, or when the counter does not work, the template writes.
 
@@ -350,6 +350,8 @@ Supabase migrations do not run by themselves. Push them before the code that nee
 | The webhook reads Stripe again | Repeated and late events end in the same state |
 | A report counts its own place after saving | Counting first let reports that arrived together pass the limit |
 | Counting rows without `head: true` | With many requests at once it made the database API drop other requests |
+| On Free one site is on, and which one is worked out every time (`src/lib/active-site.ts`) | The plan and the owner's choice are enough. No row has to change when a plan starts or ends, so nothing can be left in the wrong state |
+| A paused site hides its button | A visitor must never write a report that is then refused |
 | Light and dark in the dashboard, light only on the landing page | The dashboard stays open all day |
 
 ## 13. Not built: GitHub "Fix it" (GH, P2)

@@ -34,7 +34,7 @@ const emails: Record<string, { subject: string; html: string; text: string }> = 
   visitor_fixed: mail.answerEmail({ ...site, template: "fixed", text: "The problem you told us about is fixed. Thank you for your help.", credits: 50, message }),
   pro_started: mail.proStartedEmail({ appUrl, price: "$9 a month", nextOn: "18 January 2027" }),
   payment_failed: mail.paymentFailedEmail({ appUrl, price: "$9 a month" }),
-  pro_ended: mail.proEndedEmail({ appUrl }),
+  pro_ended: mail.proEndedEmail({ appUrl, active: site.siteName, paused: 9 }),
   confirm_address: mail.confirmAddressEmail({ siteName: site.siteName, href: appUrl }),
   test: mail.testEmail(appUrl),
   ...Object.fromEntries(TIPS.map((tip) => [`tip_${tip.id}`, tipEmail(tip, owner, { appUrl, stopUrl, now })])),

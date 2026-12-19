@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
-import { admin, APP, newOwner, newSite, ok, until } from "./help";
+import { admin, APP, newOwner, newSite, ok, until, type Owner } from "./help";
 
 /* The whole loop in a real browser: an owner signs up and adds a site, a visitor reports a bug, the owner reads it. */
 let browser: Browser;
@@ -39,6 +39,10 @@ async function openWindow() {
   page.on("pageerror", (error) => problems.push(error.message));
   return { page, problems };
 }
+
+/** The owner's login, for a browser window. */
+const cookiesOf = (owner: Owner) =>
+  owner.cookie.split("; ").map((pair) => ({ name: pair.slice(0, pair.indexOf("=")), value: pair.slice(pair.indexOf("=") + 1), url: APP }));
 
 async function report(page: Page, message: string) {
   await page.getByRole("button", { name: "Report a bug" }).click();
@@ -122,7 +126,7 @@ test("a cancelled Pro says until when it stays", async () => {
   await newSite(owner);
   ok(await admin.from("subscriptions").update({ status: "ending", current_period_end: "2027-12-18T09:00:00Z" }).eq("user_id", owner.id).select());
   const { page, problems } = await openWindow();
-  await page.context().addCookies(owner.cookie.split("; ").map((pair) => ({ name: pair.slice(0, pair.indexOf("=")), value: pair.slice(pair.indexOf("=") + 1), url: APP })));
+  await page.context().addCookies(cookiesOf(owner));
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 700 });
     await page.goto(`${APP}/dashboard`);
@@ -132,6 +136,35 @@ test("a cancelled Pro says until when it stays", async () => {
   }
   await page.getByRole("button", { name: "Your account" }).click();
   await page.getByRole("navigation", { name: "Your account" }).getByText("Pro until 18 Dec 2027").waitFor();
+  assert.deepEqual(problems, []);
+});
+
+test("on Free with more sites, the owner sees which one is on and can switch", async () => {
+  const owner = await newOwner("pro");
+  const [first, second] = [await newSite(owner, "Recipe box"), await newSite(owner, "Garden app")];
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+
+  ok(await admin.from("subscriptions").update({ status: "ending", current_period_end: "2027-12-18T09:00:00Z" }).eq("user_id", owner.id).select());
+  await page.goto(`${APP}/dashboard/sites`);
+  await page.getByRole("heading", { name: "Pro ends on 18 Dec 2027. Then Recipe box stays on." }).waitFor();
+
+  ok(await admin.from("subscriptions").update({ plan: "free", status: "canceled" }).eq("user_id", owner.id).select());
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`${APP}/dashboard/sites`);
+  await page.getByRole("heading", { name: "Recipe box is on. Free covers one site." }).waitFor();
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 320, "it fits a phone");
+  await page.getByRole("button", { name: "Use this site on Free: Garden app" }).click();
+  await page.getByRole("heading", { name: "Garden app is on. Free covers one site." }).waitFor();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("link", { name: "Recipe box" }).click();
+  await page.waitForURL(`${APP}/dashboard/sites/${first.id}`);
+  const paused = page.getByRole("region", { name: "This site is paused" });
+  await paused.getByRole("button", { name: "Use this site: Recipe box" }).click();
+  await paused.waitFor({ state: "detached" });
+  await page.goto(`${APP}/dashboard/sites/${second.id}`);
+  await paused.waitFor();
   assert.deepEqual(problems, []);
 });
 

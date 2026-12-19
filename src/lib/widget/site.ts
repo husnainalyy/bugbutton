@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isPaused } from "@/lib/active-site";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -63,6 +64,16 @@ export async function withinLimit(admin: Admin, key: string, max: number, second
   const { data, error } = await admin.rpc("hit_limit", { limit_key: key, max_count: max, window_seconds: seconds });
   if (error) console.error("rate limit", error.message);
   return error ? whenBroken : data;
+}
+
+/** The owner's plan, and if this site is paused because the plan covers fewer sites than they have. */
+export async function standingOf(admin: Admin, site: WidgetSite): Promise<{ plan: "free" | "pro"; paused: boolean }> {
+  const [plan, sites] = await Promise.all([
+    planOf(admin, site.owner_id),
+    admin.from("sites").select("id, chosen_at, first_seen_at, created_at").eq("owner_id", site.owner_id),
+  ]);
+  if (sites.error) throw new Error(sites.error.message);
+  return { plan, paused: isPaused(plan, sites.data, site.id) };
 }
 
 export async function planOf(admin: Admin, ownerId: string): Promise<"free" | "pro"> {

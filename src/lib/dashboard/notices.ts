@@ -26,6 +26,7 @@ export function noticesOf(account: Account): Notice[] {
     );
   }
   for (const site of sites) {
+    if (site.paused && !site.first_seen_at) continue; // it cannot get a first visit now
     const href = `/dashboard/sites/${site.id}`;
     all.push(
       site.first_seen_at

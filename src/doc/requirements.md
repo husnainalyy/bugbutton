@@ -135,6 +135,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | SITE-2 | Install status: "Waiting for the first visit" then "Connected" with last-seen time. | P0 | Changes on the first visit to the site. |
 | SITE-3 | List and delete sites. Deleting removes reports and screenshots. | P0 | Nothing left in the table or the bucket. |
 | SITE-4 | Free plan allows 1 site. A second one shows the paywall. | P0 | Enforced by a database trigger, not only by the UI. |
+| SITE-8 | When Pro ends, one site stays on: the one the owner chose, or else the oldest connected one (added 19 Dec 2026). On a paused site the button is hidden, no reports come in, and everything is kept. The owner can choose before Pro ends and change it later. With Pro all sites are on again. | P0 | A paused site gives visitors no button and refuses reports. The choice and the upgrade work at once. |
 | SITE-5 | Allowed addresses. When the button is opened on an unknown address, show it on the site page with one button to allow it. | P1 | One click adds the address. It can be removed again. |
 | SITE-6 | The owner changes the button (added 18 Dec 2026): side tab, corner button or inside the page, side, height, color, light or dark, words, and which parts are collected. A phone shows the real widget. | P1 | Saved looks show on the site within five minutes. |
 | SITE-7 | The owner chooses where reports of a site are emailed (added 18 Dec 2026). Any address but the login email has to be confirmed by its reader. | P1 | Nothing is sent to an address that did not press Yes. |
@@ -244,7 +245,7 @@ The badge is a reason to pay, but it has no paywall of its own. It is listed wit
 **Rules**
 - The plan comes from the `subscriptions` table only, never from the browser.
 - A month is a UTC calendar month for both plans.
-- On downgrade, existing sites keep working. This month's reports over the free limit are locked. Older reports stay open.
+- On downgrade, nothing is deleted. One site stays on and the others pause (SITE-8, changed 19 Dec 2026, before that every site kept working). This month's reports over the free limit are locked. Older reports stay open.
 - On upgrade, every locked report opens, also from earlier months, up to 500 this month.
 
 ## 9. First 100 paying users

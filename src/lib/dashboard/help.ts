@@ -146,4 +146,13 @@ export const ARTICLES: Article[] = [
       `$${pro.priceUsd.month} a month, or $${pro.priceUsd.year} a year, for unlimited sites and ${pro.reportsPerMonth} reports a month, with tickets, and without the BugButton badge on your button.`,
     ],
   },
+  {
+    id: "back-to-free",
+    topic: "plan",
+    question: "What happens to my sites when Pro ends?",
+    answer: [
+      "Nothing is deleted. Free covers one site, so one stays on and the others pause: their button is hidden and they take no new reports. You can still read the reports they have.",
+      "Choose the site that stays on under Sites, before or after Pro ends. Without a choice it is your oldest connected site. With Pro they are all on again.",
+    ],
+  },
 ];

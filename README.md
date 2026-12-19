@@ -294,7 +294,7 @@ Errors come back as `{ "error": "..." }` in plain words:
 | Status | Meaning |
 | --- | --- |
 | `400` | Not readable, no message, or a message over 1000 characters |
-| `403` | This address is not allowed for the site. The owner can allow it with one click |
+| `403` | This address is not allowed for the site (the owner can allow it with one click), or the site is paused on the Free plan |
 | `404` | Unknown key |
 | `413` | Over 4.4 MB |
 | `429` | Over 20 reports an hour from one visitor, or 60 for one site |

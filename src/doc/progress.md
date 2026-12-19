@@ -48,6 +48,7 @@ There is a test account on the live project. Its email and password are in `.env
 - [x] SITE-4 Paywall on a second site, also when the form was already open
 - [x] SITE-5 Allow an unknown address in one click, and remove it again
 - [x] SITE-6 Make it yours: side tab, corner button or in the page, with color, words and what is collected. The phone shows the real widget
+- [x] SITE-8 When Pro ends, one site stays on and the others pause (19 Dec). The owner chooses under Sites, also before Pro ends. Needs the migration `20261219120000_chosen_site.sql` on the live database before the code
 - [x] SITE-7 Reports go to an address the owner chooses, after it was confirmed there
 
 ## 3. Widget

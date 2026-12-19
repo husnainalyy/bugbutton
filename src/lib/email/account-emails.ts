@@ -1,7 +1,9 @@
 import type { User } from "@supabase/supabase-js";
 import type Stripe from "stripe";
+import { activeSite } from "@/lib/active-site";
 import { money, onDay } from "@/lib/dashboard/format";
 import { readAppUrl } from "@/lib/env";
+import { PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readWidgetConfig } from "@/lib/widget/config";
 import { withinLimit, type WidgetSite } from "@/lib/widget/site";
@@ -78,7 +80,11 @@ export function sendPlanChange({ userId, kind, subscription }: PlanChange) {
     if (!to || !(await claim(admin, `${kind}:${subscription?.id ?? userId}:${item?.current_period_end ?? ""}`))) return;
 
     const appUrl = readAppUrl();
-    if (kind === "ended") return void (await sendEmail({ to, ...proEndedEmail({ appUrl }) }));
+    if (kind === "ended") {
+      const { data: sites, error } = await admin.from("sites").select("id, name, chosen_at, first_seen_at, created_at").eq("owner_id", userId);
+      if (error) throw new Error(error.message);
+      return void (await sendEmail({ to, ...proEndedEmail({ appUrl, active: activeSite(sites)?.name ?? null, paused: Math.max(0, sites.length - PLANS.free.sites) }) }));
+    }
     if (!item) return;
     const price = `${money(item.price.unit_amount ?? 0, item.price.currency)} a ${item.price.recurring?.interval ?? "month"}`;
     await sendEmail({ to, ...(kind === "started" ? proStartedEmail({ appUrl, price, nextOn: onDay(item.current_period_end) }) : paymentFailedEmail({ appUrl, price })) });

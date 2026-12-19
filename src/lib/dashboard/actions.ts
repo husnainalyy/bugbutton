@@ -81,6 +81,16 @@ export async function updateSite(id: string, _prev: SiteFormState, formData: For
   return { ...emptySiteForm, values: { name: parsed.data.name, url: parsed.data.url.href }, saved: Date.now() };
 }
 
+/** The site that stays on when the plan is Free. It can be chosen before Pro ends, and changed later. */
+export async function chooseSite(id: string): Promise<{ error: string | null }> {
+  await requireClaims();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("sites").update({ chosen_at: new Date().toISOString() }).eq("id", idSchema.parse(id)).select("id");
+  if (error || data.length === 0) return { error: "Could not save your choice. Try again." };
+  revalidatePath("/dashboard", "layout");
+  return { error: null };
+}
+
 export async function deleteSite(formData: FormData) {
   const claims = await requireClaims();
   const id = idSchema.parse(text(formData, "id"));

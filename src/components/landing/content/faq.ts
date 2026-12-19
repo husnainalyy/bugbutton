@@ -34,7 +34,7 @@ export const faq = {
       id: "cancel",
       question: "Can I cancel?",
       answer:
-        "Yes. Pro is paid by the month or by the year. Cancel from the Billing page. At the end of the period the plan returns to Free, and reports over the free limit lock.",
+        "Yes. Pro is paid by the month or by the year. Cancel from the Billing page. At the end of the period the plan returns to Free. One site stays on, and you choose which. Your other sites pause, reports over the free limit lock, and nothing is deleted.",
     },
   ],
 };

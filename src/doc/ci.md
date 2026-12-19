@@ -45,6 +45,7 @@ On your own computer, with Docker running:
 
 ```sh
 supabase start
+supabase migration up --local   # only after a new migration: the local database is kept between runs
 npx playwright install chromium   # or put BROWSER_CHANNEL=chrome before the next line
 npm run test:system
 supabase stop

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StripeButton } from "@/components/ui/pricing-section-1";
 import type { Billing, Payment } from "@/lib/billing/data";
 import type { Offer, PortalIntent } from "@/lib/billing/offer";
@@ -40,10 +41,11 @@ function sentenceOf({ paid, payment, hasCustomer }: Billing, plan: PlanId): stri
   return null;
 }
 
-type Props = { billing: Billing; plan: PlanId; period: Period; justPaid: boolean };
+/** `freeSite` is the site that stays on when the plan is Free, for owners with more than one. */
+type Props = { billing: Billing; plan: PlanId; period: Period; justPaid: boolean; freeSite: string | null };
 
 /** What the owner pays now, like a receipt, and the buttons to change it. The buttons open Stripe's own pages. */
-export function PaymentPane({ billing, plan, period, justPaid }: Props) {
+export function PaymentPane({ billing, plan, period, justPaid, freeSite }: Props) {
   const { paid, payment, hasCustomer } = billing;
   const endsOn = typeof paid === "object" ? paid.endsOn : null;
   const sentence = sentenceOf(billing, plan);
@@ -63,6 +65,14 @@ export function PaymentPane({ billing, plan, period, justPaid }: Props) {
           <div aria-live="polite" className={cn("grid max-w-[44ch] gap-1 text-[14px] empty:hidden", price && "mt-2")}>
             {justPaid ? <p className="font-semibold">Payment received. You are on Pro.</p> : null}
             {sentence ? <p className={payment?.failed ? "app-error" : undefined}>{sentence}</p> : null}
+            {freeSite && (endsOn || plan === "free") ? (
+              <p className="[overflow-wrap:anywhere]">
+                {endsOn ? `Then ${freeSite} stays on and your other sites pause. ` : `${freeSite} is on, and your other sites are paused. `}
+                <Link href="/dashboard/sites" className="app-link">
+                  Choose your site
+                </Link>
+              </p>
+            ) : null}
           </div>
         </div>
         {rows.length > 0 ? (
