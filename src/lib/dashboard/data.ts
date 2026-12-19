@@ -60,7 +60,7 @@ export const getAccount = cache(async () => {
       .order("created_at", { ascending: false })
       .limit(REPORTS_SHOWN),
     supabase.rpc("locked_reports", undefined, { get: true }),
-    supabase.from("reports").select("id", { count: "exact", head: true }).gte("created_at", since),
+    supabase.from("reports").select("id", { count: "exact" }).gte("created_at", since).limit(1),
   ]);
 
   if (subscription.error) throw new Error(subscription.error.message);

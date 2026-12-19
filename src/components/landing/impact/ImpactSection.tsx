@@ -49,7 +49,7 @@ export function ImpactSection() {
 
   return (
     <section id="how" ref={rootRef} className="relative w-full overflow-x-clip bg-white">
-      <div className="mx-auto w-full max-w-[1440px] px-[24px] pt-[140px] pb-[40px] md:px-[48px] lg:px-[70px] lg:pt-[150px] lg:pb-[40px]">
+      <div className="mx-auto w-full max-w-[1440px] px-[24px] pt-[96px] pb-[40px] md:pt-[140px] md:px-[48px] lg:px-[70px] lg:pt-[150px] lg:pb-[40px]">
         <Eyebrow>{impact.eyebrow}</Eyebrow>
 
         <h2
@@ -69,7 +69,7 @@ export function ImpactSection() {
 
         <div
           ref={gridRef}
-          className="mt-[56px] grid grid-cols-1 gap-[16px] md:grid-cols-3 lg:mt-[72px] lg:gap-[20px]"
+          className="mt-[56px] grid grid-cols-1 gap-[16px] lg:mt-[72px] lg:grid-cols-3 lg:gap-[20px]"
         >
           {impact.cards.map((card) => {
             const Art = ART[card.art];
@@ -77,12 +77,15 @@ export function ImpactSection() {
               <article
                 key={card.title}
                 data-impact-card
-                className="flex flex-col gap-[24px] rounded-[12px] border border-black/10 bg-white p-[16px] md:p-[20px]"
+                className="flex flex-col gap-[24px] md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:grid-rows-[auto_1fr] md:max-lg:gap-x-[32px] rounded-[12px] border border-black/10 bg-white p-[16px] md:p-[20px]"
               >
-                <span className="inline-flex w-fit items-center rounded-full border border-black/10 px-3 py-[7px] text-[11px] leading-none font-medium tracking-[0.16em] text-black uppercase">
+                <span className="inline-flex w-fit items-center rounded-full border border-black/10 px-3 py-[7px] text-[12px] lg:text-[11px] leading-none font-medium tracking-[0.16em] text-black uppercase">
                   {card.tag}
                 </span>
-                <Art />
+                {/* On a tablet the picture sits beside the words. */}
+                <div className="md:max-lg:order-first md:max-lg:row-span-2">
+                  <Art />
+                </div>
                 <div className="px-[4px] pb-[8px]">
                   <h3 className="text-[24px] leading-[28px] font-medium tracking-[-0.02em] text-black">
                     {card.title}

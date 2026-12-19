@@ -23,7 +23,7 @@ const NORMAL_LOOK = JSON.stringify(readWidgetConfig({}));
 async function factsOf(admin: Admin, user: User, now: Date): Promise<Facts> {
   const thisMonth = monthStart(now);
   const lastMonth = monthStart(new Date(thisMonth.getTime() - 1));
-  const count = () => admin.from("reports").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
+  const count = () => admin.from("reports").select("id", { count: "exact" }).eq("owner_id", user.id).limit(1);
   const inLastMonth = () => count().gte("created_at", lastMonth.toISOString()).lt("created_at", thisMonth.toISOString());
 
   const [plan, sites, ...counts] = await Promise.all([

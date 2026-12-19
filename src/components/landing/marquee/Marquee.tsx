@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode, type Ref } from "react";
 /* The drifting band nk uses for its logo and stats rows, measured on nk.studio:
    - a label sits to the left at 14px, with a mint slash
    - the strip drifts left at 40px per second, looping with no gap
-   - items sit 80px apart, and the strip has 80px fades at both edges
+   - items sit 80px apart, and the strip has 80px fades at both edges, 40px on phones
    The strip renders three copies, so it is always full while it moves one
    copy's width to loop. The fades are white, so the band sits on white sections. */
 
@@ -92,7 +92,7 @@ export function Marquee({
         </p>
       </div>
 
-      <div className={`relative min-w-0 flex-1 overflow-x-clip overflow-y-visible ${stripClassName}`}>
+      <div className={`relative min-w-0 overflow-x-clip overflow-y-visible ${stripClassName} lg:flex-1`}>
         <div role="region" aria-label={label} className="relative h-full w-full">
           <div
             ref={trackRef}
@@ -107,7 +107,7 @@ export function Marquee({
 
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[80px] bg-white backdrop-blur-[3px]"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[40px] bg-white md:w-[80px] backdrop-blur-[3px]"
           style={{
             maskImage: "linear-gradient(to left, transparent, black)",
             WebkitMaskImage: "linear-gradient(to left, transparent, black)",
@@ -115,7 +115,7 @@ export function Marquee({
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[80px] bg-white backdrop-blur-[3px]"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[40px] bg-white md:w-[80px] backdrop-blur-[3px]"
           style={{
             maskImage: "linear-gradient(to right, transparent, black)",
             WebkitMaskImage: "linear-gradient(to right, transparent, black)",

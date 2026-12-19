@@ -1,5 +1,6 @@
 name: BugButton CI
 
+# The build. Security is in security.yml, the tests are in tests.yml.
 on:
   pull_request:
     branches: ["dev", "staging", "main"]
@@ -15,53 +16,19 @@ permissions:
   contents: read
 
 jobs:
-  security:
-    name: Security Scan
+  build:
+    name: BugButton Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-
-      - name: Install TruffleHog
-        env:
-          TRUFFLEHOG_VERSION: "3.99.8"
-          TRUFFLEHOG_SHA256: "7c3b02f160f28929a467e29e20fba98746e0729f6e37c3c25761e4f8789abe08"
-        run: |
-          archive="trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz"
-          url="https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/${archive}"
-          mkdir -p "$HOME/.local/bin"
-          curl -sSfL "$url" -o "${RUNNER_TEMP}/${archive}"
-          echo "${TRUFFLEHOG_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check
-          tar -xzf "${RUNNER_TEMP}/${archive}" -C "$HOME/.local/bin" trufflehog
-          chmod +x "$HOME/.local/bin/trufflehog"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: TruffleHog secret scan
-        run: |
-          trufflehog git file://. --only-verified
-
-      - name: Semgrep SAST scan
-        run: |
-          python3 -m venv /tmp/semgrep-venv
-          /tmp/semgrep-venv/bin/pip install --disable-pip-version-check semgrep
-          /tmp/semgrep-venv/bin/semgrep scan --config=p/default --error --metrics=off
-
-  test:
-    name: BugButton Tests
-    needs: security
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+          persist-credentials: false
 
       - name: Set up Node.js environment
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -72,34 +39,6 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: Run unit tests
-        run: npm test
-
-      - name: Eval the fix prompt (rules only)
-        run: npm run eval -- --template --no-judge --runs 1
-
-      - name: Eval the generated patch
-        run: npm run eval:code
-
-  build:
-    name: BugButton Build
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Set up Node.js environment
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Build the Next.js app
         run: npm run build
         env:
@@ -107,16 +46,3 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
-
-      - name: Scan dependencies with Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: library
-          severity: CRITICAL,HIGH
-          skip-dirs: node_modules,.next

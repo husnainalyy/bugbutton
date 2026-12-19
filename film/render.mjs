@@ -13,7 +13,7 @@ import path from "node:path";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core");
 const PAGE = new URL("index.html", import.meta.url).href;
 const FPS = 60;
-const SUBFRAMES = 3;
+const SUBFRAMES = 8; // pictures blended into one frame, so a fast move smears and does not show copies
 const SCALE = 2; // drawn at twice the size and scaled down, so slow moves stay smooth
 const LOUDNESS = -14; // LUFS, the usual level for social video
 
@@ -54,7 +54,7 @@ async function stills(folder, times) {
   await browser.close();
 }
 
-/** Writes the soundtrack, raised to LOUDNESS by a limiter that also catches the peaks between samples. It leaves 3 dB of room, because AAC makes peaks a little higher. */
+/** Writes the soundtrack, raised to LOUDNESS by a limiter that also catches the peaks between samples. It leaves almost 4 dB of room, because AAC makes peaks up to 2 dB higher. */
 async function sound(file) {
   const { browser, page } = await openFilm(1);
   const wav = await page.evaluate(() => window.renderSound());
@@ -62,7 +62,7 @@ async function sound(file) {
   const mix = `${file}.mix.wav`;
   await writeFile(mix, Buffer.from(wav, "base64"));
   for (let gain = 0, pass = 0; pass < 7; pass++) {
-    const limit = `volume=${gain.toFixed(3)}dB,aresample=192000,alimiter=limit=0.7:attack=2:release=60:level=false:latency=true,aresample=48000`;
+    const limit = `volume=${gain.toFixed(3)}dB,aresample=192000,alimiter=limit=0.65:attack=2:release=60:level=false:latency=true,aresample=48000`;
     await ffmpeg(["-i", mix, "-af", limit, "-c:a", "pcm_s24le", file]);
     const log = await ffmpeg(["-i", file, "-af", "ebur128", "-f", "null", "-"]);
     gain += LOUDNESS - Number(log.match(/Summary:[\s\S]*?I:\s+(-?[\d.]+) LUFS/)[1]);

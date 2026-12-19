@@ -59,16 +59,17 @@ export function Header({ initials }: { initials: string | null }) {
     else lenis.start();
   }, [lenis, open]);
 
+  // On small screens the header covers text when it returns, so it gets a white back there.
   // The open menu always keeps the header on screen.
   const slidAway = hidden && !open;
 
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-50 w-full transition-[transform,color] duration-500 ease-[var(--ease-soft)] ${open ? "text-white" : "text-black"} ${slidAway ? "-translate-y-full" : "translate-y-0"}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 w-full transition-[transform,color] duration-500 ease-[var(--ease-soft)] ${open ? "text-white" : "text-black"} ${slidAway ? "-translate-y-full" : "translate-y-0"} ${scrolled && !open ? "max-lg:bg-white/90 max-lg:backdrop-blur-md" : ""}`}
       >
-        <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-center px-[18px] pt-6 pb-6 lg:grid-cols-[1fr_auto_1fr] lg:pt-[60px] lg:pr-[62px] lg:pb-[30px] lg:pl-[64px]">
-          <Link href="/" aria-label="Home" className="pointer-events-auto justify-self-start">
+        <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-center px-[18px] py-4 lg:grid-cols-[1fr_auto_1fr] lg:pt-[60px] lg:pr-[62px] lg:pb-[30px] lg:pl-[64px]">
+          <Link href="/" aria-label="Home" className="pointer-events-auto -my-1 py-1 justify-self-start">
             <Logo tone={open ? "onDark" : "onLight"} className="h-9 w-auto" />
           </Link>
 
@@ -109,7 +110,7 @@ export function Header({ initials }: { initials: string | null }) {
               <>
                 <a
                   href="/login"
-                  className="pointer-events-auto hidden text-[16px] leading-none font-bold tracking-[-0.02em] uppercase hover:opacity-80 sm:inline-flex"
+                  className="pointer-events-auto -my-1 hidden min-h-11 items-center text-[16px] leading-none font-bold tracking-[-0.02em] uppercase hover:opacity-80 sm:inline-flex"
                 >
                   Log in
                 </a>

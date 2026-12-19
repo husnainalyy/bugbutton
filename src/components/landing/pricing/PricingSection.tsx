@@ -41,7 +41,7 @@ export function PricingSection({ owner }: { owner: Owner | null }) {
           <h2 className="mt-7 text-[40px] leading-[1.02] font-medium tracking-[-0.03em] text-balance text-black md:text-[56px] lg:text-[68px]">
             <SplitWords text={pricing.title} suffix="." />
           </h2>
-          <p className="mt-5 text-[18px] leading-[26px] tracking-[-0.02em] text-black/65">{pricing.description}</p>
+          <p className="mt-5 text-[18px] leading-[26px] tracking-[-0.02em] text-balance text-black/65">{pricing.description}</p>
         </div>
         <PricingPicker place="landing" owner={owner} className="mx-auto mt-14 max-w-[1060px] md:mt-20" />
       </div>
