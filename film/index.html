@@ -6,50 +6,63 @@
 <style>
 /* Every moving value is set by window.seek(t). Nothing here animates on its own. */
 @font-face { font-family: "DM Sans"; src: url("dm-sans.woff2") format("woff2"); font-weight: 100 1000; }
-:root { --mint: #20e7b7; --ink: #121212; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --tomato: #ff4a26; --blue: #1f5eff; --pink: #ff8fd2; --sun: #ffd60a; --mint: #20e7b7; --ink: #121212; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; overflow: hidden; }
-body { font-family: "DM Sans"; font-optical-sizing: auto; color: #000; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+html, body { background: var(--ink); overflow: hidden; }
+body { font-family: "DM Sans"; font-optical-sizing: auto; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
 svg { display: block; flex: none; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fff; transform-origin: 0 0; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); transform-origin: 0 0; }
 .lens, .set, .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
-.mask { overflow: hidden; padding: .1em .06em .16em; margin: -.1em -.06em -.16em; }
-.cap { position: absolute; font-size: 128px; line-height: 1; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
+.mask { overflow: hidden; padding: .06em .08em .2em; margin: -.06em -.08em -.2em; }
+.big, .cap { position: absolute; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+.cap { display: flex; flex-direction: column; align-items: flex-start; font-size: 172px; line-height: .95; }
 .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* A flat color that reaches past the frame, so a turn or a zoom never shows its end */
+.wall { position: absolute; top: -400px; height: 1880px; }
+.wall svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* Hook */
-.hook { position: absolute; left: 0; width: 1920px; height: 240px; font-size: 240px; line-height: 240px; font-weight: 500; letter-spacing: -.03em; text-align: center; white-space: nowrap; }
-#h1 { top: 296px; }
-#h2mask { position: absolute; left: -200px; top: 500px; width: 2320px; height: 300px; overflow: hidden; }
-#h2 { left: 200px; top: 22px; }
-.brk { position: relative; display: inline-block; }
-.brk > span { display: inline-block; }
-.brk .up { clip-path: polygon(-5% -20%, 105% -20%, 105% 49%, -5% 63%); }
-.brk .down { position: absolute; left: 0; top: 0; clip-path: polygon(-5% 63%, 105% 49%, 105% 130%, -5% 130%); }
-.stop { display: inline-block; width: .2em; height: .2em; margin-left: .075em; }
+/* Hook: the poster that breaks, and what is under it */
+.poster { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; color: #fff; }
+.poster::before { content: ""; position: absolute; inset: -500px; background: var(--tomato); }
+.poster svg { position: absolute; left: -500px; top: -500px; width: 2920px; height: 2080px; }
+.poster .big { left: 60px; top: 34px; font-size: 634px; line-height: 506px; transform-origin: 900px 506px; }
+#hush { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; color: #fff; }
+#hush .big { left: 64px; font-size: 460px; line-height: 412px; }
+#hush1 { top: 100px; } #hush2 { top: 512px; }
+.stop { display: inline-block; width: .222em; height: .222em; margin-left: .06em; }
+.eye { position: relative; display: inline-block; }
+.eye i { position: absolute; left: 50%; top: calc(50% + .094em); width: .4em; height: .4em; margin: -.2em; border-radius: 50%; background: #fff; }
+.eye b { position: absolute; left: 50%; top: calc(50% + .094em); width: .23em; height: .23em; margin: -.115em; border-radius: 50%; background: var(--ink); }
 
-/* Recipe box: the stand-in for the visitor's site. Gray and white only. */
-#win { position: absolute; left: 3100px; top: 60px; width: 1160px; height: 960px; border-radius: 26px; overflow: hidden; background: #f3f3f1; }
-#winEdge { position: absolute; left: 3100px; top: 60px; width: 1160px; height: 960px; border-radius: 26px; box-shadow: inset 0 0 0 2px #d2d2d2; pointer-events: none; }
-.u16 { position: absolute; left: 0; top: 0; width: 725px; height: 600px; transform: scale(1.6); transform-origin: 0 0; }
-.bar { position: absolute; left: 0; top: 0; width: 725px; height: 40px; background: #fff; border-bottom: 1px solid #dededb; display: flex; align-items: center; gap: 7px; padding: 0 18px; }
-.bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6d6d2; }
-.bar span { margin-left: 12px; padding: 4px 14px; border-radius: 99px; background: #f3f3f1; font-size: 13px; line-height: 17px; color: #6b6b68; letter-spacing: -.005em; }
+/* Recipe box: the stand-in for the visitor's site */
+#win, #winBlock { position: absolute; left: 3172.5px; top: 90px; width: 1087.5px; height: 900px; border-radius: 26px; }
+#win { overflow: hidden; background: #fff; }
+.u16 { position: absolute; left: 0; top: 0; width: 725px; height: 600px; transform: scale(1.5); transform-origin: 0 0; }
+.bar { position: absolute; left: 0; top: 0; width: 725px; height: 40px; background: var(--ink); display: flex; align-items: center; gap: 7px; padding: 0 18px; }
+.bar i { width: 11px; height: 11px; border-radius: 50%; }
+.bar span { margin-left: 12px; padding: 4px 14px; border-radius: 99px; background: #333; font-size: 13px; line-height: 17px; color: #fff; letter-spacing: -.005em; }
+.bar em { margin-left: auto; font-style: normal; font-size: 12.5px; line-height: 17px; padding: 3px 11px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; }
 .vp { position: absolute; left: 0; top: 40px; width: 725px; height: 560px; overflow: hidden; }
-.page { position: absolute; left: 0; top: 0; width: 725px; height: 560px; background: #f3f3f1; color: #262624; transform-origin: 0 0; font-size: 16px; line-height: 1.3; font-weight: 400; letter-spacing: 0; }
-.page .head { display: flex; align-items: center; gap: 10px; height: 66px; padding: 0 28px; }
-.page .head b { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
-.bar em { margin-left: auto; font-style: normal; font-size: 12.5px; line-height: 17px; padding: 3px 11px; border-radius: 99px; box-shadow: inset 0 0 0 1px #c4c4c0; color: #6b6b68; }
-.page .head u { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #dcdcd8; }
-.page .body { position: absolute; left: 28px; top: 84px; width: 669px; }
-.page .body h3 { font-size: 34px; line-height: 38px; font-weight: 600; letter-spacing: -.035em; }
-.page .body label { display: block; margin: 18px 0 6px; font-size: 13.5px; line-height: 18px; color: #6b6b68; }
-.page .field { height: 46px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px #d8d8d4; padding: 12px 14px; font-size: 16px; line-height: 22px; }
+.page { position: absolute; left: 0; top: 0; width: 725px; height: 560px; background: #fff; color: var(--ink); transform-origin: 0 0; font-size: 16px; line-height: 1.3; font-weight: 400; letter-spacing: 0; }
+.page .head { display: flex; align-items: center; height: 66px; padding: 0 28px; background: var(--tomato); color: #fff; }
+.page .head b { font-size: 23px; font-weight: 900; letter-spacing: -.045em; }
+.page .head u { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--sun); }
+.page .soup { position: absolute; left: 400px; top: 96px; width: 304px; height: 304px; }
+.page .body { position: absolute; left: 28px; top: 84px; width: 344px; }
+.page .body h3 { font-size: 38px; line-height: 38px; font-weight: 900; letter-spacing: -.05em; }
+.page .body label { display: block; margin: 18px 0 6px; font-size: 13.5px; line-height: 18px; font-weight: 600; }
+.page .field { height: 46px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 2px var(--ink); padding: 12px 14px; font-size: 16px; line-height: 22px; }
 .page .tall { height: 92px; }
-.page .save { display: flex; width: max-content; align-items: center; margin-top: 22px; height: 50px; padding: 0 24px; border-radius: 10px; background: #5d5d5a; color: #fff; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.page .save { display: flex; width: max-content; align-items: center; margin-top: 22px; height: 50px; padding: 0 24px; border-radius: 10px; background: var(--tomato); color: #fff; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .page .mark { position: absolute; display: none; border: 5px solid #121212; border-radius: 12px; }
 .snap { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; }
 .snap .mark { display: block; }
+
+/* The one line of code, as a strip the dot lays down and the site swallows */
+#tape { position: absolute; left: 2000px; width: 2260px; height: 78px; overflow: hidden; }
+#tape div { position: absolute; right: 0; top: 0; width: 2260px; height: 78px; padding-right: 72px; background: var(--ink); color: #fff; text-align: right; font-family: var(--mono); font-size: 32px; line-height: 78px; font-weight: 600; white-space: pre; }
+#tape .s { color: var(--sun); } #tape .k { color: var(--pink); }
+#bubble { position: absolute; left: 2504px; top: 720px; height: 150px; padding: 0 46px; border-radius: 56px 56px 56px 10px; background: var(--blue); color: #fff; font-size: 64px; line-height: 144px; font-weight: 900; letter-spacing: -.045em; white-space: nowrap; transform-origin: 0 100%; }
 
 /* The widget, from widget/src/styles.ts. Mint parts are drawn by the dot, so they are empty here. */
 .bb { --quiet: #5c5c58; --well: #f3f3f1; --line: rgb(0 0 0 / 14%); position: absolute; inset: 0; color: var(--ink); font-weight: 400; font-size: 15px; line-height: 1.45; letter-spacing: -.005em; }
@@ -84,70 +97,90 @@ svg { display: block; flex: none; }
 #pickBar { position: absolute; left: 50%; top: 18px; display: flex; align-items: center; gap: 14px; padding: 7px 7px 7px 18px; border-radius: 99px; background: #121212; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
 #pickBar b { height: 38px; padding: 0 15px; border-radius: 99px; display: grid; place-items: center; background: #fff; color: #121212; font-size: 13.5px; font-weight: 600; }
 
-/* The report, from dashboard.css and reports/[reportId]/page.tsx */
-#R { background: #f3f5f4; }
-#Rbg { position: absolute; left: -2000px; top: -2000px; width: 6000px; height: 6000px; background: #f3f5f4; }
+/* The report, from dashboard.css and reports/[reportId]/page.tsx. Each part stands on a block of color. */
+.card { position: absolute; }
+.card > i { position: absolute; inset: 0; border-radius: 44px; }
 .u2 { position: absolute; transform: scale(2); transform-origin: 0 0; color: var(--ink); font-size: 14px; font-weight: 450; line-height: 1.45; }
 .status { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 500; line-height: 20px; color: #4f4f4c; white-space: nowrap; }
 .status span { display: inline-flex; align-items: center; gap: 8px; }
 .status .new { color: var(--ink); }
-#fresh { width: 11px; height: 11px; }
-#rep h1 { margin-top: 8px; font-size: 42px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
-.pane { position: relative; width: 243px; padding: 20px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 92%), 0 22px 44px -30px rgb(0 0 0 / 34%); overflow: hidden; }
+#fresh { width: 13px; height: 13px; }
+#rep h1 { margin-top: 5px; font-size: 48px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+.pane { position: relative; width: 243px; padding: 20px; border-radius: 22px; background: #fff; overflow: hidden; }
 .pane h2 { height: 32px; line-height: 32px; margin-bottom: 14px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; }
 .pane h3 { margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
 .code { border-radius: 12px; background: rgb(17 17 17 / 6%); padding: 14px 13px; font-family: var(--mono); font-size: 13px; line-height: 20px; white-space: nowrap; }
-.pic { position: relative; width: 203px; height: 157px; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(17 17 17 / 12%); }
+.pic { position: relative; width: 203px; height: 157px; border-radius: 12px; overflow: hidden; }
+.pic::after { content: ""; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(17 17 17 / 16%); }
 #part2 { margin-top: 20px; }
 
-/* The fix prompt panel, full frame */
-#ai { background: #121212; color: #f6f6f4; }
+/* The fix prompt panel, full frame. Each line of the prompt is a row of color. */
+#ai { background: var(--ink); color: #f6f6f4; }
 #aiGroup { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
-#cap4 { left: 110px; top: 92px; font-size: 116px; color: #fff; }
-#aiTitle { position: absolute; left: 112px; top: 300px; font-size: 52px; line-height: 70px; font-weight: 600; letter-spacing: -.015em; }
-#pill, #pillDone { position: absolute; right: 110px; top: 269px; height: 132px; display: inline-flex; align-items: center; gap: 22px; padding: 0 52px; font-size: 45px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; visibility: hidden; }
-#well { position: absolute; left: 110px; top: 440px; width: 1700px; height: 412px; border-radius: 46px; background: rgb(255 255 255 / 13%); }
-.line { position: absolute; left: 166px; height: 80px; line-height: 80px; font-family: var(--mono); font-size: 45px; white-space: pre; }
-.chip { position: absolute; left: 0; top: 0; height: 80px; line-height: 80px; font-family: var(--mono); font-size: 45px; white-space: pre; color: #121212; transform-origin: 50% 50%; }
-.chip::before { content: ""; position: absolute; left: -16px; right: -16px; top: 4px; bottom: 4px; border-radius: 18px; background: #e8ebea; }
+#cap4 { left: 104px; top: 60px; font-size: 148px; line-height: 1; color: #fff; }
+#aiTitle { position: absolute; left: 112px; top: 284px; font-size: 56px; line-height: 76px; font-weight: 600; letter-spacing: -.02em; }
+#pill, #pillDone { position: absolute; right: 104px; top: 256px; height: 132px; display: inline-flex; align-items: center; gap: 22px; padding: 0 52px; font-size: 45px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; visibility: hidden; }
+.row { position: absolute; overflow: hidden; color: var(--ink); }
+.bed { position: absolute; left: -200px; top: 430px; width: 2320px; height: 520px; background: linear-gradient(#38202f 130px, #372f08 0 260px, #11234f 0 390px, #3f1a11 0); }
+.line, .chip { position: absolute; font-family: var(--mono); font-size: 49px; line-height: 130px; height: 130px; font-weight: 600; white-space: pre; letter-spacing: -.01em; }
+.chip { left: 0; top: 0; color: #fff; transform-origin: 50% 50%; }
+.chip::before { content: ""; position: absolute; left: -26px; right: -26px; top: 18px; bottom: 18px; border-radius: 99px; background: var(--chip); }
 .chip span { position: relative; }
-#hint { position: absolute; left: 112px; top: 890px; font-size: 40px; line-height: 54px; color: rgb(246 246 244 / 78%); letter-spacing: -.01em; }
+#hint { position: absolute; left: 112px; top: 978px; font-size: 40px; line-height: 54px; color: rgb(246 246 244 / 78%); letter-spacing: -.01em; }
 
 /* Payoff and end card */
-#pay { background: #fff; }
-.pay { position: absolute; left: -200px; width: 2320px; height: 500px; overflow: hidden; }
-.pay > div { position: absolute; left: 200px; top: 40px; width: 1920px; height: 400px; font-size: 390px; line-height: 400px; font-weight: 500; letter-spacing: -.03em; text-align: center; white-space: nowrap; }
-#p1 { top: 112px; } #p2 { top: 452px; }
-#names { position: absolute; left: 0; top: 900px; width: 1920px; display: flex; justify-content: center; gap: .28em; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -.03em; }
+#payIn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#payType { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+#payType .big { left: 76px; font-size: 402px; line-height: 400px; }
+#pay1 { top: 98px; } #pay2 { top: 488px; }
+.key { position: absolute; top: 566px; width: 224px; height: 250px; }
+.key i { position: absolute; left: 0; right: 0; border-radius: 44px; }
+.key .face { display: grid; place-items: center; height: 222px; font-size: 150px; font-weight: 900; font-style: normal; line-height: 1; }
+#names { position: absolute; left: -200px; right: -200px; top: 884px; height: 420px; background: var(--ink); }
+#names > div { position: absolute; left: 200px; top: 40px; width: 1920px; display: flex; justify-content: center; gap: .3em; font-size: 112px; line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+#stop2 { background: var(--ink); border-radius: 50%; }
+#wipe { position: absolute; left: -1760px; top: -1760px; width: 3520px; height: 3520px; border-radius: 50%; background: var(--mint); }
+#endIn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 #logo { position: absolute; left: 0; top: 0; overflow: visible; }
-#cta { position: absolute; left: 0; top: 660px; width: 1920px; text-align: center; font-size: 82px; line-height: 1; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
+#cta { position: absolute; left: 0; top: 664px; width: 1920px; text-align: center; font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.028em; white-space: nowrap; color: #fff; }
 #cta .mask { display: inline-block; }
 #cta .ln { display: inline-block; }
 #free { position: relative; display: inline-block; }
-#rule { position: absolute; left: 0; right: 0; top: 1.07em; height: .085em; background: var(--mint); transform-origin: 0 50%; }
+#rule { position: absolute; left: 0; right: 0; top: 1.02em; height: .1em; background: var(--mint); transform-origin: 0 50%; }
 
 #over { overflow: visible; }
 #labels > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; color: #000; }
 #lSend { font-size: 15.5px; line-height: 20px; font-weight: 700; letter-spacing: -.005em; }
 #lCopy, #lDone { display: inline-flex; align-items: center; gap: 22px; font-size: 45px; line-height: 60px; font-weight: 600; letter-spacing: -.01em; }
-#cursor { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 28%)); }
+#cursor { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
 </style>
 </head>
 <body>
 <div id="stage">
 
+  <!-- 0 to 6 s: one long wall. The hook is on the left, Recipe box on the right. -->
   <div class="lens" id="lensA"><div class="set" id="A">
-    <div class="hook" id="h1">It <span class="brk"><span class="up">broke.</span><span class="down">broke.</span></span></div>
-    <div id="h2mask"><div class="hook" id="h2">Nobody told you<i class="stop" id="stop1"></i></div></div>
+    <div class="wall" style="left:-600px;width:2520px;background:var(--blue)"><svg id="ripples" viewBox="-600 -400 2520 1880"></svg></div>
+    <div id="hush">
+      <div class="big" id="hush1">N<span class="eye">o<i></i><b></b></span>b<span class="eye">o<i></i><b></b></span>dy</div>
+      <div class="big" id="hush2">told you<i class="stop" id="stop1"></i></div>
+    </div>
+    <div class="wall" style="left:1920px;width:240px;background:var(--tomato)"></div>
+    <div class="wall" style="left:2160px;width:240px;background:var(--pink)"></div>
+    <div class="wall" style="left:2400px;width:3400px;background:var(--sun)"><svg viewBox="2400 -400 3400 1880"><g id="codeLines" fill="#ffc400"></g></svg></div>
+    <div class="wall" id="flood1" style="left:2400px;width:3400px;background:var(--tomato)"></div>
+    <div class="wall" id="flood2" style="left:2400px;width:3400px;background:var(--pink)"><svg><defs><pattern id="spots" width="190" height="190" patternUnits="userSpaceOnUse"><circle cx="48" cy="48" r="36" fill="#ff7ccb"/><circle cx="143" cy="143" r="36" fill="#ff7ccb"/></pattern></defs><rect width="100%" height="100%" fill="url(#spots)"/></svg></div>
 
-    <div class="cap" id="cap1" style="left:2504px;top:410px"><div>One line</div><div>of code.</div></div>
-    <div class="cap" id="cap2" style="left:2504px;top:410px"><div>They</div><div>report it.</div></div>
+    <div class="cap" id="cap1" style="left:2496px;top:236px"><div>One line</div><div>of code.</div></div>
+    <div class="cap" id="cap2" style="left:2496px;top:236px"><div class="mask"><div class="ln">They</div></div><div class="mask"><div class="ln">report it.</div></div></div>
 
+    <div id="winBlock"></div>
     <div id="win"><div class="u16">
-      <div class="bar"><i></i><i></i><i></i><span>recipe-box.example/recipes/new</span><em>Example</em></div>
+      <div class="bar"><i style="background:var(--tomato)"></i><i style="background:var(--sun)"></i><i style="background:var(--pink)"></i><span>recipe-box.example/recipes/new</span><em>Example</em></div>
       <div class="vp" id="vp">
         <div class="page" id="page">
           <div class="head"><b>Recipe box</b><u></u></div>
+          <svg class="soup" viewBox="0 0 304 304"><circle cx="152" cy="152" r="152" fill="#ffd60a"/><circle cx="152" cy="152" r="124" fill="#fff"/><circle cx="152" cy="152" r="104" fill="#ff4a26"/><path d="M84 176a72 72 0 0 1 112-82" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><g fill="#0c6b48"><path id="leaf" d="M152 164c-10-34 6-62 44-68 8 38-10 64-44 68z"/><path d="M152 164c34-10 62 6 68 44-38 8-64-10-68-44z"/><path d="M152 164c10 34-6 52-32 58-12-30 4-52 32-58z"/></g></svg>
           <div class="body">
             <h3>New recipe</h3>
             <label>Title</label><div class="field">Tomato soup</div>
@@ -183,57 +216,74 @@ svg { display: block; flex: none; }
         </div>
       </div>
     </div></div>
-    <div id="winEdge"></div>
+    <div id="tape"><div><span class="s">&lt;script</span> src="https://bugbutton.vercel.app/widget.js" data-key="<span class="k">bb_pk_…</span>" defer<span class="s">&gt;&lt;/script&gt;</span></div></div>
+    <div id="bubble"></div>
+
+    <div class="full half" id="up"><div class="full"><div class="poster"><svg class="rays" viewBox="-500 -500 2920 2080"></svg><div class="big">It<br>broke.</div></div></div></div>
   </div></div>
 
+  <!-- 6 to 8 s: the proof. Two colors run ahead of the blue. -->
+  <div class="full" id="run1" style="background:var(--sun)"></div>
+  <div class="full" id="run2" style="background:var(--tomato)"></div>
   <div class="full" id="Rclip"><div class="set" id="R">
-    <div id="Rbg"></div>
-    <div class="cap" id="cap3" style="left:104px;top:346px"><div class="mask"><div class="ln">A note,</div></div><div class="mask"><div class="ln">plus the</div></div><div class="mask"><div class="ln">proof.</div></div></div>
-    <div class="u2" id="rep" style="left:850px;top:78px">
-      <div class="status"><span class="new"><i id="fresh"></i>New</span><span>#1</span><span>Broken</span></div>
-      <h1>Save does nothing.</h1>
+    <div class="wall" style="left:-2000px;top:-2000px;width:6000px;height:6000px;background:var(--blue)"><svg><defs><pattern id="checks" width="360" height="360" patternUnits="userSpaceOnUse"><path d="M0 0H180V180H0zM180 180H360V360H180z" fill="#164fec"/></pattern></defs><rect id="checkRect" width="100%" height="100%" fill="url(#checks)"/></svg></div>
+    <div class="cap" id="cap3" style="left:96px;top:262px;color:#fff"><div class="mask"><div class="ln">A note,</div></div><div class="mask"><div class="ln">plus the</div></div><div class="mask"><div class="ln">proof.</div></div></div>
+    <div class="card" id="note" style="left:822px;top:56px;width:1000px;height:212px"><i style="background:var(--sun)"></i><i style="background:#fff"></i>
+      <div class="u2" id="rep" style="left:44px;top:32px"><div class="status"><span class="new"><em id="fresh"></em>New</span><span>#1</span><span>Broken</span></div><h1>Save does nothing.</h1></div>
     </div>
-    <div class="u2" style="left:850px;top:276px"><div class="pane" id="saw"><h2>What they saw</h2><div class="pic" id="pic"></div></div></div>
-    <div class="u2" style="left:1362px;top:276px"><div class="pane" id="caught"><h2>What was captured</h2>
+    <div class="card" id="cardSaw" style="left:822px;top:312px;width:486px;height:486px"><i style="background:var(--pink)"></i><div class="u2"><div class="pane" id="saw"><h2>What they saw</h2><div class="pic" id="pic"></div></div></div></div>
+    <div class="card" id="cardCaught" style="left:1336px;top:312px;width:486px"><i style="background:var(--tomato)"></i><div class="u2"><div class="pane" id="caught"><h2>What was captured</h2>
       <div id="part1"><h3>Errors</h3><div class="code" id="err">Failed to save recipe</div></div>
       <div id="part2"><h3>Failed requests</h3><div class="code" id="req"><b>POST /api/recipes 500</b></div></div>
-    </div></div>
+    </div></div></div>
   </div></div>
 
+  <!-- 8 to 12 s: the fix prompt -->
   <div class="full" id="ai"><div id="aiGroup">
     <div class="cap" id="cap4"><div class="mask"><div class="ln">AI writes the fix prompt.</div></div></div>
     <div id="aiTitle">Fix prompt</div>
     <div id="pill"><svg width="53" height="53"></svg>Copy fix prompt</div>
     <div id="pillDone"><svg width="53" height="53"></svg>Copied</div>
-    <div id="well"></div>
-    <div class="line" data-i="0" style="top:486px">On /recipes/new, a visitor said: Save does nothing.</div>
-    <div class="line" data-i="1" style="top:566px">Evidence: <span id="slotE">Failed to save recipe</span> | <span id="slotR">POST /api/recipes 500</span></div>
-    <div class="line" data-i="2" style="top:646px">Inspect the relevant code before changing anything.</div>
-    <div class="line" data-i="3" style="top:726px">Keep the change small and do not touch unrelated files.</div>
-    <div class="full" id="chips"><div class="chip" id="chipE"><span>Failed to save recipe</span></div><div class="chip" id="chipR"><span>POST /api/recipes 500</span></div></div>
+    <div class="bed" id="bed"></div>
+    <div class="row" style="background:var(--pink)"><div class="line">On /recipes/new, a visitor said: Save does nothing.</div></div>
+    <div class="row" style="background:var(--sun)"><div class="line">Evidence: <span id="slotE">Failed to save recipe</span> | <span id="slotR">POST /api/recipes 500</span></div></div>
+    <div class="row" style="background:var(--blue);color:#fff"><div class="line">Inspect the relevant code before changing anything.</div></div>
+    <div class="row" style="background:var(--tomato)"><div class="line">Keep the change small and do not touch unrelated files.</div></div>
+    <div class="full" id="chips"><div class="chip" id="chipE" style="--chip:var(--tomato)"><span>Failed to save recipe</span></div><div class="chip" id="chipR" style="--chip:var(--blue)"><span>POST /api/recipes 500</span></div></div>
     <div id="hint">A suggestion. Check it against the evidence.</div>
   </div></div>
 
-  <div class="full" id="pay">
-    <div class="pay" id="p1"><div>You paste</div></div>
-    <div class="pay" id="p2"><div>the fix<i class="stop" id="stop2"></i></div></div>
-    <div id="names"><div class="mask"><div class="ln">Lovable,</div></div><div class="mask"><div class="ln">Cursor,</div></div><div class="mask"><div class="ln">Bolt,</div></div><div class="mask"><div class="ln">v0</div></div></div>
-    <div class="full" id="card">
-      <svg id="logo" width="1920" height="1080" viewBox="0 0 1920 1080"><g id="logoG" fill="none" stroke="#14140F" stroke-width="8">
-        <circle id="logoDot" cx="18" cy="40" r="6.5" stroke="none"/>
-        <path d="M4 6V58"/><circle cx="18" cy="40" r="14" transform="rotate(180 18 40)"/><path d="M48 22V40A14 14 0 0 0 76 40"/><path d="M76 22V58"/><circle cx="106" cy="40" r="14"/><path d="M120 22V60A12 12 0 0 1 108 72H94"/><path d="M140 6V58"/><circle cx="154" cy="40" r="14" transform="rotate(180 154 40)"/><path d="M184 22V40A14 14 0 0 0 212 40"/><path d="M212 22V58"/><path d="M232 10V42A12 12 0 0 0 244 54H250"/><path d="M222 26H254"/><path d="M262 10V42A12 12 0 0 0 274 54H280"/><path d="M252 26H282"/><circle cx="308" cy="40" r="14" transform="rotate(180 308 40)"/><path d="M338 22V58"/><path d="M338 40A14 14 0 0 1 366 40V58"/>
-      </g></svg>
-      <div id="cta"><div class="mask"><div class="ln"><span id="free">Start free<i id="rule"></i></span> at bugbutton.vercel.app</div></div></div>
+  <!-- 13 to 15 s: the end card. It lies under the payoff, which shrinks into the dot of the logo. -->
+  <div class="full" id="end" style="background:var(--ink)"><svg class="full" id="fold" viewBox="0 0 1920 1080"><circle fill="#1f5eff"/><circle fill="#ff4a26"/><circle fill="#ff8fd2"/><circle fill="#ffd60a"/></svg><svg class="full" id="rows" viewBox="0 0 1920 1080"><g id="rowTop"></g><g id="rowLow"></g></svg><div id="endIn">
+    <svg id="logo" width="1920" height="1080" viewBox="0 0 1920 1080"><g id="logoG" fill="none" stroke="#fff" stroke-width="8">
+      <circle id="logoDot" cx="18" cy="40" r="6.5" stroke="none"/>
+      <path d="M4 6V58"/><circle cx="18" cy="40" r="14" transform="rotate(180 18 40)"/><path d="M48 22V40A14 14 0 0 0 76 40"/><path d="M76 22V58"/><circle cx="106" cy="40" r="14"/><path d="M120 22V60A12 12 0 0 1 108 72H94"/><path d="M140 6V58"/><circle cx="154" cy="40" r="14" transform="rotate(180 154 40)"/><path d="M184 22V40A14 14 0 0 0 212 40"/><path d="M212 22V58"/><path d="M232 10V42A12 12 0 0 0 244 54H250"/><path d="M222 26H254"/><path d="M262 10V42A12 12 0 0 0 274 54H280"/><path d="M252 26H282"/><circle cx="308" cy="40" r="14" transform="rotate(180 308 40)"/><path d="M338 22V58"/><path d="M338 40A14 14 0 0 1 366 40V58"/>
+    </g></svg>
+    <div id="cta"><div class="mask"><div class="ln"><span id="free">Start free<i id="rule"></i></span> at bugbutton.vercel.app</div></div></div>
+  </div></div>
+
+  <!-- 12 to 13 s: the dot bursts, and the payoff is inside it -->
+  <svg class="full" id="burst" viewBox="0 0 1920 1080"><circle fill="#1f5eff"/><circle fill="#ff4a26"/><circle fill="#ff8fd2"/><circle fill="#ffd60a"/></svg>
+  <div class="full" id="pay"><div id="payIn">
+    <div class="wall" style="left:-640px;top:-1060px;width:3200px;height:3200px;background:var(--mint)"><svg id="rings" viewBox="-640 -1060 3200 3200"></svg></div>
+    <div id="payType">
+      <div class="big" id="pay1">You paste</div>
+      <div class="big" id="pay2">the fix<i class="stop" id="stop2"></i></div>
+      <div class="key" style="left:1360px"><i style="top:28px;height:222px;background:#d9ae00"></i><i class="face" style="background:var(--sun)"><svg class="ic" width="128" height="128" viewBox="0 0 24 24" style="stroke-width:2.9"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg></i></div>
+      <div class="key" style="left:1610px"><i style="top:28px;height:222px;background:#c4290a"></i><i class="face" style="background:var(--tomato)">V</i></div>
     </div>
-  </div>
+    <div id="names"><div><div class="mask"><div class="ln" style="color:var(--pink)">Lovable,</div></div><div class="mask"><div class="ln" style="color:var(--sun)">Cursor,</div></div><div class="mask"><div class="ln" style="color:var(--tomato)">Bolt,</div></div><div class="mask"><div class="ln" style="color:#fff">v0</div></div></div></div>
+    <i id="wipe"></i>
+  </div></div>
 
   <svg class="full" id="over" viewBox="0 0 1920 1080">
     <defs>
       <filter id="dotBlur" filterUnits="userSpaceOnUse" x="-700" y="-400" width="1400" height="800" color-interpolation-filters="sRGB"><feGaussianBlur id="dotBlurG" stdDeviation="0 0"/></filter>
       <filter id="typeBlur1" x="-5%" y="-30%" width="110%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>
       <filter id="typeBlur2" x="-5%" y="-30%" width="110%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>
-      <filter id="panBlur" filterUnits="userSpaceOnUse" x="-80" y="-80" width="2080" height="1240" color-interpolation-filters="sRGB"><feGaussianBlur id="panBlurG" stdDeviation="0 0"/></filter>
+      <filter id="panBlur" filterUnits="userSpaceOnUse" x="-500" y="-80" width="2920" height="1240" color-interpolation-filters="sRGB"><feGaussianBlur id="panBlurG" stdDeviation="0 0"/></filter>
     </defs>
+    <circle id="tap" fill="none"/>
     <path id="dotEdge" fill="#121212" fill-rule="evenodd"/>
     <g id="dotPlace"><g id="dotSmear"><g id="dotShape"><path id="dot" fill="#20e7b7" fill-rule="evenodd"/></g></g></g>
   </svg>
@@ -247,12 +297,11 @@ svg { display: block; flex: none; }
 
   <svg id="cursor" width="20" height="30" viewBox="0 0 20 30"><path d="M1 1V23.200L6.300 18.300 9.900 26.600 14 24.800 10.400 16.700H17.600Z" fill="#121212" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></svg>
 </div>
-
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+const all = (selector) => [...document.querySelectorAll(selector)];
 const DURATION = 15;
-const MINT = "#20e7b7";
 
 /* ---------- time and easing, all plain functions of time ---------- */
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -262,6 +311,8 @@ const expoOut = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : (1 - 2 ** (-10 * p)) / (1 - 2 
 const expoIn = (p) => 1 - expoOut(1 - p);
 const inOut = (p) => { const q = clamp(p); return q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2; };
 const glide = (p) => { const q = clamp(p); return q * q * q * (q * (q * 6 - 15) + 10); };
+/** Leaves at full speed and slows down. */
+const burst = (p, power = 3) => 1 - (1 - clamp(p)) ** power;
 /** The product's own curve, cubic-bezier(0.18, 1, 0.32, 1). */
 const soft = (p) => {
   if (p <= 0) return 0;
@@ -283,6 +334,8 @@ const knock = (s, f = 3.6, z = 0.5) => {
   const w = 2 * Math.PI * f, d = w * Math.sqrt(1 - z * z);
   return Math.exp(-z * w * s) * Math.sin(d * s) * 1.9;
 };
+/** The last kick, as the backgrounds feel it. */
+const pulse = (t) => knock(t % 0.5, 3.4, 0.5);
 /** A smooth line through [when, value, slope] points. */
 function through(points, q) {
   let i = 0;
@@ -290,29 +343,29 @@ function through(points, q) {
   const [qa, a, ma] = points[i], [qb, b, mb] = points[i + 1], d = qb - qa, u = clamp((q - qa) / d);
   return (2 * u ** 3 - 3 * u ** 2 + 1) * a + (u ** 3 - 2 * u ** 2 + u) * d * ma + (3 * u ** 2 - 2 * u ** 3) * b + (u ** 3 - u ** 2) * d * mb;
 }
-/** Three pictures make one frame, so a blur of half the gap between them joins them into one streak. */
+/** One frame is several pictures on top of each other. A little blur along the way joins them into one streak. */
 const streak = (speed, most) => clamp(Math.abs(speed) / 360, 0, most);
 const speedOf = (fn, t) => (fn(t + 1 / 480) - fn(t - 1 / 480)) * 240;
 const over = (fn, d) => (s) => fn(s / d);
 const springy = (f, z) => (s) => spring(s, f, z);
 
 /* ---------- layout, measured once the font is in ---------- */
-const PX = 1.6; // the site is drawn at 1.6 times its real size
+const PX = 1.5; // the site is drawn at 1.5 times its real size
 const PAGE = { w: 725, h: 560 }; // and this big, in its own pixels
 const DX = 2400; // the site stands this far to the right of the hook
+const ROW = { x: -200, y: 430, w: 2320, h: 130 }; // one line of the prompt
 const M = {};
 function box(element) {
   const r = element.getBoundingClientRect();
   return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
 }
 function measure() {
-  for (const id of ["stop1", "grip", "save", "tabBody", "tab", "panel", "point", "shot", "send", "tickBox", "fresh", "pill", "pillDone", "slotE", "slotR", "stop2", "vp", "win", "err", "req"]) M[id] = box($(id));
-  M.lines = [...document.querySelectorAll(".line")].map(box);
+  for (const id of ["stop1", "stop2", "grip", "save", "tabBody", "tab", "panel", "point", "shot", "send", "tickBox", "fresh", "pill", "pillDone", "slotE", "slotR", "vp", "win"]) M[id] = box($(id));
+  M.lines = all(".line").map(box);
   M.formH = $("formSide").offsetHeight;
   M.doneH = $("doneSide").offsetHeight;
   M.part1 = $("part1").offsetTop + $("part1").offsetHeight + 20;
   M.part2 = $("part2").offsetTop + $("part2").offsetHeight + 20;
-  M.saw = $("saw").offsetHeight;
   M.send0 = { w: $("lSend").offsetWidth };
   M.copy = { w: $("lCopy").offsetWidth, d: $("lDone").offsetWidth };
 }
@@ -358,10 +411,10 @@ const camA = (t) => camera(t, { cx: 960, cy: 540, w: 1920 }, [
   { at: 1.5, d: 0.5, e: inOut, cx: DX + 960, cy: 540, w: 1920 },
   { at: 2.93, d: 0.46, e: soft, cx: DX + 1640, cy: M.grip.cy + 4, w: 668 },
   { at: 3.97, d: 0.5, e: soft, cx: DX + 960, cy: 540, w: 1945 },
-  { at: 5.5, d: 0.5, e: soft, cx: M.tickBox.cx, cy: tickY() + 42, w: 900 },
+  { at: 5.5, d: 0.5, e: soft, cx: M.tickBox.cx - 60, cy: tickY() + 10, w: 1120 },
 ], (s) => (s < 1.5 ? 1 + 0.02 * s : s < 2 ? lerp(1.03, 1, inOut((s - 1.5) / 0.5)) : 1 + 0.02 * (s - 2)));
 const camR = (t) => camera(t, { cx: 800, cy: 452, w: 1545 }, [
-  { at: 6.47, d: 0.5, e: soft, cx: 960, cy: 540, w: 1930 },
+  { at: 6.4, d: 0.5, e: soft, cx: 960, cy: 540, w: 1930 },
   { at: 7.98, d: 0.4, e: soft, cx: 1300, cy: 900, w: 1060 },
 ], (s) => 1 + 0.02 * (s - 6));
 const cardZoom = (t) => 1 + 0.02 * Math.max(0, t - 13);
@@ -370,8 +423,8 @@ const payZoom = (t) => 1 + 0.03 * Math.max(0, t - 12);
 /* ---------- things that move inside the scenes ---------- */
 const tickY = () => M.vp.y + (560 - 20 - M.doneH) * PX + (M.tickBox.y - M.panel.y) + M.tickBox.h / 2;
 
-/** How far the hook's second line still sits to the right, before and after the dot shoves it. */
-const lineShove = (t) => (M.stop1.w * 1.375) / 2 * (1 - spring(t - 1, 3.4, 0.6)) - 46 * knock(t - 1, 3.4, 0.5);
+/** The dot shoves the line when it lands on it. */
+const lineShove = (t) => -64 * knock(t - 1, 3.2, 0.45);
 
 /** Tab: how much of it is still behind the edge, and how far it is pulled. In the widget's own pixels. */
 const tabHidden = (t) => {
@@ -393,7 +446,7 @@ const pressed = (t) => Math.max(...CLICKS.map((c) => press(t, c)), t > 3.4 && t 
 
 /** The pen: one line on each beat from 18 to 21. */
 const LINE_AT = [8.48, 8.98, 9.48, 9.98];
-const PEN_LEAD = 30; // how far the dot runs ahead of the words
+const PEN_LEAD = 30; // how far the dot runs past the words
 function penAt(t) {
   let i = 0;
   while (i < 3 && t >= LINE_AT[i] + 0.39) i++;
@@ -406,6 +459,8 @@ function penAt(t) {
   const p = since(t, LINE_AT[i], 0.37);
   return { x: start + (line.w + PEN_LEAD + 12) * (1 - (1 - p) ** 1.7), y: line.cy, line: i, p };
 }
+/** When each row of the prompt reaches the dot that swallows it. */
+const EATEN = [11.72, 11.78, 11.84, 11.9];
 
 /* ---------- the mint dot ---------- */
 /** f is how full the shape is: 1 is solid, less is a ring. c is how round its ends are: 1 is a pill or a circle. */
@@ -427,14 +482,14 @@ const at = {
       return { ...land, x: land.x + 210 * (1 - p), y: lerp(-160, land.y, p) };
     }
     const wind = glide((t - 1.36) / 0.13), s = squash(land, t - 1, 0.62);
-    return { ...s, x: s.x + 8 * wind, w: s.w * (1 + 0.28 * wind), h: s.h * (1 - 0.2 * wind), y: s.y + s.h * 0.1 * wind };
+    return { ...s, x: s.x - 10 * wind, w: s.w * (1 + 0.28 * wind), h: s.h * (1 - 0.2 * wind), y: s.y + s.h * 0.1 * wind };
   },
   /** On screen it jumps ahead, the camera catches up with it, and it pulls away again into the edge. */
   flight(t) {
     const q = (t - 1.5) / 0.5, from = at.stop1(1.5), to = at.grip(2);
-    const x = through([[0, from.x, 900], [0.17, from.x + 62, 0], [0.56, 1190, 0], [1, to.x, 2900]], q);
-    const y = lerp(from.y, to.y, glide((q - 0.35) / 0.65));
-    return { ...shape(x, y, lerp(from.h, 46, glide(q * 2))), rush: glide(q / 0.2) };
+    const x = through([[0, from.x, 500], [0.17, from.x + 20, 0], [0.56, 1190, 0], [1, to.x, 2900]], q);
+    const y = lerp(from.y, to.y, glide((q - 0.2) / 0.5));
+    return { ...shape(x, y, lerp(from.h, 60, glide(q * 2))), rush: glide(q / 0.2) };
   },
   grip(t) {
     const hit = Math.max(0, t - 2), wall = M.win.x + M.win.w;
@@ -455,34 +510,29 @@ const at = {
     const c = camR(t), p = put(c, M.fresh.cx, M.fresh.cy), beat = [6.5, 7, 7.5].reduce((n, b) => n + knock(t - b, 3.6, 0.5), 0);
     return shape(p.x, p.y, M.fresh.w * c.z * (1 + 0.3 * beat));
   },
-  pen(t) { const p = penAt(t); return onAI(t, p.x, p.y, 32); },
+  pen(t) { const p = penAt(t); return onAI(t, p.x, p.y, 46); },
   pill(t) {
     const p = spring(t - 11.04, 4.4, 0.8), push = 1 - 0.06 * press(t, 11);
     const w = lerp(M.pill.w, M.pillDone.w, p), right = M.pill.x + M.pill.w;
     return onAI(t, right - w / 2, M.pill.cy, w * push, M.pill.h * push);
   },
-  hang(t) { const q = since(t, 11.5, 0.38); return shape(lerp(M.pill.cx, 1330, q), 330 - 26 * Math.sin(Math.PI * since(t, 11.62, 0.3)), 78); },
-  stop2(t) {
-    const m = M.stop2, z = payZoom(t), up = payUp(t);
-    const land = shape((m.cx - 960) * z + 960, (m.cy + up - 540) * z + 540, m.w * z);
-    if (t < 12) return land;
-    return squash(land, t - 12, 0.6);
-  },
-  logo(t) { const p = logoPoint(t, 18, 40); return shape(p.x, p.y, 13 * LOGO.s * cardZoom(t)); },
+  /** In the middle of the dark, a little bigger with every row it swallows, then one breath in. */
+  full(t) { return shape(960, 540, (74 + EATEN.reduce((n, e) => n + 16 * spring(t - e, 6, 0.5), 0)) * (1 - 0.45 * glide((t - 11.9) / 0.09))); },
+  logo(t) { const v = endView(t); return shape(v.x, v.y, 13 * LOGO.s * v.k); },
 };
-const payUp = (t) => -66 * spring(t - 12.49, 4, 0.8);
-const LOGO = { s: 3.3, x: 960 - 185 * 3.3, y: 334 };
-/** The dot stays where it ended the line, the logo draws around it, and the camera then brings both to the middle. */
-function logoPoint(t, x, y) {
-  const z = cardZoom(t), rest = (px, py) => ({ x: (LOGO.x + px * LOGO.s - 960) * z + 960, y: (LOGO.y + py * LOGO.s - 540) * z + 540 });
-  const p = rest(x, y), dot = rest(18, 40), from = at.stop2(13), away = 1 - inOut((t - 13) / 0.5);
-  return { x: p.x + (from.x - dot.x) * away, y: p.y + (from.y - dot.y) * away };
+const LOGO = { s: 3.9, x: 960 - 185 * 3.9, y: 318 };
+const HOME = { x: LOGO.x + 18 * LOGO.s, y: LOGO.y + 40 * LOGO.s }; // the dot of the logo
+/** The end card seen from so close that its dot fills the frame, then from where it all fits. */
+function endView(t) {
+  const e = burst((t - 12.91) / 0.5), c = cardZoom(t);
+  return { k: 52 ** (1 - e) * c, x: lerp(960, (HOME.x - 960) * c + 960, e), y: lerp(540, (HOME.y - 540) * c + 540, e) };
 }
 
 /** Where the dot is, how big and what shape: every change starts on its beat, from wherever the last one left it. */
 function dotAt(t) {
   if (t < 1.5) return at.stop1(t);
   if (t < 2) return at.flight(t);
+  if (t > 12.5) return at.logo(t);
   let s = at.grip(t);
   const go = (next, start, { x, y = x, size = x, fill = size, bow = 0 }) => {
     const e = t - start;
@@ -502,9 +552,7 @@ function dotAt(t) {
   if (t > 7.99) s = at.fresh(7.99);
   go(at.pen, 7.99, { x: over(inOut, 0.38), y: over(soft, 0.26), size: springy(4, 0.8) });
   go(at.pill, 10.41, { x: over(soft, 0.24), size: springy(4.6, 0.78) });
-  go(at.hang, 11.5, { x: over(soft, 0.34), size: over(soft, 0.2) });
-  go(at.stop2, 11.86, { x: (e) => since(e, 0, 0.14) ** 1.8, size: () => 1 });
-  go(at.logo, 13, { x: () => 1, size: springy(4.4, 0.8) });
+  go(at.full, 11.49, { x: over(soft, 0.3), size: over(soft, 0.22) });
   return s;
 }
 
@@ -532,8 +580,13 @@ function pointerAt(t) {
 }
 
 /* ---------- drawing ---------- */
-const show = (element, on) => { element.style.visibility = on ? "visible" : "hidden"; };
+/** Hides one thing. Shown, it still goes when the thing it is in goes. */
+const show = (element, on) => { element.style.visibility = on ? "" : "hidden"; };
+/** Takes a whole scene in or out, with everything in it. */
+const stage = (element, on) => { element.style.display = on ? "" : "none"; };
+/** A line of type in its mask: 0 is below it, 1 is in place, 2 has left at the top. */
 const rise = (element, p) => { element.style.transform = `translateY(${(1 - p) * 128}%)`; };
+const circle = (x, y, r) => `circle(${Math.max(0, r).toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;
 /** A rounded rectangle around 0,0 as an SVG path. */
 function roundRect(w, h, r) {
   const x = w / 2, y = h / 2, c = clamp(r, 0, Math.min(x, y)), n = (v) => v.toFixed(3), arc = (ax, ay) => `A${n(c)} ${n(c)} 0 0 1 ${n(ax)} ${n(ay)}`;
@@ -544,45 +597,101 @@ function outline(s) {
   const edge = (s.f * Math.min(s.w, s.h)) / 2;
   return roundRect(s.w, s.h, cornerOf(s)) + (s.f < 0.995 ? roundRect(s.w - 2 * edge, s.h - 2 * edge, cornerOf(s) - edge) : "");
 }
-/** Moves an element up or down, blurred along the way by how fast it goes. */
-function slide(element, filter, t, y, x = 0) {
-  const blur = streak(speedOf(y, t), 36);
-  $(filter).firstElementChild.setAttribute("stdDeviation", `0 ${blur.toFixed(2)}`);
-  element.style.filter = blur > 1.5 ? `url(#${filter})` : "none";
-  element.style.transform = `translate(${x}px,${y(t)}px)`;
+/** Moves an element along x(t) and y(t), blurred along the way by how fast it goes. */
+function fly(element, filter, t, x, y, more = "") {
+  const bx = streak(speedOf(x, t), 36), by = streak(speedOf(y, t), 36);
+  $(filter).firstElementChild.setAttribute("stdDeviation", `${bx.toFixed(2)} ${by.toFixed(2)}`);
+  element.style.filter = Math.max(bx, by) > 1.5 ? `url(#${filter})` : "none";
+  element.style.transform = `translate(${x(t)}px,${y(t)}px) ${more}`;
+}
+const still = () => 0;
+
+/** Rings of two colors that run out from one point. `bands` are the circles, the largest first. */
+function ripple(bands, x, y, gap, run) {
+  const shift = run % (2 * gap);
+  bands.forEach((c, i) => { c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", Math.max(0, (bands.length - 3 - i) * gap + shift)); });
+}
+
+/** 0 to 1.5 s: the frame breaks, and under it nobody has noticed. */
+function drawHook(t) {
+  const breaking = t < 0.96;
+  for (const [id, way] of [["up", -1], ["down", 1]]) {
+    const half = $(id);
+    show(half, breaking && (way < 0 || t > 0.25));
+    if (!breaking) continue;
+    half.firstElementChild.style.clipPath = t > 0.25 ? CUT[id] : "none";
+    const crack = (s) => spring(s - 0.25, 6, 0.5), part = (s) => burst((s - 0.478) / 0.4);
+    fly(half, way < 0 ? "typeBlur1" : "typeBlur2", t, still, (s) => way * (24 * crack(s) + 1360 * part(s)), `translateX(${way * (26 * crack(t) + 130 * part(t))}px)`);
+    half.firstElementChild.style.transform = `rotate(${way * (0.7 * crack(t) + 9 * part(t))}deg)`;
+    half.querySelector(".big").style.transform = `scale(${lerp(1.2, 1, expoOut((t + 0.08) / 0.42))})`;
+    half.querySelector(".rays").style.transform = `rotate(${8 * t}deg) scale(${1 + 0.05 * pulse(t)})`;
+  }
+  ripple(RIPPLES, M.stop1.cx, M.stop1.cy, 250, 120 + 110 * t + 190 * spring(t - 1, 3, 0.7));
+  const ring = since(t, 1, 0.5);
+  SHOCK.setAttribute("r", 60 + 1500 * burst(ring)); SHOCK.setAttribute("stroke-width", 150 * (1 - ring) ** 1.3); show(SHOCK, ring > 0 && ring < 1);
+  show($("hush"), t > 0.47);
+  $("hush").style.transform = `scale(${lerp(1.5, 1, spring(t - 0.45, 3.9, 0.8))})`;
+  $("hush1").style.transform = `translateX(${0.4 * lineShove(t - 0.02)}px)`;
+  $("hush2").style.transform = `translateX(${lineShove(t)}px)`;
+  // The two o's look left and right, then at the dot, and follow it out
+  let lx = 0, ly = 0;
+  for (const [when, x, y] of [[0.61, -1, 0.1], [0.84, 1, -0.5], [0.98, 0.72, 0.8], [1.5, 1, 0.1]]) { const p = soft((t - when) / 0.14); lx = lerp(lx, x, p); ly = lerp(ly, y, p); }
+  const shut = Math.max(0, 1 - Math.abs(t - 0.85) / 0.055), wide = 1 + 0.22 * spring(t - 1, 4, 0.5);
+  for (const eye of all(".eye")) {
+    eye.style.transform = `scaleY(${1 - 0.86 * shut})`;
+    eye.lastElementChild.style.transform = `translate(${lx * 0.085}em,${ly * 0.085}em) scale(${wide})`;
+  }
 }
 
 function drawA(t) {
   const on = t < 6.5;
-  show($("lensA"), on);
+  stage($("lensA"), on);
   if (!on) return;
   const c = camA(t);
   $("A").style.transform = lay(c);
-  const blur = streak(speedOf((s) => camA(s).cx, t) * c.z, 40);
+  // The whip pan smears as far as it moves in one frame. Letters that stay readable at that speed only flicker.
+  const pan = Math.abs(speedOf((s) => camA(s).cx, t)) * c.z, blur = t < 2.1 ? Math.min(pan / 70, 160) : streak(pan, 40);
   $("panBlurG").setAttribute("stdDeviation", `${blur.toFixed(2)} 0`);
   $("lensA").style.filter = blur > 0.8 ? "url(#panBlur)" : "none";
+  if (t < 2.02) drawHook(t);
+  else for (const id of ["up", "down", "hush"]) show($(id), false);
 
-  // Hook
-  const hook = t < 2.02;
-  show($("h1"), hook); show($("h2"), hook); show($("h2mask"), hook);
-  if (hook) {
-    const up = spring(t - 0.46, 4.2, 0.82), enter = expoOut((t + 0.1) / 0.42);
-    const crack = spring(t - 0.25, 6, 0.55);
-    const big = lerp(2.3, 1, up) * lerp(1.16, 1, enter);
-    $("h1").style.transform = `translate(${lerp(-18, -7, up) * crack}px,${lerp(92, 0, up) + 6 * knock(t - 1, 4, 0.5)}px) scale(${big})`;
-    show(document.querySelector(".brk .down"), crack > 0);
-    document.querySelector(".brk .up").style.clipPath = crack > 0 ? "" : "none";
-    document.querySelector(".brk .up").style.transform = `translate(${-5 * crack}px,${-4 * crack}px) rotate(${-0.7 * crack}deg)`;
-    document.querySelector(".brk .down").style.transform = `translate(${15 * crack}px,${9 * crack}px) rotate(${1.5 * crack}deg)`;
-    slide($("h2"), "typeBlur1", t, (s) => (1 - soft((s - 0.49) / 0.4)) * 290, lineShove(t));
+  // The wall behind the site: yellow, until the pulled tab lets the pink out
+  $("codeLines").setAttribute("transform", `translate(${-70 * (t - 2) - 10 * pulse(t)} 0)`);
+  for (const [id, start] of [["flood1", 3.95], ["flood2", 4.0]]) {
+    const r = 2700 * burst((t - start) / 0.46, 2);
+    show($(id), r > 0);
+    $(id).style.clipPath = circle(M.grip.cx - DX, M.grip.cy + 400, r);
   }
+  $("spots").setAttribute("patternTransform", `translate(${40 * (t - 4)} ${-40 * (t - 4)}) scale(${1 + 0.02 * pulse(t)})`);
   show($("cap1"), t < 3.6); show($("cap2"), t >= 3.6);
+  $("cap1").style.transform = `translateX(${-18 * knock(t - 2, 4, 0.5)}px)`;
+  all("#cap2 .ln").forEach((ln, i) => rise(ln, soft((t - 4.04 - i * 0.07) / 0.36)));
+
+  // The visitor's words, big enough to read, until they are sent
+  const words = "Save does nothing.", count = Math.round(words.length * since(t, 4.12, 0.34)), sent = glide((t - 5.44) / 0.18);
+  if ($("bubble").textContent.length !== count) $("bubble").textContent = words.slice(0, count);
+  show($("bubble"), count > 0 && sent < 1);
+  $("bubble").style.transform = `translate(${(M.send.cx - 2540) * sent}px,${(M.send.cy - 870) * sent}px) scale(${lerp(0.4, 1, spring(t - 4.13, 4, 0.7)) * lerp(1, 0.1, sent)})`;
+
+  // The line of code: the dot lays it down, the site swallows it
+  const tape = t > 1.6 && t < 2.56;
+  show($("tape"), tape);
+  if (tape) {
+    const dot = dotAt(t), end = t < 2 ? (dot.x - 960) / c.z + c.cx : M.win.x + M.win.w + bump(t), y = t < 2 ? (dot.y - 540) / c.z + c.cy : M.grip.cy;
+    $("tape").style.width = `${Math.max(0, end - 2000)}px`;
+    $("tape").style.top = `${y - 39}px`;
+    $("tape").firstElementChild.style.transform = `translateX(${2300 * expoIn((t - 2.25) / 0.25)}px)`;
+  }
 
   // Recipe box
-  $("win").style.transform = $("winEdge").style.transform = `translateX(${bump(t)}px)`;
+  const lift = 24 * spring(t - 2, 3.4, 0.5);
+  $("win").style.transform = `translateX(${bump(t)}px)`;
+  $("winBlock").style.transform = `translate(${bump(t) + lift}px,${lift}px)`;
+  $("winBlock").style.background = t < 4.06 ? "var(--blue)" : "var(--tomato)";
   const push = Math.max(press(t, 2.5), press(t, 2.75), press(t, 5));
   $("save").style.transform = `scale(${1 - 0.06 * push})`;
-  $("save").style.background = push > 0.4 ? "#3b3b39" : "#5d5d5a";
+  $("save").style.background = push > 0.4 ? "#bf2a0c" : "var(--tomato)";
 
   // Tab: a black shape with the label in it. On beat 9 it grows into the panel.
   const inset = (top, right, bottom, left, r) => `inset(${[top, right, bottom, left].map((v) => `${v.toFixed(3)}px`).join(" ")} round ${r}px)`;
@@ -600,15 +709,14 @@ function drawA(t) {
   const open = t > 4;
   show($("panelLift"), open);
   if (open) {
-    const sent = panelSent(t), white = soft((t - 4) / 0.36), middle = 336 - panelTop;
+    const done = panelSent(t), white = soft((t - 4) / 0.36), middle = 336 - panelTop;
     $("panel").style.transform = `translateX(${panelAway(t)}px)`;
-    $("panel").style.clipPath = inset(lerp(middle, 0, white) + sent * (M.formH - M.doneH), lerp(-20, 0, white), lerp(M.formH - middle, 0, white), lerp(tabLeft(t) - panelLeft, 0, white), 24 * white);
-    $("formSide").style.transform = `translateY(${-sent * 120}px)`;
-    $("doneSide").style.transform = `translateY(${M.formH - M.doneH + (1 - sent) * 300}px)`;
+    $("panel").style.clipPath = inset(lerp(middle, 0, white) + done * (M.formH - M.doneH), lerp(-20, 0, white), lerp(M.formH - middle, 0, white), lerp(tabLeft(t) - panelLeft, 0, white), 24 * white);
+    $("formSide").style.transform = `translateY(${-done * 120}px)`;
+    $("doneSide").style.transform = `translateY(${M.formH - M.doneH + (1 - done) * 300}px)`;
     show($("formSide"), t < 5.66); show($("doneSide"), t >= 5.6);
-    $("formSide").style.clipPath = t > 5.55 ? `inset(0 0 ${clamp(sent * 1.6) * 100}% 0)` : "none";
-    const text = "Save does nothing.", count = Math.round(text.length * since(t, 4.12, 0.34));
-    if ($("typed").textContent.length !== count) $("typed").textContent = text.slice(0, count);
+    $("formSide").style.clipPath = t > 5.55 ? `inset(0 0 ${clamp(done * 1.6) * 100}% 0)` : "none";
+    if ($("typed").textContent.length !== count) $("typed").textContent = words.slice(0, count);
     show($("caret"), t < 4.55);
     $("point").style.transform = `scale(${1 - 0.04 * press(t, 4.5)})`;
     $("pointOn").style.clipPath = `inset(0 ${100 - 100 * soft((t - 5.08) / 0.2)}% 0 0)`;
@@ -620,64 +728,81 @@ function drawA(t) {
   if (flying) {
     const x = (M.shot.x - M.vp.x) / PX + panelAway(t), y = (M.shot.y - M.vp.y) / PX;
     crop($("snap"), lerp(PAGE.w, 112, drop), lerp(PAGE.h, 94, drop), x * drop, y * drop, 15 * drop);
-    const lift = 1 - clamp((drop - 0.6) / 0.4);
-    $("snap").style.boxShadow = `0 0 0 ${5 * lift}px #fff, 0 ${16 * lift}px ${34 * lift}px rgb(0 0 0 / ${30 * lift}%)`;
+    const edge = 1 - clamp((drop - 0.6) / 0.4);
+    $("snap").style.boxShadow = `0 0 0 ${8 * edge}px var(--sun)`;
   }
 }
 
+/** 6 to 8 s: the proof. Every card lands on its beat, then its block of color slides out from under it. */
 function drawR(t) {
-  const on = t > 5.97 && t < 8.6;
-  show($("Rclip"), on);
+  const on = t > 5.88 && t < 8.6, c = at.tick(Math.min(t, 6.4));
+  for (const [id, start, last] of [["run1", 5.9, 6.4], ["run2", 5.935, 6.4], ["Rclip", 5.97, 8.6]]) {
+    stage($(id), t > start && t < last);
+    const p = (t - start) / 0.34;
+    $(id).style.clipPath = p < 1 ? circle(c.x, c.y, lerp(c.w * 0.5, 2300, inOut(0.14 + p * 0.86))) : "none";
+  }
   if (!on) return;
   $("R").style.transform = lay(camR(t));
-  const c = at.tick(t), open = (t - 5.98) / 0.36;
-  $("Rclip").style.clipPath = open < 1 ? `circle(${lerp(c.w * 0.5, 2300, inOut(0.16 + open * 0.84))}px at ${c.x}px ${c.y}px)` : "none";
-  const lines = document.querySelectorAll("#cap3 .ln");
-  rise(lines[0], soft((t - 6.02) / 0.4)); rise(lines[1], soft((t - 6.48) / 0.4)); rise(lines[2], soft((t - 6.54) / 0.4));
-  const one = spring(t - 6.49, 3.6, 0.8), two = spring(t - 6.99, 3.8, 0.8), three = spring(t - 7.49, 3.8, 0.8);
-  show($("saw"), one > 0.01); show($("caught"), two > 0.01);
-  $("saw").style.height = `${Math.max(0, M.saw * one)}px`;
-  $("pic").style.transform = `translateY(${(1 - one) * 40}px)`;
-  $("caught").style.height = `${Math.max(0, M.part1 * two + (M.part2 - M.part1) * three)}px`;
-  $("err").style.transform = `translateX(${(1 - two) * 60}px)`;
-  $("req").style.transform = `translateX(${(1 - three) * 60}px)`;
+  $("checks").setAttribute("patternTransform", `translate(${60 * (t - 6)} ${60 * (t - 6)}) scale(${1 + 0.012 * pulse(t)})`);
+  const lines = all("#cap3 .ln");
+  rise(lines[0], soft((t - 6.02) / 0.4)); rise(lines[1], soft((t - 6.46) / 0.4)); rise(lines[2], soft((t - 6.54) / 0.4));
+  const one = (s) => spring(s - 6.35, 3.3, 0.72), two = (s) => spring(s - 6.85, 3.3, 0.72), three = spring(t - 7.48, 3.8, 0.8);
+  const block = (card, start) => { const d = 20 * spring(t - start, 3.6, 0.6); card.firstElementChild.style.transform = `translate(${d}px,${d}px)`; };
+  block($("note"), 6.14); block($("cardSaw"), 6.52); block($("cardCaught"), 7.02);
+  show($("cardSaw"), t > 6.35); show($("cardCaught"), t > 6.85);
+  fly($("cardSaw"), "typeBlur1", t, still, (s) => (1 - one(s)) * 900, `rotate(${lerp(14, -1.6, one(t))}deg)`);
+  fly($("cardCaught"), "typeBlur2", t, (s) => (1 - two(s)) * 900, still, `rotate(${lerp(-12, 1.2, two(t))}deg)`);
+  const height = M.part1 + (M.part2 - M.part1) * three;
+  $("caught").style.height = `${height}px`; $("cardCaught").style.height = `${2 * height}px`;
+  for (const [id, hot, p] of [["err", 7.02, two(t)], ["req", 7.5, three]]) {
+    const heat = t < hot ? 1 : 1 - glide((t - hot - 0.2) / 0.2);
+    $(id).style.transform = `translateX(${(1 - p) * 80}px)`;
+    $(id).style.background = `color-mix(in srgb, var(--tomato) ${100 * heat}%, rgb(17 17 17 / 6%))`;
+    $(id).style.color = heat > 0.5 ? "#fff" : "var(--ink)";
+  }
 }
 
 const AI_BOX = { x: 850, y: 832, w: 998, h: 700, r: 44 };
 /** The black panel: its cut-out in the frame, and how its contents are scaled while it opens. */
 function aiView(t) {
   const c = camR(t), p = put(c, AI_BOX.x, AI_BOX.y + 280 * (1 - spring(t - 7.74, 4, 0.82)));
-  const grow = expoOut((t - 7.97) / 0.4), small = 34 / 52, slow = 1 + 0.012 * Math.max(0, t - 8.3);
+  const grow = expoOut((t - 7.97) / 0.4), small = 34 / 56, slow = 1 + 0.012 * Math.max(0, t - 8.3);
   const s = lerp(small, 1, grow) * slow;
   return {
     s, grow, r: AI_BOX.r * c.z,
     x: lerp(p.x + 40 - 112 * small, 0, grow) * slow + 960 * (1 - slow),
-    y: lerp(p.y + 34 - 300 * small, 0, grow) * slow + 540 * (1 - slow),
+    y: lerp(p.y + 34 - 284 * small, 0, grow) * slow + 540 * (1 - slow),
     edge: [lerp(p.y, -80, grow), lerp(1920 - p.x - AI_BOX.w * c.z, -80, grow), lerp(1080 - p.y - AI_BOX.h * c.z, -80, grow), lerp(p.x, -80, grow)],
   };
 }
 const onAI = (t, x, y, w, h = w) => { const v = aiView(t); return shape(x * v.s + v.x, y * v.s + v.y, w * v.s, h * v.s); };
+/** 8 to 12 s: the dot writes one row of color on each beat, then swallows all four. */
 function drawAI(t) {
-  const on = t > 7.7 && t < 12.1;
-  show($("ai"), on);
+  const on = t > 7.7 && t < 12.12;
+  stage($("ai"), on);
   if (!on) return;
-  const v = aiView(t);
+  const v = aiView(t), gone = expoIn((t - 11.49) / 0.16);
   $("ai").style.clipPath = v.grow < 1 ? `inset(${v.edge.map((e) => `${e}px`).join(" ")} round ${v.r}px)` : "none";
   $("aiGroup").style.transform = `matrix(${v.s},0,0,${v.s},${v.x},${v.y})`;
+  rise(all("#cap4 .ln")[0], soft((t - 8.04) / 0.42) + gone);
+  $("aiTitle").style.clipPath = `inset(0 0 0 ${100 * gone}%)`;
+  const hint = soft((t - 10.08) / 0.36);
+  show($("hint"), hint > 0 && gone < 1);
+  $("hint").style.clipPath = `inset(0 ${100 - 100 * hint}% 0 ${100 * gone}%)`;
 
-  rise(document.querySelector("#cap4 .ln"), soft((t - 8.06) / 0.42));
+  $("bed").style.clipPath = `inset(${100 * gone}% 0 ${100 - 100 * soft((t - 8.1) / 0.4)}% 0)`;
   const pen = penAt(t);
-  const rows = [0, 1, 2, 3].reduce((n, i) => n + spring(t - (i ? LINE_AT[i] - 0.05 : 8.1), 4.4, 0.82), 0);
-  const height = 92 + 80 * Math.max(0, rows);
-  show($("well"), t > 8.1);
-  $("well").style.clipPath = `inset(0 0 ${412 - Math.min(412, height)}px 0 round 46px)`;
-  $("hint").style.transform = `translateY(${Math.min(0, height - 412)}px)`;
-  show($("hint"), t > 8.3);
-  $("hint").style.clipPath = `inset(0 ${100 - 100 * soft((t - 8.3) / 0.4)}% 0 0)`;
-  document.querySelectorAll(".line").forEach((line, i) => {
-    const m = M.lines[i], done = i < pen.line || t > LINE_AT[3] + 0.39;
-    const cut = done ? -20 : i > pen.line || pen.p <= 0 ? m.w + 20 : m.w - (pen.x - PEN_LEAD - m.x);
-    line.style.clipPath = `inset(0 ${cut}px 0 -20px)`;
+  ROWS.forEach((row, i) => {
+    const m = M.lines[i], begun = i < pen.line || (i === pen.line && pen.p > 0), eaten = since(t, EATEN[i] - 0.23, 0.23);
+    show(row, begun && eaten < 1);
+    if (!begun || eaten >= 1) return;
+    const wet = i === pen.line && t < LINE_AT[i] + 0.37 ? pen.x : lerp(m.x + m.w + PEN_LEAD + 12, ROW.x + ROW.w, soft((t - LINE_AT[i] - 0.37) / 0.2));
+    const thin = glide(eaten / 0.8), fall = glide((eaten - 0.2) / 0.8), y = ROW.y + i * ROW.h;
+    const w = lerp(ROW.w, 84, thin), h = lerp(ROW.h, 84, fall), x = 960 - w / 2, top = lerp(y, 540 - h / 2, fall);
+    Object.assign(row.style, { left: `${x}px`, top: `${top}px`, width: `${w}px`, height: `${h + 1}px`, borderRadius: `${42 * thin}px`, clipPath: eaten > 0 ? "none" : `inset(0 ${ROW.x + ROW.w - wet}px 0 0)` });
+    row.style.transform = `translateX(${26 * knock(t - 11.01 - i * 0.02, 4, 0.5)}px)`;
+    row.firstElementChild.style.left = `${104 - x}px`;
+    show(row.firstElementChild, thin < 0.5);
   });
 
   // The error and the failed request fly in along their line and become part of it
@@ -686,65 +811,85 @@ function drawAI(t) {
   if (chips) {
     for (const [id, slot, dx, dy, turn, late] of [["chipE", M.slotE, 1700, 330, 9, 0], ["chipR", M.slotR, 1300, 230, -7, 0.04]]) {
       const x = soft((t - 8.8 - late) / 0.34), y = soft((t - 8.76 - late) / 0.26);
-      $(id).style.transform = `translate(${slot.x + dx * (1 - x)}px,${slot.y + slot.h / 2 - 40 + dy * (1 - y)}px) rotate(${turn * (1 - y)}deg) scale(${lerp(1.5, 1, x)})`;
+      $(id).style.transform = `translate(${slot.x + dx * (1 - x)}px,${slot.y + slot.h / 2 - 65 + dy * (1 - y)}px) rotate(${turn * (1 - y)}deg) scale(${lerp(1.5, 1, x)})`;
     }
-    $("chips").style.clipPath = `inset(-400px -400px -400px ${pen.line === 1 && pen.p > 0 ? pen.x + 14 : 0}px)`;
+    $("chips").style.clipPath = `inset(-400px -400px -400px ${pen.line === 1 && pen.p > 0 ? pen.x : 0}px)`;
   }
 }
 
+/** 12 to 13 s: the dot bursts into every color it has eaten, and the last one is its own.
+ *  Every flood in this film runs from dark to light or from light to dark, so it counts as one change of light.
+ *  Mixed up, they flash more than three times a second, which can harm people with photosensitive epilepsy (WCAG 2.3.1). */
+const BLAST = [11.885, 11.91, 11.935, 11.96, 11.985];
+const blast = (t, start) => 34 + 1270 * burst((t - start) / 0.21, 2);
 function drawPay(t) {
-  const on = t > 11.5;
-  show($("pay"), on);
+  const on = t > BLAST[4] && t < 13.24, early = t > BLAST[0] && t < 12.3;
+  stage($("burst"), early);
+  if (early) BURST.forEach((c, i) => { c.setAttribute("cx", 960); c.setAttribute("cy", 540); c.setAttribute("r", t > BLAST[i] ? blast(t, BLAST[i]) : 0); });
+  stage($("pay"), on);
   if (!on) return;
-  const open = (t - 11.5) / 0.34;
-  const o = dotAt(t);
-  $("pay").style.clipPath = open < 1 ? `circle(${2300 * inOut(open * 0.92 + 0.08)}px at ${o.x}px ${o.y}px)` : "none";
+  const out = endView(t), q = out.k / 52;
+  $("pay").style.clipPath = t < 12.3 ? circle(960, 540, blast(t, BLAST[4])) : t < 12.91 ? "none" : circle(out.x, out.y, 6.5 * LOGO.s * out.k);
+  $("payIn").style.transform = t < 12.91 ? "none" : `matrix(${q},0,0,${q},${out.x - 960 * q},${out.y - 540 * q})`;
+  ripple(RINGS, 960, 540, 210, 420 * (t - 12) + 60 * spring(t - 12.5, 3, 0.7));
+  const size = lerp(0.3, 1, spring(t - 11.975, 3.1, 0.7)) * payZoom(t), up = -66 * spring(t - 12.49, 4, 0.8);
+  $("payType").style.transform = `scale(${size}) translateY(${up}px)`;
+  const held = 1 - spring(t - 12.13, 5, 0.45);
+  for (const face of all(".key .face")) face.style.transform = `translateY(${24 * held}px)`;
+  $("names").style.transform = `translateY(${(1 - spring(t - 12.41, 3.9, 0.82)) * 240}px)`;
+  all("#names .ln").forEach((ln, i) => rise(ln, soft((t - 12.42 - i * 0.05) / 0.26)));
+  // The period swells until the type is gone, and all that is left is the dot
+  const wipe = clamp((t - 12.78) / 0.13) ** 2.2;
+  show($("wipe"), wipe > 0);
+  $("wipe").style.transform = `translate(${960 + size * (M.stop2.cx - 960)}px,${540 + size * (M.stop2.cy + up - 540)}px) scale(${wipe})`;
+}
 
-  const z = payZoom(t), up = payUp(t), big = t > 11.94 && t < 13.3;
-  for (const [id, late] of [["p1", 0], ["p2", 0.02]]) {
-    const line = $(id), enter = (s) => expoOut((s - 11.955 - late) / 0.26);
-    show(line, big);
-    if (!big) continue;
-    line.style.transformOrigin = `1160px ${540 - line.offsetTop}px`;
-    line.style.transform = `scale(${z * lerp(1.1, 1, enter(t))}) translateY(${up}px)`;
-    slide(line.firstElementChild, id === "p1" ? "typeBlur1" : "typeBlur2", t, (s) => (1 - enter(s)) * 440 - expoIn((s - 12.86 - late / 2) / 0.17) * 460);
+/** 13 to 15 s: the logo draws itself around the dot, and the film passes by as tiles. */
+function drawEnd(t) {
+  stage($("end"), t > 12.86);
+  if (t <= 12.86) return;
+  const v = endView(t);
+  $("endIn").style.transform = `matrix(${v.k},0,0,${v.k},${v.x - HOME.x * v.k},${v.y - HOME.y * v.k})`;
+  const size = 6.5 * LOGO.s * v.k, loose = Math.log(v.k / cardZoom(t)) / Math.log(52); // 1 inside the dot, 0 when all of the card is in view
+  FOLD.forEach((c, i) => { c.setAttribute("cx", v.x); c.setAttribute("cy", v.y); c.setAttribute("r", size * (1 + (4 - i) * 1.5 * Math.max(0, loose * 1.06 - 0.06) ** 0.55) - 1); });
+  stage($("fold"), t < 13.4);
+  const near = v.k < 9, steps = [13.5, 14, 14.5].reduce((n, b) => n + spring(t - b + 0.05, 3.4, 0.78), 0);
+  // The rows open from the edges, tile by tile, starting above and below the dot. They move one tile on each beat.
+  const c = cardZoom(t);
+  $("rows").style.transform = `matrix(${c},0,0,${c},${960 * (1 - c)},${540 * (1 - c)})`;
+  for (const [id, x] of [["rowTop", -TILE * steps], ["rowLow", TILE * (steps - 3)]]) $(id).setAttribute("transform", `translate(${x.toFixed(2)} ${id === "rowTop" ? 0 : 1080 - TILE})`);
+  for (const { tile, top, wait } of TILES) {
+    const p = soft((t - 13.04 - wait) / 0.24), h = TILE * p, slide = 60 * (1 - p);
+    show(tile, p > 0);
+    tile.setAttribute("height", h.toFixed(2)); tile.setAttribute("y", (top ? 0 : TILE - h).toFixed(2));
+    tile.setAttribute("viewBox", `0 ${(top ? slide : TILE - h - slide).toFixed(2)} ${TILE + 0.5} ${h.toFixed(2)}`);
   }
-  document.querySelectorAll("#names .ln").forEach((ln, i) => {
-    show(ln, t > 12.4 && t < 13.2);
-    ln.style.transform = `translateY(${(1 - soft((t - 12.48 - i * 0.05) / 0.34)) * 130 + expoIn((t - 12.86) / 0.17) * 130}%)`;
-  });
-
-  show($("card"), t > 13);
-  if (t <= 13) return;
-  const c = cardZoom(t), g = LOGO.s * c, p = logoPoint(t, 0, 0);
-  $("logoG").setAttribute("transform", `matrix(${g} 0 0 ${g} ${p.x} ${p.y})`);
-  const blur = Math.max(0, streak(speedOf((s) => logoPoint(s, 0, 0).x, t), 18) - 2); // the same as the dot's
-  $("panBlurG").setAttribute("stdDeviation", `${blur.toFixed(2)} 0`);
-  $("logo").style.filter = blur > 0.7 ? "url(#panBlur)" : "none";
   STROKES.forEach((stroke, i) => {
-    const d = 1 - (1 - since(t, 13.02 + i * 0.018, 0.28)) ** 3;
-    show(stroke, d > 0.002);
+    const d = burst((t - 13.0 - i * 0.018) / 0.28);
+    show(stroke, near && d > 0.002);
     stroke.setAttribute("stroke-dasharray", d < 1 ? `${d} 2` : "none");
   });
-  $("cta").style.transformOrigin = `960px ${540 - 660}px`;
-  $("cta").style.transform = `scale(${c})`;
-  rise(document.querySelector("#cta .ln"), soft((t - 13.47) / 0.42));
+  const lid = 1 - 0.9 * Math.max(0, 1 - Math.abs(t - 14.76) / 0.07);
+  for (const eyes of all(".blink")) eyes.setAttribute("transform", `translate(0 ${120 * (1 - lid)}) scale(1 ${lid})`);
+  rise(all("#cta .ln")[0], soft((t - 13.46) / 0.42));
   $("rule").style.transform = `scaleX(${soft((t - 13.98) / 0.42)})`;
 }
 
 /** The dot's speed around t, measured on this side of a hit, so the blur stops dead with the dot. */
 function dotSpeed(t) {
-  const HITS = [1, 2, 12], sameSide = (u) => HITS.reduce((v, hit) => (t < hit && v >= hit ? hit - 1e-4 : t >= hit && v < hit ? hit : v), u);
+  const HITS = [1, 2], sameSide = (u) => HITS.reduce((v, hit) => (t < hit && v >= hit ? hit - 1e-4 : t >= hit && v < hit ? hit : v), u);
   const from = sameSide(t - 1 / 480), to = sameSide(t + 1 / 480), a = dotAt(from), b = dotAt(to);
   return { vx: (b.x - a.x) / (to - from), vy: (b.y - a.y) / (to - from) };
 }
 function drawDot(t) {
-  const s = dotAt(t), { vx, vy } = dotSpeed(t);
+  const s = dotAt(t), hidden = t > BLAST[4] && t < 13.2; // the frame is inside the dot
+  const { vx, vy } = hidden ? { vx: 0, vy: 0 } : dotSpeed(t);
+  show($("dotPlace"), !hidden);
   let speed = Math.hypot(vx, vy), angle = (Math.atan2(vy, vx) * 180) / Math.PI;
   if (s.rush) { speed = 6200 * s.rush; angle = 0; }
-  const writing = t > 8.35 && t < 10.4, loose = t < 2 || (t > 5.98 && t < 6.35) || (t > 7.99 && t < 8.4) || (t > 11.84 && t < 12);
+  const writing = t > 8.35 && t < 10.4, loose = t < 2 || (t > 5.98 && t < 6.35) || (t > 7.99 && t < 8.4) || (t > 11.5 && t < 11.8);
   const pull = loose ? clamp((speed - 900) / 70 / s.w, 0, 1.5) : 0; // a free dot stretches along its way
-  const smear = Math.max(0, streak(speed, writing ? 7 : 18) - 2);
+  const smear = t > 12 ? 0 : Math.max(0, streak(speed, writing ? 7 : 18) - 2);
   $("dotPlace").setAttribute("transform", `translate(${s.x.toFixed(3)} ${s.y.toFixed(3)}) rotate(${angle.toFixed(3)})`);
   $("dotBlurG").setAttribute("stdDeviation", `${smear.toFixed(2)} 0`);
   if (smear > 0.7) $("dotSmear").setAttribute("filter", "url(#dotBlur)"); else $("dotSmear").removeAttribute("filter");
@@ -783,16 +928,83 @@ function drawDot(t) {
 function drawPointer(t) {
   const on = (t > 1.98 && t < 6.05) || (t > 10.1 && t < 11.62);
   show($("cursor"), on);
+  const last = CLICKS.findLast((c) => c <= t) ?? -9, ring = since(t, last, 0.24);
+  show($("tap"), on && ring > 0 && ring < 1);
   if (!on) return;
-  const p = pointerAt(t), close = t < 6 ? clamp((camA(t).z - 1) / 2) : 0;
-  const k = (2.5 + 0.9 * close + (t > 9 ? 0.5 : 0)) * (1 - 0.17 * pressed(t));
+  const p = pointerAt(t), close = t < 6 ? clamp((camA(t).z - 1) / 2) : 0, hit = pointerAt(Math.max(last, 2)), from = camA(last), now = camA(t);
+  const spot = last < 7 && last > 0 ? put(now, (hit.x - 960) / from.z + from.cx, (hit.y - 540) / from.z + from.cy) : hit;
+  const k = (3.1 + 0.9 * close + (t > 9 ? 0.5 : 0)) * (1 - 0.17 * pressed(t));
   $("cursor").style.transform = `matrix(${k},0,0,${k},${p.x - k},${p.y - k})`;
+  for (const [name, value] of [["cx", spot.x], ["cy", spot.y], ["r", 18 + 92 * burst(ring)], ["stroke", "#121212"], ["stroke-width", 16 * (1 - ring)]]) $("tap").setAttribute(name, value);
 }
 
-const STROKES = [...document.querySelectorAll("#logoG > :not(#logoDot)")];
+/* ---------- shapes that are drawn by code ---------- */
+const SVG = "http://www.w3.org/2000/svg";
+const TILE = 240;
+/** The film again, one tile for each thing in it. A tile is its ground and what stands on it. */
+const icon = (color, d, k = 6.4, width = 2.7) => `<path transform="translate(${120 - 12 * k} ${120 - 12 * k}) scale(${k})" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+const C = { T: "#ff4a26", B: "#1f5eff", P: "#ff8fd2", S: "#ffd60a", K: "#121212", W: "#ffffff" };
+const BUG = "M8 2l1.900 1.900M14.100 3.900 16 2M9 7.100v-1a3 3 0 1 1 6 0v1M12 20a6 6 0 0 1-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-6 6zM12 20v-9M6.500 9A4 4 0 0 1 3 5M6 13H2M3 21c0-2.100 1.700-3.900 3.800-4M21 5a4 4 0 0 1-3.500 4M22 13h-4M17.200 17c2.100.100 3.800 1.900 3.800 4";
+const ART = {
+  crack: () => `<path fill="${C.K}" d="M-4 142 46 118 82 166 128 88 168 138 244 62V104L174 182 130 132 86 210 44 162-4 186Z"/>`,
+  eyes: (look) => "<g class=\"blink\">" + [72, 168].map((x) => `<circle cx="${x}" cy="120" r="43" fill="${C.W}"/><circle cx="${x + look.x * 17}" cy="${120 + look.y * 17}" r="23" fill="${C.K}"/>`).join("") + "</g>",
+  code: () => icon(C.K, "M8 6 2 12l6 6M16 6l6 6-6 6M13.600 4.500 10.400 19.500"),
+  pointer: () => `<path transform="translate(62 26) scale(6.6)" d="M1 1V23.200L6.300 18.300 9.900 26.600 14 24.800 10.400 16.700H17.600Z" fill="${C.K}" stroke="${C.W}" stroke-width="1.700" stroke-linejoin="round"/>`,
+  bubble: () => `<path fill="${C.W}" d="M76 52H164a36 36 0 0 1 36 36V136a36 36 0 0 1-36 36H92L40 204V88a36 36 0 0 1 36-36Z"/><path stroke="${C.K}" stroke-width="17" stroke-linecap="round" d="M82 96H158M82 132H130"/>`,
+  ring: () => `<rect x="34" y="70" width="172" height="100" rx="36" fill="none" stroke="${C.W}" stroke-width="18"/><rect x="66" y="100" width="108" height="40" rx="12" fill="${C.T}"/>`,
+  photo: () => icon(C.K, "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM21 15l-5-5L5 21") + `<circle cx="98" cy="98" r="16" fill="${C.K}"/>`,
+  fail: () => `<text x="116" y="154" text-anchor="middle" font-family="DM Sans" font-weight="900" font-size="106" letter-spacing="-5" fill="${C.K}">500</text>`,
+  bug: () => icon(C.W, BUG),
+  copy: () => icon(C.K, "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16c-1.100 0-2-.9-2-2V4c0-1.100.9-2 2-2h10c1.100 0 2 .9 2 2", 6),
+  paste: () => icon(C.W, "M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3", 6),
+  tick: () => icon(C.K, "M20 6 9 17l-5-5", 7.4, 3.4),
+  rows: () => [[C.P, 176], [C.S, 150], [C.B, 176], [C.T, 118]].map(([c, w], i) => `<rect x="32" y="${35 + i * 46}" width="${w}" height="32" rx="16" fill="${c}"/>`).join(""),
+  halves: (_, [, a, b]) => `<path fill="${a}" d="M0 0H240A120 120 0 0 1 0 0Z"/><path fill="${b}" d="M0 240a120 120 0 0 1 240 0Z"/>`,
+  quarter: (_, [, a, b]) => `<path fill="${a}" d="M0 0H240A240 240 0 0 1 0 240Z"/><path fill="${b}" d="M0 0H120A120 120 0 0 1 0 120Z"/>`,
+  target: (_, [, a, b]) => `<circle cx="120" cy="120" r="76" fill="${a}"/><circle cx="120" cy="120" r="36" fill="${b}"/>`,
+};
+/** The tiles on screen at the end are 4 to 11 above and 1 to 8 below. */
+const TOP = [["copy", "P"], ["fail", "S"], ["bug", "B"], ["quarter", "PSB"], ["crack", "T"], ["eyes", "B"], ["code", "S"], ["pointer", "P"], ["bubble", "B"], ["photo", "S"], ["target", "TWB"], ["halves", "PBS"]];
+const LOW = [["halves", "BSP"], ["bug", "T"], ["ring", "B"], ["copy", "S"], ["rows", "W"], ["paste", "T"], ["tick", "P"], ["quarter", "BST"], ["eyes", "P"], ["fail", "S"], ["target", "BSP"], ["pointer", "T"]];
+const TILES = [];
+function tiles(group, list, y, shift) {
+  group.innerHTML = list.map(([name, letters], i) => {
+    const colors = [...letters].map((l) => C[l]), x = (i + 0.5) * TILE - shift, d = Math.hypot(HOME.x - x, HOME.y - y);
+    return `<svg x="${i * TILE}" width="${TILE + 0.5}" height="${TILE}" viewBox="0 0 ${TILE + 0.5} ${TILE}"><rect width="${TILE + 1}" height="${TILE}" fill="${colors[0]}"/>${ART[name]({ x: (HOME.x - x) / d, y: (HOME.y - y) / d }, colors)}</svg>`;
+  }).join("");
+  const top = y < 540; // when they open, the row below stands three tiles further left
+  [...group.children].forEach((tile, i) => TILES.push({ tile, top, wait: (Math.abs((i + (top ? 0.5 : -2.5)) * TILE - HOME.x) / TILE) * 0.02 }));
+}
+function circles(parent, fills, count) {
+  return Array.from({ length: count }, (_, i) => { const c = document.createElementNS(SVG, "circle"); c.setAttribute("fill", fills[i % 2]); parent.append(c); return c; });
+}
+const CUT = {};
+const CRACK = [[-420, 834], [120, 792], [300, 872], [545, 736], [742, 838], [968, 684], [1172, 796], [1418, 640], [1598, 748], [1800, 628], [2340, 560]];
+function build() {
+  const rays = Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 2 * Math.PI, b = a + Math.PI / 22, at = (r, w) => `${(960 + r * Math.cos(w)).toFixed(1)} ${(560 + r * Math.sin(w)).toFixed(1)}`; return `M960 560L${at(2300, a)}L${at(2300, b)}Z`; }).join("");
+  document.querySelector(".rays").innerHTML = `<path fill="#f13a15" d="${rays}"/>`;
+  document.querySelector(".rays").style.transformOrigin = "1460px 1060px";
+  const down = $("up").cloneNode(true), cut = (points) => `polygon(${points.map(([x, y]) => `${x}px ${y}px`).join(",")})`;
+  down.id = "down"; $("up").after(down);
+  CUT.up = cut([[-420, -420], [2340, -420], ...[...CRACK].reverse()]);
+  CUT.down = cut([...CRACK, [2340, 1500], [-420, 1500]]);
+  for (const half of [$("up"), down]) half.firstElementChild.style.transformOrigin = "960px 540px";
+
+  let seed = 11, bars = "";
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = -372; y < 1480; y += 96) { if (random() < 0.12) continue; for (let x = 2330 + Math.floor(random() * 4) * 90; x < 5800;) { const w = 70 + random() * 360; bars += `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="40" rx="20"/>`; x += w + 34; } }
+  $("codeLines").innerHTML = bars;
+  tiles($("rowTop"), TOP, TILE / 2, 3 * TILE); tiles($("rowLow"), LOW, 1080 - TILE / 2, 0);
+  ROWS.forEach((row, i) => { Object.assign(row.style, { left: `${ROW.x}px`, top: `${ROW.y + i * ROW.h}px`, width: `${ROW.w}px`, height: `${ROW.h}px` }); row.firstElementChild.style.left = `${104 - ROW.x}px`; });
+}
+const ROWS = all(".row"), STROKES = all("#logoG > :not(#logoDot)"), BURST = all("#burst circle"), FOLD = all("#fold circle");
+const RIPPLES = circles($("ripples"), ["#1f5eff", "#1650ec"], 11), RINGS = circles($("rings"), ["#20e7b7", "#16d9ac"], 10);
+const SHOCK = circles($("ripples"), ["none"], 1)[0];
+SHOCK.setAttribute("stroke", "#ffd60a");
+
 /** Draws the film at t seconds. The same t always gives the same picture. */
 window.seek = (t) => {
-  drawA(t); drawR(t); drawAI(t); drawPay(t); drawDot(t); drawPointer(t);
+  drawA(t); drawR(t); drawAI(t); drawEnd(t); drawPay(t); drawDot(t); drawPointer(t);
 };
 
 /* ---------- soundtrack: 120 BPM, written on the same times as the picture ---------- */
@@ -862,6 +1074,7 @@ window.renderSound = async () => {
   const hit = (t, g = 1) => { tone(t, 125, { to: 36, slide: 0.28, level: 0.5 * g, fade: 0.55 }); noise(t, { type: "lowpass", from: 5200, to: 300, q: 0.4, level: 0.34 * g, fade: 0.32 }); };
   const crash = (t, g, fade) => noise(t, { type: "highpass", from: 4600, level: 0.2 * g, fade });
   const whoosh = (t, length, from, to, g, pan = 0, panTo = pan) => noise(t, { from, to, q: 1.2, level: 0.55 * g, rise: length * 0.65, fade: length * 0.5, pan, panTo });
+  const slap = (t, g = 1, pan = 0) => { noise(t, { type: "lowpass", from: 2600, to: 480, q: 0.6, level: 0.5 * g, fade: 0.055, pan }); tone(t, 200, { type: "triangle", to: 88, slide: 0.045, level: 0.32 * g, fade: 0.08, pan }); };
   const click = (t) => { noise(t, { from: 3400, q: 1.4, level: 0.6, fade: 0.02 }); tone(t, 1900, { level: 0.14, fade: 0.018 }); };
 
   // Drums: a kick on every beat but 24, claps on the second and fourth, hats once the site is on screen
@@ -914,8 +1127,21 @@ window.renderSound = async () => {
   tone(0.25, 190, { type: "triangle", to: 90, level: 0.4, fade: 0.09 });
   whoosh(0.76, 0.22, 600, 4600, 0.5, 0.5, 0.4); whoosh(1.5, 0.46, 500, 4200, 0.9, -0.5, 0.8); whoosh(2.92, 0.22, 700, 2600, 0.4, 0, 0.5);
   whoosh(3.5, 0.45, 300, 1500, 0.35, 0.6, 0.2); whoosh(3.95, 0.2, 3200, 700, 0.5, 0.4, 0); whoosh(4.54, 0.16, 1500, 4400, 0.4, 0.5, -0.2);
-  whoosh(5.02, 0.28, 4500, 900, 0.45, -0.2, 0.5); whoosh(5.94, 0.3, 600, 3800, 0.55); whoosh(6.48, 0.2, 2400, 900, 0.3); whoosh(7.74, 0.22, 300, 2400, 0.5);
-  whoosh(7.97, 0.24, 2600, 500, 0.5); whoosh(8.78, 0.2, 700, 3800, 0.45, 0.9, 0); whoosh(10.4, 0.16, 900, 3200, 0.35, 0.2, 0.6); whoosh(11.5, 0.26, 4400, 300, 0.22, 0.5, 0); whoosh(12.86, 0.17, 1200, 4200, 0.5);
+  whoosh(5.02, 0.28, 4500, 900, 0.45, -0.2, 0.5); whoosh(5.92, 0.3, 600, 3800, 0.55); whoosh(7.74, 0.22, 300, 2400, 0.5);
+  whoosh(7.97, 0.24, 2600, 500, 0.5); whoosh(8.78, 0.2, 700, 3800, 0.45, 0.9, 0); whoosh(10.4, 0.16, 900, 3200, 0.35, 0.2, 0.6); whoosh(11.5, 0.26, 4400, 300, 0.22, 0.5, 0); whoosh(12.76, 0.2, 500, 5200, 0.45); whoosh(12.84, 0.32, 5600, 420, 0.55);
+  slap(1, 1.2, 0.35); tone(1, 105, { to: 46, slide: 0.12, level: 0.36, fade: 0.26 }); // the dot lands
+  // The frame falls apart, and two eyes look left and right
+  for (const [t, f] of [[0.49, 900], [0.504, 3200], [0.524, 1700], [0.552, 2500]]) noise(t, { from: f, q: 0.9, level: 0.7, fade: 0.06 });
+  tone(0.498, 150, { type: "triangle", to: 52, slide: 0.12, level: 0.42, fade: 0.2 }); whoosh(0.47, 0.32, 3800, 420, 0.7);
+  for (const [t, f, pan] of [[0.615, 587.3, -0.45], [0.85, 784, 0.45]]) tone(t, f, { type: "triangle", to: f * 1.26, slide: 0.03, level: 0.17, fade: 0.05, pan });
+  // The site swallows the line of code, the message is sent, the cards land
+  whoosh(2.25, 0.22, 800, 5600, 0.5, -0.5, 0.9); tone(2.485, 300, { to: 920, slide: 0.04, level: 0.15, fade: 0.045, pan: 0.6 });
+  whoosh(5.41, 0.13, 900, 3200, 0.35, -0.5, 0.4); whoosh(6.34, 0.16, 700, 2600, 0.35); whoosh(6.84, 0.16, 900, 3200, 0.35, 0.9, 0.2);
+  slap(6.51); slap(7.01, 1, 0.3); slap(7.52, 0.8, 0.35);
+  // The dot swallows the four rows, one step up each time. Quiet, because the kick is out.
+  [261.6, 329.6, 392, 523.3].forEach((f, k) => tone(EATEN[k] - 0.02, f, { to: f * 2, slide: 0.05, level: 0.11, fade: 0.05 }));
+  // The names come in on their strip, and the tiles move one step on each beat
+  whoosh(12.39, 0.12, 500, 1900, 0.3); slap(12.5, 0.7); for (const [t, g] of [[13.5, 0.75], [14, 0.75], [14.5, 0.5]]) { slap(t, g, -0.3); slap(t + 0.022, g * 0.7, 0.3); }
   noise(9.5, { from: 500, to: 8000, q: 0.8, level: 0.11, rise: 1.94, fade: 0.04 }); // the riser, cut by the silence
   tone(9.5, 220, { type: "sawtooth", to: 784, slide: 1.95, level: 0.05, rise: 1.9, fade: 0.05, cut: 900, cutTo: 5000 });
   noise(11.72, { type: "highpass", from: 3500, to: 7000, level: 0.1, rise: 0.25, fade: 0.012 }); // breath before the drop
@@ -945,9 +1171,10 @@ function toWav(sound, late) {
 }
 
 window.ready = (async () => {
-  await Promise.all(["500 240px", "600 20px", "650 20px", "700 16px", "450 14px", "400 16px"].map((f) => document.fonts.load(`${f} "DM Sans"`)));
+  await Promise.all(["900 600px", "800 88px", "700 18px", "600 20px", "500 14px", "450 14px", "400 16px"].map((f) => document.fonts.load(`${f} "DM Sans"`)));
   await document.fonts.ready;
-  for (const stroke of STROKES) { stroke.setAttribute("pathLength", "1"); }
+  for (const stroke of STROKES) stroke.setAttribute("pathLength", "1");
+  build();
   const flying = picture(), small = picture(), large = picture();
   flying.id = "snap"; $("vp").append(flying);
   small.id = "shotPic"; $("shot").append(small); crop(small, 112, 94);
