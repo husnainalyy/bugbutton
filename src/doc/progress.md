@@ -111,7 +111,7 @@ Checked with reports sent through the real widget.
 - [x] Stripe sandbox: "New business", chosen by the owner on 18 Dec. It also holds another app (FollowUp Timer), so leave everything there that is not tagged `bugbutton`
 - [x] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
 - [x] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
-- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card
+- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
 - On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
 - [x] BILL-4 Usage meter
 - [x] Whole path on the real Lovable app with a new account (18 Dec, app on localhost, Stripe test mode): sign up, connect, 10 open reports, 11 and 12 locked and blurred, emails and notifications, declined card, paid card, both reports open with their prompts. The words of a locked report are not in the pages, the emails, the export or the database answer

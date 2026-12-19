@@ -11,7 +11,7 @@ import "./dashboard.css";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [account, store] = await Promise.all([getAccount(), cookies()]);
-  const { email, limits, newCount, preferences } = account;
+  const { email, planLabel, newCount, preferences } = account;
 
   return (
     <Shell initialTheme={store.get("bb-theme")?.value === "dark" ? "dark" : "light"} zone={store.get("bb-tz")?.value ?? null}>
@@ -30,11 +30,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="flex min-w-0 items-center gap-2.5 justify-self-end">
             <Link
               href="/dashboard/billing"
-              className="rounded-full bg-[var(--glass)] px-3 py-1.5 text-[12.5px] font-semibold shadow-[inset_0_0_0_1px_var(--rim)] hover:bg-[var(--glass-3)]"
+              className="rounded-full bg-[var(--glass)] px-3 py-1.5 text-center text-[12.5px] leading-[16px] font-semibold shadow-[inset_0_0_0_1px_var(--rim)] hover:bg-[var(--glass-3)]"
             >
-              {limits.name} plan
+              {planLabel}
             </Link>
-            <AccountMenu initials={initialsOf(preferences.name, email)} name={preferences.name} email={email} plan={limits.name} />
+            <AccountMenu initials={initialsOf(preferences.name, email)} name={preferences.name} email={email} plan={planLabel} />
           </div>
         </header>
         <main className="px-4 pb-[120px] sm:px-6 lg:pr-7 lg:pb-12 lg:pl-[104px]">{children}</main>

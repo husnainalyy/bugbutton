@@ -26,13 +26,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const billing = await getBilling(account.plan);
   const { paid } = billing;
   const paidPeriod = typeof paid === "object" ? paid.period : "month";
+  const endsOn = typeof paid === "object" ? paid.endsOn : null;
   const confirming = choice.paid === "1" && account.plan === "free";
 
   return (
     <>
       <PageTitle
         action={
-          <span className="rounded-full bg-accent-muted px-3.5 py-2 text-[13px] font-semibold text-black">You are on {account.limits.name}</span>
+          <span className="rounded-full bg-accent-muted px-3.5 py-2 text-[13px] font-semibold text-black">{endsOn ? `Pro until ${endsOn}` : `You are on ${account.limits.name}`}</span>
         }
       >
         Billing

@@ -53,7 +53,7 @@ export function AccountMenu({ initials, name, email, plan }: Props) {
           <div className="mb-1 border-b border-[var(--line)] px-3 pt-2 pb-3">
             {name ? <p className="truncate text-[14px] font-semibold">{name}</p> : null}
             <p className="app-quiet truncate text-[13px]">{email}</p>
-            <p className="app-quiet text-[13px]">{plan} plan</p>
+            <p className="app-quiet text-[13px]">{plan}</p>
           </div>
           <ul className="grid gap-0.5">
             {LINKS.map((link) => (

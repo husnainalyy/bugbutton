@@ -4,7 +4,7 @@ import { matchLocks } from "@/lib/billing/reports";
 import type { Report } from "@/lib/dashboard/data";
 import type { PlanChange } from "@/lib/email/account-emails";
 import type { PlanId } from "@/lib/plans";
-import { currentSubscription, isOpen } from "@/lib/stripe";
+import { currentSubscription, ENDING, endOf, isOpen } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const NOTHING = { opened: [], change: null };
@@ -32,12 +32,13 @@ export async function syncPlan(stripe: Stripe, customerId: string): Promise<{ op
   if (!open && row.stripe_customer_id && row.stripe_customer_id !== customerId) return NOTHING; // an old customer, they pay as another one
 
   const plan: PlanId = open ? "pro" : "free";
-  const end = subscription?.items.data[0]?.current_period_end;
+  const stops = subscription && open ? endOf(subscription) : null;
+  const end = stops ?? subscription?.items.data[0]?.current_period_end;
   const saved = await admin
     .from("subscriptions")
     .update({
       plan,
-      status: subscription?.status ?? "none",
+      status: stops && subscription?.status !== "past_due" ? ENDING : (subscription?.status ?? "none"),
       stripe_customer_id: customerId,
       stripe_subscription_id: subscription?.id ?? null,
       current_period_end: end ? new Date(end * 1000).toISOString() : null,

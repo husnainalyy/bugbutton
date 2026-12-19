@@ -9,9 +9,9 @@ import { admin, newOwner, newReport, newSite, ok, readReport, type Owner } from 
 /* What a payment does to an owner's plan and reports. Stripe's answers are made up, the database is real. */
 type Status = Stripe.Subscription.Status;
 
-function stripeSays(customer: string, owner: Owner | null, status: Status | null) {
+function stripeSays(customer: string, owner: Owner | null, status: Status | null, cancel: { cancel_at?: number; cancel_at_period_end?: boolean } = {}) {
   const updates: unknown[] = [];
-  const subscription = { id: `sub_${customer}`, status, items: { data: [{ current_period_end: 1_800_000_000 }] }, default_payment_method: "pm_old" };
+  const subscription = { id: `sub_${customer}`, status, items: { data: [{ current_period_end: 1_800_000_000 }] }, default_payment_method: "pm_old", ...cancel };
   const stripe = {
     customers: { retrieve: async () => ({ id: customer, metadata: owner ? { user_id: owner.id } : {}, invoice_settings: { default_payment_method: "pm_new" } }) },
     subscriptions: { list: async () => ({ data: status ? [subscription] : [] }), update: async (...change: unknown[]) => void updates.push(change) },
@@ -43,6 +43,27 @@ test("paying opens the locked reports and writes their prompts. Ending Pro locks
 
   const ended = await syncPlan(stripeSays(customer, owner, "canceled").stripe, customer);
   assert.deepEqual([ended.change?.kind, (await planOf(owner)).plan, await locked()], ["ended", "free", [11, 12]]);
+});
+
+test("a cancelled plan stays Pro until the day it is paid for, and knows that day", async () => {
+  const owner = await newOwner();
+  const customer = newCustomer();
+  const saved = async () => {
+    const row = ok(await admin.from("subscriptions").select("plan, status, current_period_end").eq("user_id", owner.id).single());
+    return [row.plan, row.status, Date.parse(row.current_period_end ?? "") / 1000];
+  };
+  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+
+  // Stripe says it in two ways: at the end of the period, or on a day.
+  const cancelled = await syncPlan(stripeSays(customer, owner, "active", { cancel_at_period_end: true }).stripe, customer);
+  assert.deepEqual([cancelled.change, await saved()], [null, ["pro", "ending", 1_800_000_000]]);
+  await syncPlan(stripeSays(customer, owner, "active", { cancel_at: 1_790_000_000 }).stripe, customer);
+  assert.deepEqual(await saved(), ["pro", "ending", 1_790_000_000]);
+
+  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+  assert.deepEqual(await saved(), ["pro", "active", 1_800_000_000], "they kept Pro after all");
+  await syncPlan(stripeSays(customer, owner, "canceled", { cancel_at: 1_790_000_000 }).stripe, customer);
+  assert.deepEqual((await saved()).slice(0, 2), ["free", "canceled"]);
 });
 
 test("customers of another app in the same Stripe account change nothing", async () => {
