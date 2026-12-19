@@ -208,6 +208,7 @@ test("the demo shows the whole loop without an account", async () => {
     const { page, problems } = await openWindow();
     await page.setViewportSize(size);
     await page.goto(APP);
+    assert.equal(await page.locator("[data-hero-cta]").getByRole("link").count(), 1, "the demo is the only button in the hero");
     await page.getByRole("link", { name: "Try the demo" }).click();
     const demo = page.getByRole("dialog", { name: "BugButton demo" });
     const scene = (name: string) => demo.getByRole("heading", { name }).waitFor();

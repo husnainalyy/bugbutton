@@ -63,7 +63,7 @@ Shared component: `src/components/ui/button.tsx`.
 
 | Variant | Look | Use |
 | --- | --- | --- |
-| `underline` | Black, bold, uppercase, mint underline | Hero and other text actions on white |
+| `underline` | Black, bold, uppercase, mint underline | Text actions on white |
 | `nav` | Same underline, smaller, 44px high to press | Header “Start free” and “Menu” |
 | `ink` | Black pill, white type. Hover turns mint | “Try the demo” in the hero. The one filled button on white |
 | `solid` | White pill, black type. Hover turns mint | Primary action on the black closing panel |
@@ -76,7 +76,7 @@ Eyebrows are `src/components/ui/eyebrow.tsx`. `ink` on white, `paper` on the bla
 The landing is `/`. The sections stay in this order:
 
 1. Header. Logo, links (How it works, Pricing, The loop, Builders, FAQ), “Log in”, “Start free”, “Menu”. Someone who is signed in sees their initials instead, which lead to the dashboard. It hides on the way down and comes back on the way up.
-2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. It stops drawing while a full-screen window, such as the demo, covers it. “Try the demo” is the main action, “Start free” the second. Someone who is signed in sees only “Try the demo”, because the header already leads to the dashboard.
+2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. It stops drawing while a full-screen window, such as the demo, covers it. “Try the demo” is the only button, for everyone. “Start free” and the dashboard are in the header, and on a phone in the menu.
 3. Tool band. Lovable, Cursor, Bolt, v0, Supabase. Names only. No customer logos.
 4. Statement. The film slot grows as you scroll, then “Paste” / “the fix” and the plan limits. `#paste`. Pressing the slot plays the film full screen with sound.
 5. How it works. Three cards: Report, Evidence, Prompt. `#how`.
@@ -111,7 +111,7 @@ The page is checked at 320, 360, 390, 430 and 768px, and on a phone held sideway
 - The three “How it works” cards are stacked on a phone, stacked with the picture beside the words on a tablet, and next to each other from 1024px.
 - The loop is pinned only from 1024px. Below that the four steps are stacked and the chips stand two by two.
 - The film player follows the screen when the phone is turned. Its speaker button turns the sound on and off, because a phone sets the volume with its own buttons.
-- `short:` is a Tailwind variant in `globals.css` for a phone held sideways. It gives the hero and the menu smaller sizes, so the first screen still shows “Start free”.
+- `short:` is a Tailwind variant in `globals.css` for a phone held sideways. It gives the hero and the menu smaller sizes, so the first screen still shows “Try the demo”.
 
 ## Copy that is allowed on this page
 

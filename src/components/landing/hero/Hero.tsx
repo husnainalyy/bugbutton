@@ -10,7 +10,7 @@ import { softOut } from "@/lib/ease";
 import { groupLines } from "@/lib/split-lines";
 import HeroBackground from "./HeroBackground";
 
-export function Hero({ signedIn }: { signedIn: boolean }) {
+export function Hero() {
   const rootRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -117,7 +117,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             <div aria-hidden className="h-[14px] w-full shrink-0 md:h-[18px] lg:h-[24px]" />
 
             <div data-hero-cta className="relative z-[3] grid justify-items-center gap-3 max-md:pt-2">
-              <div className="relative flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+              <div className="relative">
                 <div aria-hidden="true" className="absolute top-[-46px] right-[calc(100%+6px)] hidden lg:block">
                   <span className="absolute top-[36px] right-[100%] -rotate-3 text-[18px] font-bold tracking-[-0.02em] whitespace-nowrap">See it work</span>
                   <HandArrow />
@@ -127,11 +127,6 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                   {home.hero.demo}
                   <span aria-hidden="true">→</span>
                 </Button>
-                {signedIn ? null : (
-                  <Button href={home.hero.ctaHref} variant="underline">
-                    {home.hero.cta}
-                  </Button>
-                )}
               </div>
               <p className="text-[14px] leading-[20px] tracking-[-0.01em] text-[#545454]">{home.hero.demoNote}</p>
             </div>
