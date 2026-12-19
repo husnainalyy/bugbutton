@@ -2,7 +2,7 @@
 
 What is done and what is left. Updated in the same change as the work it describes.
 
-The full rules for each ID (AUTH-1, SITE-2, ...) are in `requirements.md` section 7. The original timetable is in `requirements.md` section 11. Deadline: Sun 20 Dec 2026, 18:44 (Asia/Karachi). Aim to submit by 14:00.
+The full rules for each ID (AUTH-1, SITE-2, ...) are in `requirements.md` section 7.
 
 `[x]` done and checked. `[~]` built, but not finished or not checked. `[ ]` not started.
 
@@ -26,7 +26,7 @@ Last updated: Sat 19 Dec 2026.
 - [~] AUTH-5 Password reset (P2): built, the email has not been tested
 - [~] AUTH-6 GitHub sign-in (P1): provider is on in Supabase, not tested by us
 
-The test account is kept until the interview. Its email and password are in `.env.local` (`TEST_ACCOUNT_*`).
+There is a test account on the live project. Its email and password are in `.env.local` (`TEST_ACCOUNT_*`).
 
 ## 2. Dashboard, part one: sites
 
@@ -85,6 +85,7 @@ Checked with reports sent through the real widget.
 - [x] TKT-1 Ticket board for Pro: To do, In progress, Resolved, Closed. Drag or use the menu
 - [x] TKT-2 Priority, notes and history on a report
 - [x] TKT-3 Tell the visitor it is fixed, once
+- [~] "It is fixed" on an open report: one button marks it resolved and sends (19 Dec). Before, the button was switched off. Not yet run with a real email
 - [x] MAIL-4 Answer the visitor with one of six ready emails, words can be changed (Pro)
 - [x] MAIL-5 Nothing or credits, the owner decides. We only send the email, the owner adds the credits. No money
 
@@ -137,6 +138,5 @@ Checked with reports sent through the real widget.
 - [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [~] Test on a real Lovable app and a plain HTML page: the HTML page runs on every push. The Lovable app has to be tried with the live address
 - [ ] The four quotes under "Builders" on the landing page are made up. Replace them, label them as examples, or take them out
-- [ ] Note, Loom, submit
 
-Not planned unless everything above is solid by Sat 20:00: GitHub "Fix it" pull requests (GH-1 to GH-4).
+Later, once everything above is solid: GitHub "Fix it" pull requests (GH-1 to GH-4).

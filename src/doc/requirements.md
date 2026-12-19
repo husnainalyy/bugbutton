@@ -6,8 +6,6 @@ Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 D
 
 **Not built yet:** the demo without an account (LND-1, ING-6), the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
 
-Build window: started Thu 17 Dec 18:44, due Sun 20 Dec 18:44 (Asia/Karachi). Aim to submit by Sun 14:00.
-
 ---
 
 ## 1. One-line summary
@@ -33,28 +31,27 @@ BugButton adds a "Report a bug" button to a website with one line of code. When 
 |---|---|---|
 | **Sara** (our customer) | Solo builder. Made a recipe app in Lovable. Not a developer. | To know when something breaks, and what to tell her AI tool. |
 | **Ali** (reporter) | Visitor of Sara's app. Never signs up with us. | To say "it's broken" in 10 seconds and get on with his day. |
-| **Reviewer** (8x) | Opens our link once, has little time. | To see the idea, feel the product, and see where and why someone pays. |
 
-Design for the reviewer's first minute. The landing page shows the idea in a 15 second film, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
+Design for a new visitor's first minute. The landing page shows the idea in a 15 second film, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
 
-## 4. Goals for the 72 hours
+## 4. Goals
 
-The brief judges, in order: a clear and polished user experience, a clear path to money, then code quality, product judgement and how much gets done.
+In order: a clear and polished user experience, a clear path to money, then code quality.
 
-| Brief says | How we meet it |
+| Goal | How we meet it |
 |---|---|
 | Value within the first minute, no instructions | The film on `/`, a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. A demo on `/` without an account (LND-1) would be faster still. It is not built. |
 | Fewer features, done well | One loop: report, evidence, prompt. Everything else is cut (section 5). |
 | Path to money built into the product | Free plan stops at 10 reports a month. Paywall sits on report 11, on the second site, and on tickets and answers to visitors. |
-| Working checkout (test mode is fine) | Stripe Checkout + webhook + customer portal, test mode. |
+| Working checkout | Stripe Checkout + webhook + customer portal, test mode. |
 | Code quality | Typed, validated inputs, RLS on every table, unit tests, and tests of the whole app on every push. |
-| Product judgement | Written cut list, privacy rules, honest competitor section. |
+| Clear scope and honesty | Written list of what we do not build, privacy rules, honest words about competitors. |
 
 ## 5. Non-goals (do not build)
 
 Paying visitors, or moving credits for an owner (MAIL-5 only writes about them). Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
 
-**Cut order if we fall behind** (drop first to last): GitHub "Fix it" PRs, prompt variants, the demo. Never cut: widget, ingest, report detail, prompt, limits, Stripe checkout.
+**Lowest priority first:** GitHub "Fix it" PRs, prompt variants, the demo. Always kept: widget, ingest, report detail, prompt, limits, Stripe checkout.
 
 ---
 
@@ -120,10 +117,10 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 ### Auth (AUTH)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| AUTH-1 | Sign up and log in with email and password (Supabase Auth). Email confirmation is off in v1 so reviewers get in. | P0 | New account reaches `/dashboard` in under 30 seconds. |
+| AUTH-1 | Sign up and log in with email and password (Supabase Auth). Email confirmation is off in v1 so a new owner gets straight in. | P0 | New account reaches `/dashboard` in under 30 seconds. |
 | AUTH-2 | Dashboard routes need a session. Logged-out users go to `/login`. Logged-in users on `/login` go to `/dashboard`. | P0 | Checked for every `(dashboard)` route. |
 | AUTH-3 | Log out. | P0 | Session cleared, redirect to `/`. |
-| AUTH-4 | Google sign-in. Publish the Google OAuth app "In production" with basic scopes only, so reviewers are not blocked by a test-user list. | P1 | A fresh Google account can sign in. |
+| AUTH-4 | Google sign-in. Publish the Google OAuth app "In production" with basic scopes only, so people are not blocked by a test-user list. | P1 | A fresh Google account can sign in. |
 | AUTH-5 | Password reset by email. | P2 | Link arrives and works. |
 | AUTH-6 | GitHub sign-in (added 18 Dec). Sign-in only, separate from the GitHub "Fix it" App. | P1 | A fresh GitHub account can sign in. |
 
@@ -215,7 +212,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | GH-3 | Pro only, 20 a month. | P2 | |
 | GH-4 | The report shows the pull request link and status. | P2 | |
 
-**Cut rule:** if GH is not working end to end by Sat 20:00, submit without it. Nothing in the product mentions it today.
+Nothing in the product mentions GitHub "Fix it" until it works end to end.
 
 ---
 
@@ -246,7 +243,7 @@ The badge is a reason to pay, but it has no paywall of its own. It is listed wit
 - On downgrade, existing sites keep working. This month's reports over the free limit are locked. Older reports stay open.
 - On upgrade, every locked report opens, also from earlier months, up to 500 this month.
 
-## 9. First 100 paying users (raw material for your note: rewrite in your own words)
+## 9. First 100 paying users
 
 At $9 a month, 100 payers is about $900 a month. If an assumed 3 to 5 percent of free sign-ups upgrade, that needs roughly 2,000 to 3,300 sign-ups. Those rates are an assumption, not data.
 
@@ -280,25 +277,11 @@ Channels that fit this product:
 
 **Browsers:** latest Chrome, Safari, Firefox and Edge, and Safari and Chrome on phones. So far it has only been run in Chromium.
 
-## 11. Build plan (Asia/Karachi)
-
-The plan as it was written on Fri 18 Dec, with about 64 hours left. It is kept as a record. Where things stand is in `progress.md`.
-
-| When | Goal | Done means |
-|---|---|---|
-| **Fri 18 Dec, day** | Repo, Next.js, Tailwind, shadcn with our tokens, Supabase project, migrations, auth, add site, install snippet. Widget v1: button, panel, capture, send. Ingest endpoint. | A real report from a test page appears in the dashboard. |
-| **Fri night** | Report list and detail. Screenshot upload. Redaction. | Journey F works with the template prompt. |
-| **Sat 19 Dec, morning** | OpenAI prompt with fallback. Demo mode. Landing page with live demo. | Journey A works from `/`. |
-| **Sat afternoon** | Plans, limits, locked reports, paywalls. Stripe Checkout, webhook, portal. Deploy to Vercel. | Journey G works on the live URL with a test card. |
-| **Sat 20:00 cut point** | GitHub "Fix it" only if the rest is solid. | Keep or cut. |
-| **Sun 20 Dec, morning** | Test with a real Lovable app. Fix bugs. Privacy page. Install docs. README. Accessibility and slop check. | A stranger could use it. |
-| **Sun 11:00 to 14:00** | Write the note in your own words. Record the Loom (5 to 10 minutes, camera on, voiceover). Submit. | Submitted by 14:00. Deadline is 18:44. |
-
-## 12. Risks and answers
+## 11. Risks and answers
 
 | Risk | Answer |
 |---|---|
-| Competitors already exist | Win on the first minute, plain language and price. Say so in the note. |
+| Competitors already exist | Win on the first minute, plain language and price. |
 | The AI prompt is wrong | Show the raw evidence beside it. Label it a suggestion. |
 | Prompt injection through reports | Reporter text is data in delimiters; structured output only; nothing is executed. |
 | Spam on public endpoints | Rate limits, size caps, origin allow-list. |
@@ -307,19 +290,17 @@ The plan as it was written on Fri 18 Dec, with about 64 hours left. It is kept a
 | Screenshots contain personal data | Mask inputs, `data-bugbutton-hide`, disclose on `/privacy`, allow deletion. |
 | Resend needs a verified domain to email other people | Email is P1 and optional. |
 | Cannot connect to Lovable directly | Copy the prompt, or go through GitHub (stretch). |
-| Time | Cut order in section 5. |
+| Too much to build at once | Priorities in section 5. |
 
-## 13. Submission checklist
+## 12. Launch checklist
 
 - [ ] Live URL works in a private window with no setup.
-- [x] Repo link opens for reviewers: it is public. The scan of the whole history finds no secrets.
+- [x] The repository is public. The scan of the whole history finds no secrets.
 - [x] README: what it is, how to try it, sign-up steps, Stripe test card, env variable names.
-- [ ] Note, in your own words: idea, who and why now; user journey; monetisation (price, paywall place, why users pay); first 100 paying users.
-- [ ] Loom, 5 to 10 minutes, camera on, voiceover, opens without requesting access. Suggested order: idea (1 min), demo journey (3 min), money (1 to 2 min), code tour (2 min), first 100 users (1 min).
 - [ ] Stripe checkout tested end to end on the live URL.
 - [ ] Widget tested on a real Lovable app with the live address. A plain HTML page is tested on every push.
 
-## 14. Decisions taken
+## 13. Decisions taken
 
 | Question | Answer |
 |---|---|

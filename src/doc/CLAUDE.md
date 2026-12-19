@@ -19,7 +19,7 @@ If these files disagree with a request in chat, say so and ask which wins. If th
 
 BugButton adds a "Report a bug" button to a website with one line of code. A visitor reports a problem. The site owner gets a screenshot, the page errors and a ready-to-paste prompt for their AI builder (Lovable, Cursor, Bolt, v0).
 
-It is a 72-hour take-home, live at https://bugbutton.vercel.app. It is judged on, in order: a clear and polished user experience, a clear path to money, then code quality and product judgement. So: fewer features, done well. Do not add features that are not in `requirements.md`.
+It is live at https://bugbutton.vercel.app. What matters, in order: a clear and polished user experience, a clear path to money, then code quality. So: fewer features, done well. Do not add features that are not in `requirements.md`.
 
 ## 2. Stack
 
@@ -91,7 +91,7 @@ Do not build: video replay, teams, Slack or Jira, a mobile SDK, a public API, an
 
 ## 6. Working with the owner
 
-- The owner is a student building this alone. The deadline is Sun 20 Dec 2026, 18:44 (Asia/Karachi). Keep steps small. Say what you changed and how to check it.
+- The owner builds this alone. Keep steps small. Say what you changed and how to check it.
 - Use simple English.
 - Be honest about errors, risks and things you did not test. Do not claim something works until you ran it.
 - Never ask the owner to paste secrets into chat. Say which variable to set and where.
