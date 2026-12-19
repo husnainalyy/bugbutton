@@ -104,6 +104,7 @@ Checked with reports sent through the real widget.
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
 - [x] The hero has one button, "Try the demo" (19 Dec). "Start free" and the dashboard are in the header
+- [x] The bar in the hero throws dots you can see, on every touch and while a phone scrolls (19 Dec). Before, they were faint, and a phone got none
 - [x] Our own 15 second film in the video slot under the hero, in place of another studio's showreel. The slot plays a silent copy, full screen plays it with sound. Visitors who ask for less motion see its end card as a still in the slot. Drawn in `film/index.html`, rendered with `film/render.mjs`
 - [x] LND-4, 5 `/docs/install` and `/privacy` (P1)
 

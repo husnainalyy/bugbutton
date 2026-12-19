@@ -125,26 +125,22 @@ const SLASH = {
   beam: 0.24, // LAYOUT: beam thickness, matched to the live site's outline
 };
 
-/* --- the particle burst on the slash (EXACT: slashParticles, engine defaults) --- */
-const PARTICLES = {
-  emitters: 12,
-  perEmitter: 43, // 12 * 43 = 516, the count nk derives from its 520 target
-  maxAge: 0.4, // life of one colour cycle
-  speed: 1,
-  size: 30,
-  maxSize: 26,
-  opacity: 0.85,
-  throw: 150 * SCENE_SCALE,
-  chaos: 6 * SCENE_SCALE,
-  stagger: 0.55,
+/* --- the pieces that fly off the slash when it is touched ---
+   Solid dots in our mint tones: nk's faint glowing specks cannot be seen on a
+   white page. Every touch throws its own set, so a new one never cuts off the
+   last one halfway. */
+const PIECES = {
+  count: 150,
+  sets: 4, // sets that can be in the air at once
+  seconds: 1.5, // one flight
+  gap: 0.45, // least time between two throws while the pointer stays on the bar, or a phone scrolls
+  scroll: 24, // px of scrolling on a phone that throw a set
+  size: 11, // css pixels for the biggest
+  minSize: 4,
+  throw: 78, // world units, times a speed of its own for each piece
+  stagger: 0.18,
   inset: 0.72,
-  spread: 0.5,
-  burstSeconds: 1.4,
-  refillSeconds: 0.9,
-  palette: [0x007e60, 0x00ffc2, 0x00ffc2, 0x007e60],
-  /* LAYOUT: nk's point-size formula is tuned for their render target; this
-     brings the specks down to the few-pixel dots in the live screenshot. */
-  sizeScale: 0.2,
+  palette: [0x0a8f6a, 0x00c896, 0x20e7b7],
 };
 
 /* --- the emissive blink on hover (EXACT: slashBlink defaults) --- */
@@ -546,86 +542,36 @@ const DOME_FRAG = /* glsl */ `
   }
 `;
 
-/* The particle burst. Position is the spawn point until a burst pushes it
-   out; uBurst runs 0..1 over the burst, each particle lagging by its own
-   delay, and it fades as it travels. Colour walks the palette over the
-   particle's own cycle (uLife), which is what makes the specks shimmer. */
-const PARTICLE_VERT = /* glsl */ `
-  uniform float uTime;
-  uniform float uBurst;
-  uniform float uRefill;
-  uniform float uLife;
-  uniform float uStagger;
-  uniform float uChaos;
-  uniform float uThrow;
-  uniform float uSize;
-  uniform float uMaxSize;
-  uniform float uSizeScale;
+/* The flying pieces. uFlight runs 0..1 over one flight. Each piece starts a
+   little later than the one before, slows down, sinks and shrinks away. */
+const PIECE_VERT = /* glsl */ `
+  uniform float uFlight;
   uniform float uPx;
   attribute vec3 aVelocity;
-  attribute float aPhase;
+  attribute vec3 aColor;
   attribute float aDelay;
-  attribute float aSeed;
-  attribute float aSpeedVar;
-  varying float vLife;
-  varying float vFade;
+  attribute float aSize;
+  varying vec3 vColor;
 
   void main() {
-    float t = fract(uTime / uLife + aPhase);
-    vLife = t;
+    float lead = aDelay * ${PIECES.stagger.toFixed(2)};
+    float b = clamp((uFlight - lead) / (1.0 - lead), 0.0, 1.0);
+    float travel = 1.0 - pow(1.0 - b, 3.0);
+    vec3 pos = position + aVelocity * travel - vec3(0.0, 26.0 * b * b, 0.0);
 
-    float lead = aDelay * uStagger;
-    float b = clamp((uBurst - lead) / max(0.001, 1.0 - lead), 0.0, 1.0);
-    float travel = 1.0 - (1.0 - b) * (1.0 - b);
-
-    vec3 drift = vec3(
-      sin(uTime * 1.7 + aSeed * 31.0),
-      cos(uTime * 1.3 + aSeed * 17.0),
-      sin(uTime * 2.1 + aSeed * 53.0)
-    ) * uChaos * travel;
-
-    float shimmer = sin(uTime * 2.0 + aSeed * 43.0) * 0.6 * (1.0 - b);
-
-    vec3 pos = position
-      + aVelocity * aSpeedVar * travel * uThrow
-      + drift
-      + vec3(shimmer, shimmer * 0.5, 0.0);
-
-    vFade = (1.0 - smoothstep(0.35, 1.0, b)) * (1.0 - uRefill);
-    float grow = mix(1.0, 0.45, b);
-
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = min(uMaxSize, uSize * grow * (300.0 / max(1.0, -mv.z)) * uSizeScale) * uPx;
-    gl_Position = projectionMatrix * mv;
+    vColor = aColor;
+    gl_PointSize = aSize * uPx * smoothstep(0.0, 0.06, b) * (1.0 - smoothstep(0.55, 1.0, b));
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `;
 
-const PARTICLE_FRAG = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform float uHasMap;
-  uniform float uOpacity;
-  uniform float uGlobalAlpha;
-  uniform vec3 uC0;
-  uniform vec3 uC1;
-  uniform vec3 uC2;
-  uniform vec3 uC3;
-  varying float vLife;
-  varying float vFade;
+const PIECE_FRAG = /* glsl */ `
+  varying vec3 vColor;
 
   void main() {
-    vec2 uv = gl_PointCoord;
-    float d = length(uv - 0.5);
+    float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
-
-    float soft = 1.0 - smoothstep(0.15, 0.5, d);
-    float tex = uHasMap > 0.5 ? texture2D(uMap, uv).r : soft;
-
-    float s = clamp(vLife, 0.0, 1.0) * 3.0;
-    vec3 col = s < 1.0 ? mix(uC0, uC1, s)
-             : s < 2.0 ? mix(uC1, uC2, s - 1.0)
-             : mix(uC2, uC3, s - 2.0);
-
-    gl_FragColor = vec4(col, uOpacity * tex * vFade * uGlobalAlpha);
+    gl_FragColor = vec4(vColor, 1.0 - smoothstep(0.4, 0.5, d));
     #include <colorspace_fragment>
   }
 `;
@@ -730,62 +676,43 @@ function latticeRibbons(dome: THREE.BufferGeometry) {
   return geo;
 }
 
-/* The burst particles, spawned inside the shell. Positions and velocities
-   are in world units: the shell is 26 asset units tall, which the slash
-   group scales by SLASH.scale * SCENE_SCALE. */
-function particleGeometry() {
-  const { emitters, perEmitter, inset, spread, speed } = PARTICLES;
-  const count = emitters * perEmitter;
+/* The pieces, spawned inside the shell. Positions and velocities are in world
+   units: the shell is 26 asset units tall, which the slash group scales by
+   SLASH.scale * SCENE_SCALE. */
+function pieceGeometry() {
+  const { count, inset, size, minSize, palette } = PIECES;
   const k = SLASH.scale * SCENE_SCALE; // asset units -> world units
-  const halfW = (SLASH.width / 2) * inset;
-  const halfD = (SLASH.depth / 2) * inset;
-  const bottom = { x: -(SLASH.height / 2) * SLASH.shear, y: -SLASH.height / 2 };
-  const top = { x: (SLASH.height / 2) * SLASH.shear, y: SLASH.height / 2 };
+  const colors = palette.map((hex) => new THREE.Color(hex));
+  const position: number[] = [];
+  const velocity: number[] = [];
+  const color: number[] = [];
+  const delay: number[] = [];
+  const sizes: number[] = [];
 
-  const position = new Float32Array(count * 3);
-  const velocity = new Float32Array(count * 3);
-  const phase = new Float32Array(count);
-  const seed = new Float32Array(count);
-  const delay = new Float32Array(count);
-  const speedVar = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const y = ((i + Math.random()) / count - 0.5) * SLASH.height; // spread evenly along the bar
+    const s = Math.random() * 2 - 1;
+    const h = Math.random() * 2 - 1;
+    position.push((y * SLASH.shear + s * (SLASH.width / 2) * inset) * k, y * k, h * (SLASH.depth / 2) * inset * k);
 
-  let i = 0;
-  for (let e = 0; e < emitters; e++) {
-    const centre = (e + 0.5) / emitters;
-    for (let j = 0; j < perEmitter; j++, i++) {
-      const frac = THREE.MathUtils.clamp(
-        centre + (Math.random() - 0.5) * (spread / emitters) * 2,
-        0,
-        1,
-      );
-      const s = Math.random() * 2 - 1;
-      const h = Math.random() * 2 - 1;
-      position[i * 3] = (THREE.MathUtils.lerp(bottom.x, top.x, frac) + s * halfW) * k;
-      position[i * 3 + 1] = THREE.MathUtils.lerp(bottom.y, top.y, frac) * k;
-      position[i * 3 + 2] = h * halfD * k;
+    // Any direction, with a push sideways so they leave the bar.
+    const u = Math.random() * 2 - 1;
+    const c = Math.random() * Math.PI * 2;
+    const d = Math.sqrt(1 - u * u);
+    const speed = (0.35 + Math.random() ** 2 * 1.5) * PIECES.throw;
+    velocity.push((d * Math.cos(c) + 1.2 * Math.sign(s)) * speed, u * speed, d * Math.sin(c) * speed * 0.6);
 
-      const u = Math.random() * 2 - 1;
-      const c = Math.random() * Math.PI * 2;
-      const d = Math.sqrt(1 - u * u);
-      velocity[i * 3] = (d * Math.cos(c) + 1.5 * s) * speed;
-      velocity[i * 3 + 1] = u * speed;
-      velocity[i * 3 + 2] = (d * Math.sin(c) + 1.5 * h) * speed;
-
-      phase[i] = Math.random();
-      seed[i] = Math.random();
-      delay[i] = Math.random();
-      const r = Math.random();
-      speedVar[i] = 0.35 + r * r * 2.2;
-    }
+    colors[i % colors.length].toArray(color, i * 3);
+    delay.push(Math.random());
+    sizes.push(minSize + Math.random() ** 2 * (size - minSize));
   }
 
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  geo.setAttribute("aVelocity", new THREE.BufferAttribute(velocity, 3));
-  geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
-  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-  geo.setAttribute("aDelay", new THREE.BufferAttribute(delay, 1));
-  geo.setAttribute("aSpeedVar", new THREE.BufferAttribute(speedVar, 1));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute("aVelocity", new THREE.Float32BufferAttribute(velocity, 3));
+  geo.setAttribute("aColor", new THREE.Float32BufferAttribute(color, 3));
+  geo.setAttribute("aDelay", new THREE.Float32BufferAttribute(delay, 1));
+  geo.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
   return geo;
 }
 
@@ -1024,66 +951,28 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
     beams.frustumCulled = false;
     slash.add(beams);
 
-    /* The particles live in a pivot scaled back by the slash scale, so their
-       positions, throw and chaos are in world units, not in the slash's
-       scaled space. */
-    const particlePivot = new THREE.Group();
-    particlePivot.scale.setScalar(1 / (SLASH.scale * SCENE_SCALE));
-    slash.add(particlePivot);
+    /* The pieces live in a pivot scaled back by the slash scale, so their
+       positions and speeds are in world units, not in the slash's scaled space. */
+    const piecePivot = new THREE.Group();
+    piecePivot.scale.setScalar(1 / (SLASH.scale * SCENE_SCALE));
+    slash.add(piecePivot);
 
-    const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-    blank.needsUpdate = true;
-    const particleMat = new THREE.ShaderMaterial({
-      vertexShader: PARTICLE_VERT,
-      fragmentShader: PARTICLE_FRAG,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: {
-        uTime: common.uTime,
-        uBurst: { value: 0 },
-        uRefill: { value: 0 },
-        uLife: { value: PARTICLES.maxAge },
-        uStagger: { value: PARTICLES.stagger },
-        uChaos: { value: PARTICLES.chaos },
-        uThrow: { value: PARTICLES.throw },
-        uSize: { value: PARTICLES.size },
-        uMaxSize: { value: PARTICLES.maxSize },
-        uSizeScale: { value: PARTICLES.sizeScale },
-        uPx: { value: dpr },
-        uOpacity: { value: PARTICLES.opacity },
-        uGlobalAlpha: { value: 0 },
-        uMap: { value: blank },
-        uHasMap: { value: 0 },
-        uC0: { value: new THREE.Color(PARTICLES.palette[0]) },
-        uC1: { value: new THREE.Color(PARTICLES.palette[1]) },
-        uC2: { value: new THREE.Color(PARTICLES.palette[2]) },
-        uC3: { value: new THREE.Color(PARTICLES.palette[3]) },
-      },
+    const flights = Array.from({ length: showSlash && !reduce ? PIECES.sets : 0 }, () => {
+      const material = new THREE.ShaderMaterial({
+        vertexShader: PIECE_VERT,
+        fragmentShader: PIECE_FRAG,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: { uFlight: { value: 0 }, uPx: { value: dpr * (window.innerWidth < 768 ? 0.7 : 1) } },
+      });
+      const points = new THREE.Points(pieceGeometry(), material);
+      points.frustumCulled = false;
+      points.renderOrder = 3001;
+      points.visible = false;
+      piecePivot.add(points);
+      return { points, progress: material.uniforms.uFlight, start: -1e3 };
     });
-    const motes = new THREE.Points(particleGeometry(), particleMat);
-    motes.frustumCulled = false;
-    motes.renderOrder = 3001;
-    particlePivot.add(motes);
-
-    /* The soft sprite nk uses for each speck. The shader falls back to a
-       soft circle if it is missing. */
-    let disposed = false;
-    let sprite: THREE.Texture | null = null;
-    new THREE.TextureLoader().load(
-      "/textures/particles/4.png",
-      (tex) => {
-        if (disposed) {
-          tex.dispose();
-          return;
-        }
-        sprite = tex;
-        particleMat.uniforms.uMap.value = tex;
-        particleMat.uniforms.uHasMap.value = 1;
-      },
-      undefined,
-      () => {},
-    );
 
     /* The shock always leaves from under the slash, not from the hit point. */
     const slashWorld = new THREE.Vector3();
@@ -1093,15 +982,16 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
       common.uShockStart.value = common.uTime.value;
     };
 
-    /* One hover fires everything at once: the burst, the blink, the shake,
-       and the ripple. Times are on the same clock as uTime. */
-    let burstStart = -1e3;
+    /* A touch throws pieces and shakes the bar. Coming on to the bar also
+       blinks it and sends the ripple. Staying on it does not: that would flicker. */
+    let lastThrow = -1e3;
     let blinkLevel = 0;
     let shakeLevel = 0;
-    const triggerRay = (t: number) => {
-      burstStart = t;
-      blinkLevel = 1;
+    const throwPieces = (t: number) => {
+      lastThrow = t;
       shakeLevel = 1;
+      const free = flights.find((flight) => t - flight.start >= PIECES.seconds);
+      if (free) free.start = t;
     };
 
     /* ---------- pointer ---------- */
@@ -1113,10 +1003,16 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
     let inside = false;
     let hovering = false;
     let hoverHeldUntil = 0;
+    let here = false; // there is a pointer on the page
+    let moving = false; // it did something since the last frame
+    let tapped = false;
+    let finger = 0; // px around a fingertip that still count as a touch
+    const checked = new THREE.Vector2(); // up to here the pointer's path was looked at
+    const probe = new THREE.Vector2();
     let screenX = 0;
     let screenY = 0;
 
-    const onMove = (e: PointerEvent) => {
+    const onMove = (e: Pick<PointerEvent, "clientX" | "clientY" | "pointerType">) => {
       const r = frontWrap.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
@@ -1124,12 +1020,49 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
       ndc.set(x * 2 - 1, -(y * 2 - 1));
       screenX = e.clientX;
       screenY = e.clientY;
+      finger = e.pointerType === "touch" ? 14 : 0;
+      if (!here) checked.copy(ndc); // the path starts where the pointer came in
+      here = true;
+      moving = true;
+    };
+    const onDown = (e: PointerEvent) => {
+      here = false; // a new touch does not continue the path of the last one
+      onMove(e);
+      tapped = true;
     };
     const onLeave = () => {
       inside = false;
+      here = false;
     };
+    // A phone stops the pointer events once a finger scrolls. The touch events go on.
+    const onTouchMove = ({ touches: [{ clientX, clientY }] }: TouchEvent) => onMove({ clientX, clientY, pointerType: "touch" });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
+    if (showSlash) {
+      window.addEventListener("pointerdown", onDown, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onLeave, { passive: true });
+      window.addEventListener("touchcancel", onLeave, { passive: true });
+    }
+
+    /* A phone has no pointer to move over the bar, so scrolling past it throws pieces too. */
+    const onPhone = window.matchMedia("(pointer: coarse)").matches;
+    let thrownAt = window.scrollY;
+
+    /** Did the pointer touch the slash since the last frame? A fast one jumps over it, so its whole path is checked. */
+    const touchesSlash = (pixels: number) => {
+      const steps = Math.min(60, Math.max(1, Math.ceil(pixels / 16)));
+      const reach = (finger * 2) / (frontWrap.clientWidth || 1);
+      for (let i = 1; i <= steps; i++) {
+        for (const side of reach ? [0, -reach, reach] : [0]) {
+          probe.lerpVectors(checked, ndc, i / steps);
+          probe.x += side;
+          raycaster.setFromCamera(probe, camera);
+          if (raycaster.intersectObjects(hitTargets, false).length > 0) return true;
+        }
+      }
+      return false;
+    };
 
     /* ---------- typing ----------
        Only that something changed is used. What was typed is never read. */
@@ -1246,31 +1179,21 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
       groundMat.uniforms.uGlobalAlpha.value = easeGround;
       domeMat.uniforms.uGlobalAlpha.value = easeGround;
       traceAlpha.value = easeGround;
-      particleMat.uniforms.uGlobalAlpha.value = easeSlash;
       hatchMat.opacity = easeSlash;
       beamMat.opacity = easeSlash;
       slashRest.y = SLASH.y * SCENE_SCALE + REVEAL.slashDrop * (1 - easeSlash);
 
-      /* the burst on landing: the slash arrives and its specks fly, as on nk */
+      /* the slash lands, and its first pieces fly */
       if (!landed && slashIn >= 1) {
         landed = true;
-        if (!reduce) triggerRay(t);
+        if (!reduce) {
+          blinkLevel = 1;
+          throwPieces(t);
+        }
       }
-
-      /* burst timeline: fly out over burstSeconds, then the specks re-form
-         at their spawn points and fade back in over refillSeconds */
-      const age = t - burstStart;
-      const burstLen = PARTICLES.burstSeconds;
-      const cycleLen = burstLen + PARTICLES.refillSeconds;
-      if (age < burstLen) {
-        particleMat.uniforms.uBurst.value = Math.max(0, age) / burstLen;
-        particleMat.uniforms.uRefill.value = 0;
-      } else if (age < cycleLen) {
-        particleMat.uniforms.uBurst.value = 0;
-        particleMat.uniforms.uRefill.value = 1 - (age - burstLen) / PARTICLES.refillSeconds;
-      } else {
-        particleMat.uniforms.uBurst.value = 0;
-        particleMat.uniforms.uRefill.value = 0;
+      for (const { points, progress, start } of flights) {
+        progress.value = Math.min(1, (t - start) / PIECES.seconds);
+        points.visible = progress.value < 1;
       }
 
       /* blink: the emissive pulses three times as the level drains */
@@ -1299,25 +1222,32 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
       velocity.set(ndc.x - prevNdc.x, ndc.y - prevNdc.y).multiplyScalar(dt > 0 ? 1 / dt : 0);
       prevNdc.copy(ndc);
 
-      /* hover: one burst, shock and blink per entry, held for leaveGrace after the ray misses */
-      if (inside) {
-        raycaster.setFromCamera(ndc, camera);
-        const hit = raycaster.intersectObjects(hitTargets, false).length > 0;
-        if (hit) {
-          if (!hovering) {
-            hovering = true;
-            if (!reduce) {
-              fireShock();
-              triggerRay(t);
-            }
-          }
-          hoverHeldUntil = t + SPRING.leaveGrace;
-        } else if (hovering && t > hoverHeldUntil) {
-          hovering = false;
+      /* touch: everything at once on the way in or on a tap, held for leaveGrace
+         after the ray misses. Moving along the bar keeps throwing pieces. */
+      const moved = Math.hypot(
+        ((ndc.x - checked.x) * frontWrap.clientWidth) / 2,
+        ((ndc.y - checked.y) * frontWrap.clientHeight) / 2,
+      );
+      if (showSlash && landed && !reduce && (here || moving) && touchesSlash(moved)) {
+        if (!hovering || tapped) {
+          fireShock();
+          if (blinkLevel === 0) blinkLevel = 1; // never faster: it would flash
+          throwPieces(t);
+        } else if (moved > 1 && t - lastThrow >= PIECES.gap) {
+          throwPieces(t);
         }
-      } else if (hovering && t > hoverHeldUntil) {
+        hovering = true;
+        hoverHeldUntil = t + SPRING.leaveGrace;
+      } else if (t > hoverHeldUntil) {
         hovering = false;
       }
+      if (onPhone && landed && !reduce && Math.abs(window.scrollY - thrownAt) >= PIECES.scroll && t - lastThrow >= PIECES.gap) {
+        thrownAt = window.scrollY;
+        throwPieces(t);
+      }
+      checked.copy(ndc);
+      moving = false;
+      tapped = false;
 
       /* the slash itself does not ripple - it is pushed by the pointer and
          springs back, which is the wobble you feel when you sweep across it */
@@ -1369,11 +1299,14 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
     tick();
 
     return () => {
-      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onLeave);
+      window.removeEventListener("touchcancel", onLeave);
       document.removeEventListener("input", addTap);
       document.removeEventListener("submit", addTap);
       document.removeEventListener("pointerdown", onPress);
@@ -1387,8 +1320,6 @@ export default function HeroBackground({ cursor = false, accent = "slash" }: Pro
           else mat?.dispose?.();
         }),
       );
-      blank.dispose();
-      sprite?.dispose();
       rendererBack.dispose();
       rendererFront?.dispose();
       rendererBack.domElement.remove();
