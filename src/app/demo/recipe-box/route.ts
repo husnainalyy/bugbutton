@@ -41,6 +41,13 @@ svg{display:block;width:100%;max-width:270px;margin:14px auto 0}
 <svg viewBox="0 0 304 304" aria-hidden="true"><circle cx="152" cy="152" r="152" fill="#ffd60a"/><circle cx="152" cy="152" r="124" fill="#fff"/><circle cx="152" cy="152" r="104" fill="#ff4a26"/><path d="M84 176a72 72 0 0 1 112-82" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><g fill="#0c6b48"><path d="M152 164c-10-34 6-62 44-68 8 38-10 64-44 68z"/><path d="M152 164c34-10 62 6 68 44-38 8-64-10-68-44z"/><path d="M152 164c10 34-6 52-32 58-12-30 4-52 32-58z"/></g></svg>
 </main>
 <script>
+// Save can be pressed before the rest has loaded. Then the press waits, and the form never leaves the page.
+let early = false;
+let onSave = () => { early = true; };
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  onSave();
+});
 const fixed = location.search === "?fixed";
 history.replaceState(null, "", "/recipes/new");
 const network = window.fetch;
@@ -65,10 +72,8 @@ async function saveRecipe() {
   console.error("Failed to save recipe: " + error);
   setTimeout(() => dispatchEvent(new Event("bugbutton:look")), 60);
 }
-document.querySelector("form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (save.textContent !== "Saving") saveRecipe();
-});
+onSave = () => { if (save.textContent !== "Saving") saveRecipe(); };
+if (early) save.click();
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") parent.postMessage({ type: "bugbutton:demo", what: "leave" }, location.origin);
 });
