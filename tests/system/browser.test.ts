@@ -62,7 +62,11 @@ test("sign up, add a site, get a report, read its fix prompt, log out", async ()
   await page.locator('button[type="submit"].primary').click();
   await page.waitForURL(`${APP}/dashboard`);
 
-  await page.goto(`${APP}/dashboard/sites/new`);
+  // A new account starts with its own zeros and the form for its first site.
+  const figures = page.getByRole("region", { name: "Key figures" }).getByRole("article");
+  assert.deepEqual(await figures.locator("h2 + div p:first-child").allInnerTexts(), ["0", "0", "0", "0%"]);
+  await page.getByText("No reports yet").waitFor();
+  await page.getByText("0 reports so far this year").waitFor();
   await page.getByLabel("Name", { exact: true }).fill("Recipe box");
   await page.getByLabel("Address", { exact: true }).fill(shopUrl);
   await page.getByRole("button", { name: "Add site" }).click();

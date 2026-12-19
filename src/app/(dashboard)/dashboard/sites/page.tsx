@@ -3,9 +3,9 @@ import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { billingPath } from "@/lib/billing/offer";
 import { getAccount, type Site } from "@/lib/dashboard/data";
-import { SiteForm } from "../_components/client";
+import { FirstSite } from "../_components/first-site";
 import { ChooseSite } from "../_components/site-panes";
-import { PageTitle, Pane, SiteStatus } from "../_components/ui";
+import { PageTitle, SiteStatus } from "../_components/ui";
 
 export const metadata: Metadata = { title: "Sites · BugButton" };
 
@@ -88,11 +88,7 @@ export default async function SitesPage() {
       </PageTitle>
       {freeSite && (plan === "free" || proEndsOn) ? <OneSiteOnFree count={sites.length} active={freeSite.name} endsOn={proEndsOn} /> : null}
       {sites.length === 0 ? (
-        <Pane className="p-6">
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Add the app you want bug reports from</h2>
-          <p className="app-quiet mt-1 mb-5">Next you get one line to paste into it.</p>
-          <SiteForm wide />
-        </Pane>
+        <FirstSite />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {sites.map((site) => (

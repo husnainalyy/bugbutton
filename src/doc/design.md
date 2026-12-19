@@ -145,7 +145,7 @@ Its tokens are in `src/app/(dashboard)/dashboard.css`, under `.app`. They have t
 - **Text** is 14px with figures of equal width. Prompts and errors are `app-code`.
 - **Status** is always a word next to its dot, never a color alone.
 - **Locked reports** are drawn from empty shapes with the paywall on top. The real words never reach the browser.
-- **Sample numbers** are marked “Sample numbers, no site yet”.
+- **A new account** sees its own zeros, with the form for its first site on top. Numbers in the dashboard are never made up.
 
 ## Login and sign-up
 

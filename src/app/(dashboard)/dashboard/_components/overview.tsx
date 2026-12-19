@@ -53,7 +53,7 @@ function Tile({ i, tone, label, tip, value, delta, note, href, more, children }:
 const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** The range switch, the buttons beside it and the four tiles it drives. */
-export function Overview({ stats, today, openCount, example }: { stats: Stats; today: number; openCount: number; example: boolean }) {
+export function Overview({ stats, today, openCount }: { stats: Stats; today: number; openCount: number }) {
   const [rangeId, setRangeId] = useState<RangeId>("30d");
   const range = stats.ranges[rangeId];
   const from = dateLabel.format(today - (range.days - 1) * 86_400_000);
@@ -76,12 +76,10 @@ export function Overview({ stats, today, openCount, example }: { stats: Stats; t
             <Inbox size={16} aria-hidden="true" />
             New reports{openCount > 0 ? ` (${openCount})` : ""}
           </Link>
-          {example ? null : (
-            <a href="/dashboard/export" download className="app-btn app-btn-ink max-sm:flex-1">
-              <Download size={16} aria-hidden="true" />
-              Export
-            </a>
-          )}
+          <a href="/dashboard/export" download className="app-btn app-btn-ink max-sm:flex-1">
+            <Download size={16} aria-hidden="true" />
+            Export
+          </a>
         </div>
       </div>
 

@@ -32,7 +32,7 @@ There is a test account on the live project. Its email and password are in `.env
 
 - [x] Dashboard: tiles, gauge, month chart, heatmap, devices, latest reports, light and dark
 - [x] Dock: add a site, settings, help center, notifications, light or dark, log out. On phones it is the bottom bar
-- [x] A new account sees the full dashboard with made-up numbers, marked "Sample numbers, no site yet" at the top right, until it adds a site
+- [x] A new account sees its own zeros, with the form for its first site on top. The made-up numbers are gone since 19 Dec: every new account had the same ones, and they looked like another person's data
 - [x] Our black, white and mint in the dashboard, light and dark
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
 - [x] All accounts, sites and reports were deleted on 19 Dec for a fresh start, with the demo data and the test account

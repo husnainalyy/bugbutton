@@ -137,36 +137,3 @@ export function buildStats(events: ReportEvent[], now: number, offset: number): 
     devices: Object.entries(devices).map(([label, value]) => ({ label, value })),
   };
 }
-
-/**
- * Made-up reports for an account with no site yet, so the dashboard shows what it will look like.
- * The page labels them "Example data". Same numbers on every load.
- */
-export function exampleEvents(now: number, offset: number): ReportEvent[] {
-  const midnight = Math.floor((now - offset * 60_000) / DAY) * DAY + offset * 60_000;
-  let seed = 172;
-  const random = () => {
-    seed = (seed * 16_807) % 2_147_483_647;
-    return seed / 2_147_483_647;
-  };
-  const events: ReportEvent[] = [];
-  for (let day = 0; day < 700; day += 1) {
-    const weekday = new Date(midnight - offset * 60_000 - day * DAY).getUTCDay();
-    const weekend = weekday === 0 || weekday === 6 ? 0.5 : 1;
-    const amount = Math.floor((0.35 + 1.5 * (1 - day / 700)) * weekend * (0.35 + random() * 1.5) + random() * 0.6);
-    for (let i = 0; i < amount; i += 1) {
-      const hour = random() < 0.8 ? 8 + random() * 14 : random() * 24;
-      const device = random();
-      const state = random();
-      const age = Math.min(1, day / 20);
-      const at = midnight - day * DAY + (hour / 24) * DAY;
-      if (at > now) continue;
-      events.push({
-        at,
-        device: device < 0.56 ? "Phone" : device < 0.93 ? "Computer" : "Tablet",
-        status: state < 0.3 + 0.5 * age ? "resolved" : state < 0.65 + 0.27 * age ? "copied" : "new",
-      });
-    }
-  }
-  return events;
-}

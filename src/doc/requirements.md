@@ -32,7 +32,7 @@ BugButton adds a "Report a bug" button to a website with one line of code. When 
 | **Sara** (our customer) | Solo builder. Made a recipe app in Lovable. Not a developer. | To know when something breaks, and what to tell her AI tool. |
 | **Ali** (reporter) | Visitor of Sara's app. Never signs up with us. | To say "it's broken" in 10 seconds and get on with his day. |
 
-Design for a new visitor's first minute. The demo on the landing page shows the whole loop without an account, the film shows the idea in 15 seconds, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
+Design for a new visitor's first minute. The demo on the landing page shows the whole loop without an account, the film shows the idea in 15 seconds, sign-up needs no email confirmation, and the dashboard starts with the form for the first site.
 
 ## 4. Goals
 
@@ -40,7 +40,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 | Goal | How we meet it |
 |---|---|
-| Value within the first minute, no instructions | The demo on `/` (LND-1): break an app, report it and read the fix prompt without an account. Then a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. |
+| Value within the first minute, no instructions | The demo on `/` (LND-1): break an app, report it and read the fix prompt without an account. Then a sign-up of seconds, a dashboard that starts with the form for the first site, and one line to paste. |
 | Fewer features, done well | One loop: report, evidence, prompt. Everything else is cut (section 5). |
 | Path to money built into the product | Free plan stops at 10 reports a month. Paywall sits on report 11, on the second site, and on tickets and answers to visitors. |
 | Working checkout | Stripe Checkout + webhook + customer portal, test mode. |
@@ -70,7 +70,7 @@ The demo is a story of seven scenes, like the stories on Instagram: one sentence
 
 ### B. Sara signs up
 1. Sara clicks Start free and enters an email and a password, or uses Google or GitHub. There is no email to confirm.
-2. She lands on `/dashboard`. It is full of sample numbers, marked as such, so she sees what she will get. "Add a site" is at the top.
+2. She lands on `/dashboard`. The form for her first site is at the top. Below it the numbers are her own, so they are all zero.
 
 ### C. Sara adds a site and installs
 1. She enters "Recipe box" and `https://recipebox.lovable.app`.
