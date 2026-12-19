@@ -226,7 +226,7 @@ export function StatementSection() {
               />
             </div>
           </div>
-          <div aria-hidden="true" className="h-[180px] w-full shrink-0 md:h-[220px] lg:h-[256px]" />
+          <div aria-hidden="true" className="h-[120px] w-full shrink-0 md:h-[220px] short:h-[120px] lg:h-[256px]" />
         </div>
 
         <div className="relative mx-auto w-full max-w-[1440px] px-[24px] md:px-[48px] lg:px-[70px]">
@@ -256,7 +256,7 @@ export function StatementSection() {
             <h2
               ref={titleRef}
               data-statement-title
-              className="relative w-full max-w-[980px] text-center text-[56px] leading-[48px] font-medium tracking-[0] text-black md:text-[120px] md:leading-[108px] lg:text-[200px] lg:leading-[160px]"
+              className="relative w-full max-w-[980px] text-center text-[56px] leading-[48px] font-medium tracking-[0] text-black md:text-[120px] md:leading-[108px] short:text-[72px] short:leading-[64px] lg:text-[200px] lg:leading-[160px]"
             >
               <span ref={lineRef} className="block whitespace-nowrap">
                 <WordMask>{home.statement.lineOne}</WordMask>

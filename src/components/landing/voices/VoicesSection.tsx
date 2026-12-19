@@ -404,7 +404,7 @@ export function VoicesSection() {
               </h2>
             </div>
 
-            <div aria-hidden="true" className="h-[100px] w-full shrink-0" />
+            <div aria-hidden="true" className="h-[56px] w-full shrink-0 md:h-[100px]" />
 
             <div ref={blockRef} className="w-full">
               <div
@@ -416,7 +416,7 @@ export function VoicesSection() {
               >
                 <div className={GUTTERS}>
                   <div className="relative w-full overflow-hidden" style={maskStyle(STRIP_EDGES)}>
-                    <div className="relative w-full" style={{ height: 28 }}>
+                    <div className="relative h-11 w-full lg:h-7">
                       {items.map((item, index) => {
                         const hidden = Math.abs(loopDelta(index, active, count)) > VISIBLE_STEPS;
                         return (

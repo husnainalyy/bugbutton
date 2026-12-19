@@ -4,6 +4,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A phone held sideways: wide enough for the tablet sizes, but with almost no height. */
+@custom-variant short (@media (max-height: 500px) and (max-width: 1023px));
 
 /* Our colour scheme, mapped onto the shadcn tokens so shadcn components use it too. */
 :root {

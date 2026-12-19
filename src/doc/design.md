@@ -34,7 +34,7 @@ One family: **DM Sans**, loaded in `src/app/layout.tsx` as a variable font with 
 
 Display lines (hero and the statement) are `font-medium`, up to `200px` / `160px` line height, centered, and `whitespace-nowrap`. Keep those two lines short enough to sit inside `980px`. The paragraph under them is `16–18px`, max width `670px`.
 
-Section titles step down: impact `40 / 64 / 80px`, the closing panel `40 / 56 / 72px`, the loop `36 / 44 / 48px`. Eyebrows are `11px`, uppercase, tracking `0.16em`.
+Section titles step down: impact `40 / 64 / 80px`, the closing panel `40 / 56 / 72px`, the loop `36 / 44 / 48px`. Eyebrows are `11px` (`12px` below 1024px), uppercase, tracking `0.16em`.
 
 ## Shape
 
@@ -64,7 +64,7 @@ Shared component: `src/components/ui/button.tsx`.
 | Variant | Look | Use |
 | --- | --- | --- |
 | `underline` | Black, bold, uppercase, mint underline | Hero and other text actions on white |
-| `nav` | Same underline, smaller | Header “Start free” |
+| `nav` | Same underline, smaller, 44px high to press | Header “Start free” and “Menu” |
 | `solid` | White pill, black type. Hover turns mint | Primary action on the black closing panel |
 | `outline` | White hairline pill. Hover fills white | Second action on the black panel |
 
@@ -87,6 +87,19 @@ The landing is `/`. The sections stay in this order:
 11. Footer. White, mint ridges, light wordmark. Links to the install guide and the privacy page.
 
 `/docs/install` and `/privacy` share one quiet layout (`src/app/(landing)/_components/doc-page.tsx`): a title, a list of sections, and text.
+
+## Phones and tablets
+
+The page is checked at 320, 360, 390, 430 and 768px, and on a phone held sideways. Desktop sizes start at 1024px (`lg`).
+
+- Nothing scrolls sideways at 320px. A drawing with a fixed width gets a smaller size for phones, and `tests/system/browser.test.ts` checks the public pages.
+- Anything to press is at least 44px high below 1024px. Links inside a sentence are the exception.
+- Words are at least 11px, and reading text is 16px. A drawing shrinks with its card, so its words are drawn bigger on small screens.
+- The header has no room for “Log in” and “Start free” below 640px. They are two large buttons in the menu instead. Below 1024px the header gets a white back when it returns over text.
+- The three “How it works” cards are stacked on a phone, stacked with the picture beside the words on a tablet, and next to each other from 1024px.
+- The loop is pinned only from 1024px. Below that the four steps are stacked and the chips stand two by two.
+- The film player follows the screen when the phone is turned. Its speaker button turns the sound on and off, because a phone sets the volume with its own buttons.
+- `short:` is a Tailwind variant in `globals.css` for a phone held sideways. It gives the hero and the menu smaller sizes, so the first screen still shows “Start free”.
 
 ## Copy that is allowed on this page
 
