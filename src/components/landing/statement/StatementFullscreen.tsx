@@ -24,6 +24,8 @@ const EXPAND_DURATION = 0.7;
 const BACKDROP_DURATION = 0.4;
 const CHROME_FADE = "transition-opacity duration-[0.42s] ease-[var(--ease-soft)] motion-reduce:transition-none";
 const CHROME_IDLE_MS = 1000;
+/* A finger does not hover, so the controls stay long enough to aim at. */
+const CHROME_IDLE_TOUCH_MS = 3500;
 const SEEK_STEP_SECONDS = 5;
 const VOLUME_STEP = 0.05;
 const MEDIA_RADIUS = "5px";
@@ -142,7 +144,7 @@ function ControlButton({
       aria-label={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className="relative inline-flex size-[40px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[5px] bg-white/10 text-white backdrop-blur-[7px] transition-colors duration-[0.42s] ease-[var(--ease-soft)] hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+      className="relative inline-flex size-[44px] lg:size-[40px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[5px] bg-white/10 text-white backdrop-blur-[7px] transition-colors duration-[0.42s] ease-[var(--ease-soft)] hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
     >
       <span className="relative z-[1] inline-flex items-center justify-center">{children}</span>
     </button>
@@ -224,6 +226,8 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
   const [duration, setDuration] = useState(0);
   const [chromeVisible, setChromeVisible] = useState(true);
   const [volumeOpen, setVolumeOpen] = useState(false);
+  // The player only mounts after a click, so there is always a window here.
+  const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
 
   /* Lenis stays stopped while the player is open. */
   useEffect(() => {
@@ -248,12 +252,15 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
     gsap.set(media, { ...start, borderRadius: MEDIA_RADIUS });
     video.muted = true;
 
+    // Once open it follows the screen, so turning the phone makes the film bigger.
+    const fill = () => gsap.set(media, { width: "100%", height: "100%" });
+
     if (reduceMotion()) {
       gsap.set(backdrop, { opacity: 1 });
-      gsap.set(media, end);
+      gsap.set(media, { ...end, width: "100%", height: "100%" });
     } else {
       gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: BACKDROP_DURATION, ease: softOut });
-      gsap.to(media, { ...end, duration: EXPAND_DURATION, ease: softOut });
+      gsap.to(media, { ...end, duration: EXPAND_DURATION, ease: softOut, onComplete: fill });
     }
     void video.play().catch(() => {});
 
@@ -271,7 +278,7 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
     const show = () => {
       setChromeVisible(true);
       window.clearTimeout(idleTimer.current);
-      idleTimer.current = window.setTimeout(() => setChromeVisible(false), CHROME_IDLE_MS);
+      idleTimer.current = window.setTimeout(() => setChromeVisible(false), touch ? CHROME_IDLE_TOUCH_MS : CHROME_IDLE_MS);
     };
     const onPointerDown = (event: PointerEvent) => {
       show();
@@ -285,7 +292,7 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
       root.removeEventListener("pointerdown", onPointerDown);
       window.clearTimeout(idleTimer.current);
     };
-  }, []);
+  }, [touch]);
 
   const close = () => {
     if (closingRef.current) return;
@@ -332,6 +339,12 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
     if (!video) return;
     if (video.paused) void video.play().catch(() => {});
     else video.pause();
+  };
+
+  /* Phones set the volume with their own buttons, so there this only turns the sound on and off. */
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (video) video.muted = !video.muted;
   };
 
   const seekFraction = (fraction: number) => {
@@ -396,7 +409,7 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
           type="button"
           aria-label="Close fullscreen video"
           onClick={close}
-          className="absolute top-[27px] right-[40px] flex cursor-pointer items-center gap-[4px] p-[10px] text-[20px] leading-[28px] font-bold tracking-[-0.02em] text-white uppercase transition-opacity duration-[0.42s] ease-[var(--ease-soft)] hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+          className="absolute top-[16px] right-[14px] lg:top-[27px] lg:right-[40px] flex cursor-pointer items-center gap-[4px] p-[10px] text-[20px] leading-[28px] font-bold tracking-[-0.02em] text-white uppercase transition-opacity duration-[0.42s] ease-[var(--ease-soft)] hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
         >
           <span>CLOSE</span>
           <span aria-hidden="true" className="flex size-[21.92px] items-center justify-center">
@@ -408,12 +421,12 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
       {/* Bottom chrome: safe-area gradient, then play, progress, volume and exit. */}
       <div className={`absolute inset-x-0 bottom-0 h-[131px] ${CHROME_FADE} ${chromeClass}`}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-black/40" />
-        <div className="absolute inset-x-[40px] bottom-[30px] flex items-center gap-[15px]">
+        <div className="absolute inset-x-[20px] bottom-[24px] lg:inset-x-[40px] lg:bottom-[30px] flex items-center gap-[15px]">
           <ControlButton label={paused ? "Play video" : "Pause video"} onClick={togglePlay}>
             {paused ? <PlayIcon /> : <PauseIcon />}
           </ControlButton>
 
-          <div className="relative flex h-[40px] min-w-px flex-1 items-center px-[12.6px]">
+          <div className="relative flex h-[44px] lg:h-[40px] min-w-px flex-1 items-center px-[12.6px]">
             <Slider
               value={progress}
               onChange={seekFraction}
@@ -426,9 +439,9 @@ export function StatementFullscreen({ getOrigin, onClose }: FullscreenProps) {
           <div className="flex shrink-0 items-start gap-[10px]">
             <div ref={volumeRef} className="relative">
               <ControlButton
-                label={volumeOpen ? "Hide volume" : "Show volume"}
-                expanded={volumeOpen}
-                onClick={() => setVolumeOpen((open) => !open)}
+                label={touch ? (muted ? "Turn sound on" : "Turn sound off") : volumeOpen ? "Hide volume" : "Show volume"}
+                expanded={touch ? undefined : volumeOpen}
+                onClick={touch ? toggleMute : () => setVolumeOpen((open) => !open)}
               >
                 <VolumeIcon muted={muted || volume === 0} />
               </ControlButton>

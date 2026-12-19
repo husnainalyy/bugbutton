@@ -126,3 +126,26 @@ test("the public pages open without an error", async () => {
   }
   assert.deepEqual(problems, []);
 });
+
+test("the public pages fit a phone", async () => {
+  const { page } = await openWindow();
+  for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy"]) {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto(`${APP}${route}`);
+    await page.locator("h1").first().waitFor();
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(wide <= width, `${route} is ${wide}px wide on a ${width}px phone`);
+    }
+  }
+  // The menu is the only way to sign up from the header of a phone.
+  await page.goto(APP);
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await until("the menu opens", async () => {
+    await page.getByRole("button", { name: "Menu" }).click();
+    return menu.isVisible();
+  });
+  await menu.getByRole("link", { name: "Start free" }).click();
+  await page.waitForURL("**/signup");
+});

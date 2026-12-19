@@ -63,7 +63,7 @@ function PricingSwitch<T extends string>({ title, hint, options, value, onChange
               aria-pressed={on}
               onClick={() => onChange(option.value)}
               className={cn(
-                "relative h-12 rounded-full px-3 text-[15px] font-semibold tracking-[-0.01em] transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-accent-muted focus-visible:ring-offset-2 sm:h-13",
+                "relative h-12 rounded-full px-2 text-[15px] sm:px-3 font-semibold tracking-[-0.01em] transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-accent-muted focus-visible:ring-offset-2 sm:h-13",
                 on ? "text-[color:var(--on-pill,#fff)]" : cn(QUIET, "hover:text-[color:var(--ink,#000)]"),
               )}
             >
@@ -226,7 +226,7 @@ export function PricingPicker({ place, owner, start, className }: PickerProps) {
             setPlan("pro");
           }}
         />
-        <div className="js-price-item grid items-center gap-5 sm:grid-cols-2">
+        <div className="js-price-item grid items-center gap-5 sm:max-md:grid-cols-2 lg:grid-cols-2">
           <div aria-live="polite" className={INK}>
             <p className="text-[15px] font-semibold">{PLANS[plan].name}</p>
             <p className="mt-1 flex items-baseline gap-2">

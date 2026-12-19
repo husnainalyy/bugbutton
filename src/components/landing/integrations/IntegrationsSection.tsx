@@ -12,11 +12,11 @@ gsap.registerPlugin(ScrollTrigger);
 const STAGE =
   "radial-gradient(ellipse 48% 58% at 70% 46%, rgba(32,231,183,0.2), transparent 64%), radial-gradient(ellipse 40% 52% at 16% 40%, rgba(0,255,194,0.1), transparent 70%), #ffffff";
 
-const LABEL = "text-[10px] leading-none font-medium tracking-[0.16em] text-[#545454] uppercase";
+const LABEL = "text-[12px] lg:text-[10px] leading-none font-medium tracking-[0.16em] text-[#545454] uppercase";
 const CHIP =
-  "inline-flex items-center justify-between gap-3 rounded-full border border-black/10 bg-white px-3 py-2 text-[12px] leading-none font-medium tracking-[-0.02em] text-black";
+  "inline-flex items-center justify-between gap-2 lg:gap-3 rounded-full border border-black/10 bg-white px-3 py-2 text-[12px] leading-none font-medium tracking-[-0.02em] text-black";
 const STATUS =
-  "rounded-full bg-accent-muted px-1.5 py-[3px] text-[8px] leading-none font-bold tracking-[0.08em] text-black";
+  "rounded-full bg-accent-muted px-1.5 py-[3px] text-[11px] lg:text-[8px] leading-none font-bold tracking-[0.08em] text-black";
 
 function Hub({ size = 210 }: { size?: number }) {
   return (
@@ -69,7 +69,7 @@ function Copy({
       {cta ? (
         <a
           href={integrations.ctaHref}
-          className="mt-1 inline-flex items-center rounded-full border border-black/15 px-4 py-2 text-[12px] leading-none font-bold tracking-[0.14em] text-black uppercase transition-colors duration-300 ease-[var(--ease-soft)] hover:bg-black hover:text-white"
+          className="mt-1 inline-flex min-h-11 items-center rounded-full border border-black/15 lg:min-h-0 px-4 py-2 text-[12px] leading-none font-bold tracking-[0.14em] text-black uppercase transition-colors duration-300 ease-[var(--ease-soft)] hover:bg-black hover:text-white"
         >
           {integrations.cta}
         </a>
@@ -181,8 +181,8 @@ function OrbitDiagram() {
   return (
     <>
     {/* The drawing is 500px wide. On phones it is made smaller, or the whole page scrolls sideways. */}
-    <div className="mx-auto size-[330px] sm:size-[500px] lg:hidden">
-      <div className="relative size-[500px] origin-top-left scale-[0.66] sm:scale-100">
+    <div className="mx-auto size-[264px] min-[24rem]:size-[330px] sm:size-[500px] lg:hidden">
+      <div className="relative size-[500px] origin-top-left scale-[0.528] min-[24rem]:scale-[0.66] sm:scale-100">
         <svg className="absolute inset-0 size-full text-[#868686]" viewBox={`0 0 ${ORBIT_STAGE} ${ORBIT_STAGE}`} aria-hidden="true">
           {ORBIT.map((item) => (
             <line key={item.id} x1={center} y1={center} x2={center + item.x * edge} y2={center + item.y * edge} stroke="currentColor" strokeWidth="1" />
@@ -273,20 +273,24 @@ function SystemsDiagram() {
     <>
     <div className="mx-auto flex w-full max-w-[420px] flex-col items-center gap-6 lg:hidden">
       <p className={LABEL}>They send</p>
-      {SYSTEMS.map((name) => (
-        <div key={name} className={`${CHIP} w-full`}>
-          <span>{name}</span>
-          <span className={STATUS}>Live</span>
-        </div>
-      ))}
-      <Hub size={160} />
+      <div className="grid w-full grid-cols-2 gap-2">
+        {SYSTEMS.map((name) => (
+          <div key={name} className={CHIP}>
+            <span>{name}</span>
+            <span className={STATUS}>Live</span>
+          </div>
+        ))}
+      </div>
+      <Hub size={120} />
       <p className={LABEL}>You receive</p>
-      {RECORDS.map(([name, status]) => (
-        <div key={name} className={`${CHIP} w-full`}>
-          <span>{name}</span>
-          <span className={STATUS}>{status}</span>
-        </div>
-      ))}
+      <div className="grid w-full grid-cols-2 gap-2">
+        {RECORDS.map(([name, status]) => (
+          <div key={name} className={CHIP}>
+            <span>{name}</span>
+            <span className={STATUS}>{status}</span>
+          </div>
+        ))}
+      </div>
     </div>
     <div className="js-int-hub absolute left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" style={{ top: HUB_TOP }}>
       <Hub size={HUB} />
@@ -370,7 +374,7 @@ const PARTIAL = [
 function Picture({ full, compact = false }: { full: boolean; compact?: boolean }) {
   const cells = full ? Array.from({ length: 16 }, () => true) : PARTIAL;
   return (
-    <div className={`grid place-items-center rounded-full border border-[#373737]/30 bg-white ${compact ? "size-[96px]" : "size-[124px]"}`}>
+    <div className={`grid place-items-center rounded-full border border-[#373737]/30 bg-white ${compact ? "size-[76px] sm:size-[96px]" : "size-[124px]"}`}>
       <span className={`grid grid-cols-4 ${compact ? "gap-[4px]" : "gap-[6px]"}`}>
         {cells.map((on, index) => (
           <span key={index} className={`rounded-full ${compact ? "size-[8px]" : "size-[10px]"} ${on ? "bg-black" : "bg-black/20"}`} />
@@ -383,10 +387,16 @@ function Picture({ full, compact = false }: { full: boolean; compact?: boolean }
 function PictureDiagram() {
   return (
     <>
-    <div className="mx-auto flex w-full items-center justify-center gap-4 lg:hidden">
-      <Picture full={false} compact />
-      <Hub size={120} />
-      <Picture full compact />
+    <div className="mx-auto w-fit lg:hidden">
+      <div className="flex items-center justify-center gap-3 sm:gap-4">
+        <Picture full={false} compact />
+        <Hub size={96} />
+        <Picture full compact />
+      </div>
+      <div className="mt-4 flex justify-between gap-4">
+        <p className={LABEL}>A short note</p>
+        <p className={LABEL}>The evidence</p>
+      </div>
     </div>
     <div className="js-int-hub absolute left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" style={{ top: HUB_TOP }}>
       <Hub size={HUB} />
@@ -420,10 +430,10 @@ function AskDiagram() {
     <>
     <div className="mx-auto flex w-full max-w-[420px] flex-col items-center gap-6 lg:hidden">
       <p className={LABEL}>Visitor says</p>
-      <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-[11px] font-medium tracking-[0.08em] text-black uppercase">
+      <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-[12px] font-medium tracking-[0.08em] text-black uppercase">
         Save does nothing
       </span>
-      <Hub size={160} />
+      <Hub size={120} />
       <p className={LABEL}>The fix prompt</p>
     </div>
     <div className="js-int-hub absolute left-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block" style={{ top: HUB_TOP }}>
@@ -585,7 +595,7 @@ export function IntegrationsSection() {
             {integrations.steps.map((step, index) => {
               const Diagram = DIAGRAMS[index];
               return (
-                <article key={step.number} className="js-int-step relative mb-24 grid gap-10 last:mb-0 lg:mb-0">
+                <article key={step.number} className="js-int-step relative mb-16 grid gap-8 last:mb-0 md:mb-24 md:gap-10 lg:mb-0">
                   <div className="js-int-copy">
                     <Copy number={step.number} title={step.title} body={step.body} cta={index === 3} />
                   </div>

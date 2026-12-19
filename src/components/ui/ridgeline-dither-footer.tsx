@@ -408,6 +408,14 @@ const RDF_CSS = `
 }
 .rdf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Fingers instead of a mouse: every link is 44px high. */
+@media (max-width: 1023px) {
+  .rdf-logo { min-height: 44px; }
+  .rdf-col h3 { margin-bottom: 8px; font-size: 12px; }
+  .rdf-col ul { gap: 0; }
+  .rdf-link { min-width: 44px; min-height: 44px; font-size: 16px; }
+  .rdf-bar { font-size: 13px; }
+}
 @media (max-width: 760px) {
   .rdf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 36px; }
   .rdf-brand { grid-column: 1 / -1; }

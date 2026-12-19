@@ -81,12 +81,12 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
        line one z-1, the WebGL slot z-2, line two / paragraph / CTA z-3.
        So the bar crosses over "We create" and passes behind "impact". */
     <section ref={rootRef} className="isolate relative w-full overflow-x-clip bg-white">
-      <div aria-hidden className="h-[64px] w-full shrink-0 md:h-[80px] lg:h-[100px]" />
+      <div aria-hidden className="h-[64px] w-full shrink-0 md:h-[80px] lg:h-[100px] short:h-[56px]" />
       <div className="mx-auto w-full max-w-[1440px] px-[24px] md:px-[48px] lg:px-[70px]">
-        <div className="relative w-full py-[80px]">
+        <div className="relative w-full py-[80px] short:py-[24px]">
           <HeroBackground />
           <div className="flex w-full flex-col items-center">
-            <h1 className="w-full max-w-[980px] text-center text-[56px] leading-[48px] font-medium tracking-[0] text-black md:text-[120px] md:leading-[108px] lg:text-[200px] lg:leading-[160px]">
+            <h1 className="w-full max-w-[980px] text-center text-[56px] leading-[48px] font-medium tracking-[0] text-black md:text-[120px] md:leading-[108px] short:text-[72px] short:leading-[64px] lg:text-[200px] lg:leading-[160px]">
               <span className="relative z-[1] block">
                 <span className="js-word inline-block pb-[0.2em] -mb-[0.2em] whitespace-nowrap">
                   {home.hero.lineOne}
@@ -101,11 +101,12 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             </h1>
 
             {/* h-lg */}
-            <div aria-hidden className="h-[64px] w-full shrink-0 md:h-[80px] lg:h-[100px]" />
+            <div aria-hidden className="h-[64px] w-full shrink-0 md:h-[80px] lg:h-[100px] short:h-[24px]" />
 
+            {/* On a phone the bar crosses these lines, so they get a soft white back. */}
             <p
               data-hero-paragraph
-              className="relative z-[3] w-full max-w-[670px] text-center text-[16px] leading-[22px] tracking-[-0.02em] text-black lg:text-[18px] lg:leading-[25px]"
+              className="relative z-[3] w-full max-w-[670px] text-center text-[16px] leading-[22px] tracking-[-0.02em] text-black max-md:bg-[radial-gradient(closest-side,rgb(255_255_255/85%)_60%,transparent)] lg:text-[18px] lg:leading-[25px]"
             >
               {home.hero.paragraph}
             </p>

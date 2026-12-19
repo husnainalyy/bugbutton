@@ -99,6 +99,7 @@ Checked with reports sent through the real widget.
 
 - [ ] LND-1, ING-6 Live demo on `/`, no account
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
+- [x] Landing page on phones and tablets (19 Dec): no sideways scroll from 320px, 44px to press, sign-up in the menu, whole stats row and cards, film that follows a turned phone. Looked at in Chrome at 320 to 844px wide, not on a real phone. A system test now checks the widths
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
 - [x] Our own 15 second film in the video slot under the hero, in place of another studio's showreel. The slot plays a silent copy, full screen plays it with sound. Visitors who ask for less motion see its end card as a still in the slot. Drawn in `film/index.html`, rendered with `film/render.mjs`
