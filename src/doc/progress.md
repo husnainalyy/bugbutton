@@ -35,7 +35,7 @@ There is a test account on the live project. Its email and password are in `.env
 - [x] A new account sees the full dashboard with made-up numbers, marked "Sample numbers, no site yet" at the top right, until it adds a site
 - [x] Our black, white and mint in the dashboard, light and dark
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
-- [x] Demo data on the test account: 4 made-up sites and 91 made-up reports, plus the owner's real Lovable app (Peachy Calculator). On Pro since 18 Dec, set by hand in the database, not by Stripe. Dates are fixed, so the "this month" numbers are only full in December 2026
+- [x] All accounts, sites and reports were deleted on 19 Dec for a fresh start, with the demo data and the test account
 - [x] Settings: name, light or dark, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read.
 - [x] Site page, calmer since 18 Dec: plain panels, no black or mint blocks. "Your button" with the phone preview beside it (Place always open, the rest in rows), then Settings in rows, then Reports with their figures in one line. A row shows its value and opens on its own
