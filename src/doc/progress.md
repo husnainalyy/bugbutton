@@ -14,7 +14,7 @@ Last updated: Sat 19 Dec 2026.
 - [x] CI in three workflows: security, tests and build. All green on `dev`
 - [x] Supabase project linked, `subscriptions` table live
 - [x] `sites` and `reports` tables live, with row level security
-- [x] Auth, dashboard, billing and widget are live on `main`. The demo and the new README wait on `dev`
+- [x] Auth, dashboard, billing, widget, demo and README are live on `main`
 - [x] README, and every document in `src/doc`, brought in line with the product (19 Dec)
 
 ## 1. Auth
@@ -103,6 +103,7 @@ Checked with reports sent through the real widget.
 - [x] Landing page on phones and tablets (19 Dec): no sideways scroll from 320px, 44px to press, sign-up in the menu, whole stats row and cards, film that follows a turned phone. Looked at in Chrome at 320 to 844px wide, not on a real phone. A system test now checks the widths
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
+- [x] The hero has one button, "Try the demo" (19 Dec). "Start free" and the dashboard are in the header
 - [x] Our own 15 second film in the video slot under the hero, in place of another studio's showreel. The slot plays a silent copy, full screen plays it with sound. Visitors who ask for less motion see its end card as a still in the slot. Drawn in `film/index.html`, rendered with `film/render.mjs`
 - [x] LND-4, 5 `/docs/install` and `/privacy` (P1)
 

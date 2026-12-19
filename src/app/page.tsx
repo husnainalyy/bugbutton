@@ -19,7 +19,7 @@ export default async function HomePage() {
     <>
       <Header initials={viewer?.initials ?? null} />
       <main>
-        <Hero signedIn={viewer !== null} />
+        <Hero />
         <LogoMarquee />
         <StatementSection />
         <ImpactSection />
