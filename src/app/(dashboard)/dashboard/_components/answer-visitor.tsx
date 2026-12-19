@@ -2,7 +2,7 @@
 
 import { ChevronDown, Send } from "lucide-react";
 import { useId, useState, useTransition } from "react";
-import { answerVisitor } from "@/lib/dashboard/ticket-actions";
+import { answerVisitor, setReportStatus } from "@/lib/dashboard/ticket-actions";
 import { ANSWERS, answerOf, answerSchema, creditsLabel, creditsLine, MAX_ANSWER, type AnswerId, type Sent } from "@/lib/reports/answers";
 import { Segmented } from "./segmented";
 import { useShell } from "./shell";
@@ -58,13 +58,18 @@ export function AnswerVisitor({ id, resolved, toldFixed, sent, to, answersTo }: 
   const text = drafts[template] ?? answerOf(template).text;
   const promised = sent.find((email) => email.credits)?.credits ?? null;
   const credits = reward === "credits" && !promised ? Number(amount.trim() || NaN) : null;
-  const tooEarly = template === "fixed" && !resolved;
+  // "It is fixed" only goes out for a resolved report, so the button does both steps.
+  const resolvesFirst = template === "fixed" && !resolved;
 
   function send() {
     const answer = answerSchema.safeParse({ template, text, credits, willAdd });
     if (!answer.success) return setProblem(answer.error.issues[0]?.message ?? null);
     setProblem(null);
     start(async () => {
+      if (resolvesFirst) {
+        const { error } = await setReportStatus(id, "resolved").catch(() => ({ error: "No answer from the server. Try again." }));
+        if (error) return setProblem(error);
+      }
       const { error } = await answerVisitor(id, answer.data).catch(() => ({ error: "No answer from the server. Reload the page to see if the email went out." }));
       setProblem(error);
       if (error) return;
@@ -73,7 +78,7 @@ export function AnswerVisitor({ id, resolved, toldFixed, sent, to, answersTo }: 
       setReward("nothing");
       setAmount("");
       setWillAdd(false);
-      toast("Email sent to the visitor");
+      toast(resolvesFirst ? "Marked resolved and email sent" : "Email sent to the visitor");
     });
   }
 
@@ -84,7 +89,7 @@ export function AnswerVisitor({ id, resolved, toldFixed, sent, to, answersTo }: 
       onChange={() => setProblem(null)}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!pending && !tooEarly) send();
+        if (!pending) send();
       }}
     >
       <div className="grid gap-1.5">
@@ -102,7 +107,7 @@ export function AnswerVisitor({ id, resolved, toldFixed, sent, to, answersTo }: 
           </select>
           <ChevronDown size={17} aria-hidden="true" className="app-faint pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" />
         </div>
-        {tooEarly ? <p className="app-quiet text-[13px]">Mark the report resolved first. Then you can send this one.</p> : null}
+        {resolvesFirst ? <p className="app-quiet text-[13px]">Sending this also marks the report resolved.</p> : null}
       </div>
 
       <div className="grid gap-1.5">
@@ -148,9 +153,9 @@ export function AnswerVisitor({ id, resolved, toldFixed, sent, to, answersTo }: 
         {problem}
       </p>
       <div className="grid justify-items-start gap-2">
-        <button type="submit" className="app-btn" disabled={pending || tooEarly}>
+        <button type="submit" className="app-btn" disabled={pending}>
           <Send size={15} aria-hidden="true" />
-          {pending ? "Sending" : "Send email"}
+          {pending ? "Sending" : resolvesFirst ? "Mark resolved and send" : "Send email"}
         </button>
         <p className="app-quiet text-[12.5px] [overflow-wrap:anywhere]">
           Goes to {to}. Their answer comes to {answersTo}.
