@@ -48,12 +48,12 @@ The full tree is in `architecture.md`, section 3.
 
 1. Server components by default. Add `"use client"` only for state, effects or browser APIs.
 2. Validate the input of every route handler and server action, with Zod wherever it has a shape.
-3. Never expose `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` or `CRON_SECRET` to the browser. Only `NEXT_PUBLIC_` values may reach it.
+3. Never expose `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` or `RESEND_API_KEY` to the browser. Only `NEXT_PUBLIC_` values may reach it.
 4. Dashboard reads use the user's session, so the database's access rules apply. `createAdminClient()` skips those rules. Use it only for:
    - the widget endpoints, the Stripe webhook, pictures and the rate limiter
    - after the owner's session has read the row: saving a rewritten fix prompt, the confirmed report address of a site, marking that a visitor was told, taking back the history entry of an email that was not sent
-   - our own emails: who gets one, the daily tips, and noting in `app_metadata` what was sent
-   - the confirm and unsubscribe pages, which trust the signed link in the email instead of a session
+   - our own emails: who gets one, and noting in `app_metadata` what was sent
+   - the confirm page, which trusts the signed link in the email instead of a session
 5. The plan comes from the `subscriptions` table, never from the client. Stripe webhooks: verify the signature on the raw body and make handlers safe to repeat.
 6. Anything a reporter typed, and anything the widget captured, is untrusted. Render it as text, never as HTML. In AI prompts it goes inside `<report>` tags as data.
 7. Redact before saving, with `src/lib/redact.ts`. The widget and the server share this one file.
@@ -66,7 +66,7 @@ The full tree is in `architecture.md`, section 3.
 14. Count rows with `.select("id", { count: "exact" }).limit(1)`, not with `head: true`. With many requests at once, `head: true` made the database API drop other requests.
 15. A feature is done when it works on the happy path, the error path and the empty state, it works with the keyboard, types, lint and tests pass, and it follows `design.md`.
 
-Do not build: video replay, teams, Slack or Jira, a mobile SDK, a public API, an admin panel, translations.
+Do not build: credits for visitors, marketing emails, video replay, teams, Slack or Jira, a mobile SDK, a public API, an admin panel, translations.
 
 ## 5. Design
 

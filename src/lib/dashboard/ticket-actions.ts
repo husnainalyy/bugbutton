@@ -97,13 +97,12 @@ export async function deleteNote(id: string): Promise<Result> {
 type Admin = ReturnType<typeof createAdminClient>;
 
 /** Why this email may not go out now, or null. */
-async function holdBack(admin: Admin, report: Report, { template, credits }: Answer): Promise<string | null> {
+async function holdBack(admin: Admin, report: Report, { template }: Answer): Promise<string | null> {
   if (template === "fixed" && report.status !== "resolved") return "Mark it as resolved first.";
-  // Two clicks at once, or two open tabs, must not send "fixed" or promise credits twice.
+  // Two clicks at once, or two open tabs, must not send the same email twice.
   if (!(await withinLimit(admin, `answer:${report.id}`, 1, 5))) return "Wait a few seconds, then send it.";
   const sent = (await getReportEvents(report.id)).filter((event) => event.kind === "told").map((event) => readSent(event.body));
   if (template === "fixed" && (report.reporter_told_at || sent.some((email) => email.template === "fixed"))) return "This visitor already got that email.";
-  if (credits !== null && sent.some((email) => email.credits)) return "You already promised credits for this report.";
   const [reportOk, ownerOk] = await Promise.all([
     withinLimit(admin, `answers:${report.id}`, ANSWERS_PER_REPORT, DAY),
     withinLimit(admin, `answers:${report.owner_id}`, ANSWERS_PER_OWNER, DAY),
@@ -112,10 +111,7 @@ async function holdBack(admin: Admin, report: Report, { template, credits }: Ans
   return ownerOk ? null : `You can send ${ANSWERS_PER_OWNER} of these emails a day. Try again tomorrow.`;
 }
 
-/**
- * A ready email to the visitor, with or without credits. The owner decides, and adds the credits in
- * their own app: we only write about them.
- */
+/** A ready email to the visitor, with the owner's own words in it. */
 export async function answerVisitor(id: string, input: Answer): Promise<Result> {
   const parsed = answerSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? FAILED };
@@ -131,7 +127,7 @@ export async function answerVisitor(id: string, input: Answer): Promise<Result> 
   const problem = await holdBack(admin, report, answer);
   if (problem) return { error: problem };
 
-  // Written down before sending, so a promise of credits can never go out without a trace.
+  // Written down before sending, so no email can go out without a trace.
   const { data: entry, error } = await supabase
     .from("report_events")
     .insert({ report_id: report.id, kind: "told", body: writeSent(answer) })

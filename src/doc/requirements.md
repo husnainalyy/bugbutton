@@ -49,7 +49,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 ## 5. Non-goals (do not build)
 
-Paying visitors, or moving credits for an owner (MAIL-5 only writes about them). Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
+Paying visitors or promising them credits (MAIL-5) and marketing emails (MAIL-7, MAIL-8): all three were built, and cut on 19 Dec 2026 because they do not help with report, evidence, fix. Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
 
 **Lowest priority first:** GitHub "Fix it" PRs, prompt variants, the demo. Always kept: widget, ingest, report detail, prompt, limits, Stripe checkout.
 
@@ -204,10 +204,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | MAIL-2 | Welcome email after sign-up: what BugButton does, an example report and three steps (built 18 Dec 2026). | P2 | Once per account, with email, Google and GitHub. It says what to do if it was not you, because sign-up does not confirm the address. |
 | MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
 | MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
-| MAIL-5 | With such an email the owner chooses nothing or credits (added 18 Dec 2026). The owner alone decides, and adds the credits in their own app. BugButton never pays, holds or adds anything. No money. | P1 | Credits need a number and a tick, and one report can promise them once. |
 | MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Stripe or a browser reports the same thing several times. |
-| MAIL-7 | Marketing emails (asked for by the owner, 18 Dec 2026). Once a day each owner gets the one tip that fits what they did, or none: add a site, install it, try it, use the fix prompt, make it yours, what Pro adds, nearly full, the month in numbers, a last one for people who never started. | P2 | Never two within 3 days. Beginner tips stop after 45 days. Pro owners are not asked to buy Pro. Only real numbers. |
-| MAIL-8 | Stopping the marketing emails: a link in each one, the Unsubscribe button of the mail program (RFC 8058), and a switch in Settings. | P0 with MAIL-7 | Works without logging in. Emails about reports and the plan still come. |
 
 ### GitHub "Fix it" (GH, stretch, not built)
 | ID | Requirement | Pri | Done when |
@@ -230,7 +227,7 @@ Nothing in the product mentions GitHub "Fix it" until it works end to end.
 | AI fix prompt | Yes | Yes |
 | "Powered by BugButton" badge | Shown | Removed |
 | Ticket board, priorities, notes and history | No | Yes |
-| Ready emails to visitors, with or without credits | No | Yes |
+| Ready emails to visitors | No | Yes |
 
 **Where the paywall appears**
 1. Report 11 of the month: the report is saved but locked.

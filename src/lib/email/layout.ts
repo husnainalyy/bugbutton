@@ -44,13 +44,6 @@ export function quote(value: string): Block {
   };
 }
 
-export function code(value: string): Block {
-  return {
-    html: `<p style="margin:4px 0 28px;padding:18px 20px;border-radius:16px;background:${INK};color:#f6f6f4;font-family:${MONO};font-size:12.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word">${escape(value)}</p>`,
-    text: value,
-  };
-}
-
 /** What to do, in order. */
 export function steps(items: [title: string, body: string][]): Block {
   const rows = items.map(
@@ -67,15 +60,6 @@ export function facts(items: [label: string, value: string][]): Block {
       `<tr><td style="padding:13px 16px 13px 0;border-bottom:1px solid ${LINE};font-size:14px;color:${QUIET}">${escape(label)}</td><td align="right" style="padding:13px 0;border-bottom:1px solid ${LINE};font-size:15px;font-weight:600;color:${INK};overflow-wrap:anywhere">${escape(value)}</td></tr>`,
   );
   return { html: table(rows.join(""), "margin:0 0 28px"), text: items.map(([label, value]) => `${label}: ${value}`).join("\n") };
-}
-
-/** Up to three big numbers next to each other. Only real ones. */
-export function figures(items: [value: string, label: string][]): Block {
-  const cells = items.map(
-    ([value, label], i) =>
-      `<td width="${Math.floor(100 / items.length)}%" valign="top" style="padding:${i ? "0 0 0 10px" : "0"}">${table(`<tr><td style="padding:18px 18px 16px;border-radius:18px;background:${i ? WELL : INK}"><span style="display:block;font-size:32px;line-height:1;font-weight:600;letter-spacing:-1px;color:${i ? INK : "#ffffff"}">${escape(value)}</span><span style="display:block;margin-top:8px;font-size:13px;line-height:1.35;color:${i ? QUIET : "#c9c9c6"}">${escape(label)}</span></td></tr>`)}</td>`,
-  );
-  return { html: table(`<tr>${cells.join("")}</tr>`, "margin:4px 0 28px"), text: items.map(([value, label]) => `${label}: ${value}`).join("\n") };
 }
 
 /** How much of the month is used. */
@@ -135,15 +119,13 @@ type Layout = {
   blocks: Block[];
   button: Link;
   foot: string;
-  links?: Link[];
 };
 
-export function layout({ brand, preview, title, blocks, button, foot, links = [] }: Layout): { html: string; text: string } {
+export function layout({ brand, preview, title, blocks, button, foot }: Layout): { html: string; text: string } {
   const head = brand
     ? `<span style="font-size:17px;line-height:28px;font-weight:700;color:${INK}">${escape(brand)}</span>`
     : `<img src="cid:${LOGO.id}" width="${LOGO.width}" height="${LOGO.height}" alt="bugbutton" style="display:block;border:0;font-size:20px;font-weight:700;color:${INK}">`;
   const stop = brand || /[.?]$/.test(title) ? "" : `<span style="color:${MINT}">.</span>`;
-  const extra = links.map(({ label, href }) => `<a href="${escape(href)}" style="color:${FAINT};text-decoration:underline">${escape(label)}</a>`).join(" &nbsp; ");
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(title)}</title>
 <style>@media (max-width:520px){.card{padding:28px 22px!important}.title{font-size:28px!important}.stage{padding-top:18px!important;padding-bottom:18px!important;padding-left:18px!important}}</style></head>
@@ -156,10 +138,10 @@ ${table(`<tr><td align="center" style="padding:36px 14px 48px">${table(
 ${blocks.map((block) => block.html).join("\n")}
 <a href="${escape(button.href)}" style="display:inline-block;padding:15px 26px;border-radius:999px;background:${INK};color:#ffffff;font-size:15px;line-height:1.25;font-weight:600;text-decoration:none">${escape(button.label)}</a>
 </td></tr>
-<tr><td style="padding:24px 8px 0;font-size:13px;line-height:1.55;color:${FAINT}">${escape(foot)}${extra ? `<br>${extra}` : ""}</td></tr>`,
+<tr><td style="padding:24px 8px 0;font-size:13px;line-height:1.55;color:${FAINT}">${escape(foot)}</td></tr>`,
     "max-width:600px;text-align:left",
   )}</td></tr>`, `background:${PAGE}`)}
 </body></html>`;
-  const text = [title, ...blocks.map((block) => block.text), `${button.label}: ${button.href}`, foot, ...links.map(({ label, href }) => `${label}: ${href}`)];
+  const text = [title, ...blocks.map((block) => block.text), `${button.label}: ${button.href}`, foot];
   return { html, text: text.filter(Boolean).join("\n\n") };
 }

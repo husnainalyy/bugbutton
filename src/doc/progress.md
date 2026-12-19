@@ -88,7 +88,6 @@ Checked with reports sent through the real widget.
 - [x] TKT-3 Tell the visitor it is fixed, once
 - [~] "It is fixed" on an open report: one button marks it resolved and sends (19 Dec). Before, the button was switched off. Not yet run with a real email
 - [x] MAIL-4 Answer the visitor with one of six ready emails, words can be changed (Pro)
-- [x] MAIL-5 Nothing or credits, the owner decides. We only send the email, the owner adds the credits. No money
 
 ## 6. AI fix prompt
 
@@ -128,16 +127,15 @@ Checked with reports sent through the real widget.
 - [ ] Pay by hand on the live site with the test card. Stripe's payment page did not load in the automated browser, also without our app
 - [ ] The Lovable app still loads the button from localhost. Change its address to the live one
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
-- [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3, 4 and 5 were run in a browser with a stand-in for Resend, so a real inbox is not checked
+- [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3 and 4 were run in a browser with a stand-in for Resend, so a real inbox is not checked
 - [x] One design for all emails, from the dashboard, with the logo inside the email. `npm run emails` writes every email to `.next/emails/index.html` to look at
 - [x] MAIL-2 Welcome and MAIL-6 account emails (button is live, Pro started, payment failed, Pro ended): run with real sign-up, connection and Stripe test events on Resend's test addresses, each arrived once
-- [x] MAIL-7 Marketing emails: rules in `src/lib/email/tips.ts`, 10 tests (`npm test`), and a run over 20 days for one temporary account
-- [x] MAIL-8 Stopping them: one click, the page and the switch
-- [~] The daily run of MAIL-7 starts with the deploy (`vercel.json`, 14:00 UTC). Needs `CRON_SECRET` on Vercel. `MAIL_POSTAL_ADDRESS` is optional here, but many countries ask for an address in marketing emails
 - [x] Security and tests run on every push (`src/doc/ci.md`): secrets, unsafe code, weak packages and the workflows themselves, then unit tests and system tests against a real local database, the built app and a browser
 - [x] Found by the system tests and fixed: reports that arrived at the same moment could open more than the 10 free ones. Pages can no longer be framed by another site
 - [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [~] Test on a real Lovable app and a plain HTML page: the HTML page runs on every push. The Lovable app has to be tried with the live address
 - [ ] The four quotes under "Builders" on the landing page are made up. Replace them, label them as examples, or take them out
+
+Cut on 19 Dec, because they did not help with report, evidence, fix: credits for visitors (MAIL-5) and marketing emails with their unsubscribe page (MAIL-7, MAIL-8). `CRON_SECRET` and `MAIL_POSTAL_ADDRESS` can be removed on Vercel.
 
 Later, once everything above is solid: GitHub "Fix it" pull requests (GH-1 to GH-4).

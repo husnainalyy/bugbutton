@@ -228,8 +228,6 @@ Only the three Supabase values are needed. Each of the others switches on one pa
 | `OPENAI_MODEL` | Which model | `gpt-5.4-mini` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments. **Secret.** Test keys only, a live key is refused | No payments |
 | `RESEND_API_KEY`, `RESEND_FROM` | Emails. **Secret.** The sender needs a verified domain | No emails |
-| `CRON_SECRET` | The daily tips by email. **Secret**, at least 16 characters | No tips |
-| `MAIL_POSTAL_ADDRESS` | Shown under the tips. Many countries ask for it | No address shown |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | Google Analytics or Tag Manager | Off |
 
 Values that start with `NEXT_PUBLIC_` reach the browser and are fixed when the app is built. The others stay on the server.
@@ -275,7 +273,7 @@ The app is made for Vercel and a hosted Supabase project.
 
 1. **Database.** Run `npx supabase link` and `npx supabase db push`. Turn off "Confirm email" and add `<address>/auth/callback` to the redirect addresses. Google and GitHub login are optional.
 2. **Payments.** Run `npm run stripe:setup`. In Stripe, add a webhook to `<address>/api/stripe/webhook` with the events listed in [`scripts/stripe-listen.sh`](scripts/stripe-listen.sh).
-3. **App.** Import the repository into Vercel, add the variables from [Settings](#settings) and deploy. [`vercel.json`](vercel.json) starts the daily run for the tips.
+3. **App.** Import the repository into Vercel, add the variables from [Settings](#settings) and deploy.
 4. **Check it.** Sign up, add a site, send a report from it, and go through the checkout once.
 
 Database changes do not run by themselves. Push new migrations before the code that needs them.

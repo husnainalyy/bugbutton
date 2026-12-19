@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import Stripe from "stripe";
-import { stopUrlOf } from "@/lib/email/unsubscribe";
 import { admin, APP, newOwner, newReport, newSite, ok, ORIGIN, readReport, send, until, visit, type Owner } from "./help";
 
-/* What the widget, Stripe, Vercel and mail programs ask our server, sent to the running app. */
+/* What the widget and Stripe ask our server, sent to the running app. */
 let sara: Owner;
 let site: Awaited<ReturnType<typeof newSite>>;
 before(async () => {
@@ -125,20 +124,6 @@ test("only Stripe can send us Stripe events", async () => {
   assert.equal((await post(body.replace("evt_1", "evt_2"), signed(secret))).status, 400, "changed on the way");
   assert.equal((await post(body, signed(secret, Math.floor(Date.now() / 1000) - 3600))).status, 400, "an old one again");
   assert.equal((await post(body, signed(secret))).status, 200);
-});
-
-test("the daily run starts only with its secret", async () => {
-  const run = (authorization?: string) => fetch(`${APP}/api/cron/tips?dry=1`, { headers: authorization ? { authorization } : {} });
-  assert.deepEqual([(await run()).status, (await run("Bearer wrong")).status], [401, 401]);
-  assert.equal((await run(`Bearer ${process.env.CRON_SECRET}`)).status, 200);
-});
-
-test("the unsubscribe link stops the tips of its own user", async () => {
-  const token = new URL(stopUrlOf(sara.id)).searchParams.get("token") ?? "";
-  const stop = (value: string) => fetch(`${APP}/api/email/unsubscribe?token=${encodeURIComponent(value)}`, { method: "POST" });
-  assert.equal((await stop(`${sara.id}.wrong`)).status, 400);
-  assert.equal((await stop(token)).status, 200);
-  assert.equal(ok(await admin.auth.admin.getUserById(sara.id)).user?.user_metadata.email_tips, false);
 });
 
 test("visitors cannot turn a spreadsheet export into formulas", async () => {

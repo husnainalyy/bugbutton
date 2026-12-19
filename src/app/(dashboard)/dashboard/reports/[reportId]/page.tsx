@@ -155,7 +155,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
                   />
                 ) : (
                   <p className="app-quiet">
-                    Ready emails, with credits if you want to give some, are part of Pro.{" "}
+                    Ready emails are part of Pro.{" "}
                     <Link href={billingPath("pro", "month")} className="app-link text-[color:var(--ink)]">
                       See Pro
                     </Link>

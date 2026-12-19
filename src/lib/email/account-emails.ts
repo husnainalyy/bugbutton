@@ -9,7 +9,6 @@ import { readWidgetConfig } from "@/lib/widget/config";
 import { withinLimit, type WidgetSite } from "@/lib/widget/site";
 import { sendEmail, type Email } from "./send";
 import { connectedEmail, paymentFailedEmail, proEndedEmail, proStartedEmail, welcomeEmail } from "./templates";
-import { stopUrlOf } from "./unsubscribe";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -22,14 +21,14 @@ const claim = (admin: Admin, key: string) => withinLimit(admin, `once:${key}`, 1
 
 /**
  * Sends an email once in the life of an account. What was sent is kept in `app_metadata`, which the owner
- * cannot change. It is written down before sending, so a failing database can never mean an email every day.
+ * cannot change. It is written down before sending, so a failing database can never mean the same email again.
  */
-export async function sendOnce(admin: Admin, user: User, key: string, email: Omit<Email, "to">, at = new Date()): Promise<boolean> {
+async function sendOnce(admin: Admin, user: User, key: string, email: Omit<Email, "to">): Promise<boolean> {
   if (!user.email || !(await claim(admin, `${user.id}:${key}`))) return false;
-  const noted = await admin.auth.admin.updateUserById(user.id, { app_metadata: { [key]: at.toISOString() } });
+  const noted = await admin.auth.admin.updateUserById(user.id, { app_metadata: { [key]: new Date().toISOString() } });
   if (noted.error) return false;
   if (await sendEmail({ ...email, to: user.email })) return true;
-  await admin.auth.admin.updateUserById(user.id, { app_metadata: { [key]: user.app_metadata[key] ?? null } });
+  await admin.auth.admin.updateUserById(user.id, { app_metadata: { [key]: null } });
   return false;
 }
 
@@ -49,7 +48,7 @@ export function sendWelcome(userId: string) {
     const { user } = (await admin.auth.admin.getUserById(userId)).data;
     if (!user || user.app_metadata.mail_welcome || Date.now() - Date.parse(user.created_at) > DAY * 1000) return;
     if (!(await withinLimit(admin, "welcome", WELCOMES_AN_HOUR, 3600))) return;
-    await sendOnce(admin, user, "mail_welcome", welcomeEmail({ appUrl: readAppUrl(), stopUrl: stopUrlOf(userId) }));
+    await sendOnce(admin, user, "mail_welcome", welcomeEmail({ appUrl: readAppUrl() }));
   });
 }
 

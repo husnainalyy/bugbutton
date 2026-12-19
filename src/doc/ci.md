@@ -36,7 +36,7 @@ Scanner versions are pinned in `security.yml`, and every action is pinned to a c
 | File in `tests/system` | What it checks |
 | --- | --- |
 | `database.test.ts` | Access rules, the site limit, ticket numbers, private pictures |
-| `api.test.ts` | Widget and report endpoints, cleaning, limits, Stripe signature, daily run, unsubscribe, export |
+| `api.test.ts` | Widget and report endpoints, cleaning, limits, Stripe signature, export |
 | `billing.test.ts` | Pro opens locked reports, the end of Pro locks them again |
 | `security.test.ts` | Login on every dashboard page, other people's data, locked words, redirects, headers, secrets in browser files |
 | `browser.test.ts` | Sign up, add a site, send a report with the widget, read it, log in with a wrong and a right password, play the demo without an account |

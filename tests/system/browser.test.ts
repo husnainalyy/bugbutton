@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
-import { admin, APP, newOwner, newSite, ok, until, type Owner } from "./help";
+import { admin, APP, newOwner, newReport, newSite, ok, until, type Owner } from "./help";
 
 /* The whole loop in a real browser: an owner signs up and adds a site, a visitor reports a bug, the owner reads it. */
 let browser: Browser;
@@ -253,4 +253,22 @@ test("the demo shows the whole loop without an account", async () => {
     await page.context().close();
   }
   assert.equal(ok(await admin.from("reports").select("id")).length, before, "the demo saves nothing");
+});
+
+test("an email to a visitor that cannot go out says so, keeps the words and leaves no history", async () => {
+  const owner = await newOwner("pro");
+  const { id } = await newReport(owner, (await newSite(owner)).id, { reporter_email: "ali@example.com" });
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+  await page.goto(`${APP}/dashboard/reports/${id}`);
+
+  await page.getByLabel("Email", { exact: true }).selectOption({ label: "Ask for more details" });
+  const message = page.getByLabel("Message", { exact: true });
+  assert.match(await message.inputValue(), /What did you press/, "the ready words are there");
+  await message.fill("Which browser do you use?");
+  await page.getByRole("button", { name: "Send email" }).click();
+  await page.getByText("The email could not be sent. Try again in a minute.").waitFor(); // the tests have no email service
+  assert.equal(await message.inputValue(), "Which browser do you use?");
+  assert.equal(ok(await admin.from("report_events").select("id").eq("report_id", id)).length, 0);
+  assert.deepEqual(problems, []);
 });

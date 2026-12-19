@@ -66,7 +66,6 @@ export const ARTICLES: Article[] = [
     answer: [
       "To your login email. You can choose another address on the page of each site. We send a link there first, and it works once that link is confirmed.",
       "Answer such an email to write straight to the visitor, if they left an address.",
-      "We also send tips about using BugButton, at most one in 3 days. Turn them off in Settings, under Emails, or with the link in the email.",
     ],
   },
   {
@@ -85,15 +84,6 @@ export const ARTICLES: Article[] = [
     answer: [
       "If they left an email, they get a thank you automatically when the report comes in. That works on every plan.",
       "On Pro, open the report and go to Answer them. Pick a ready email, change the words if you want, and press Send email. Their answer comes to your inbox.",
-    ],
-  },
-  {
-    id: "credits",
-    topic: "reports",
-    question: "Can I give credits to someone who found a bug?",
-    answer: [
-      "Yes, if you want to. Under Answer them, choose Nothing or Credits. With credits, the email tells them how many are coming.",
-      "BugButton only sends the email. You add the credits in your own app, so the box to tick reminds you. One report can promise credits once.",
     ],
   },
   {
