@@ -130,14 +130,14 @@ const SLASH = {
    white page. Every touch throws its own set, so a new one never cuts off the
    last one halfway. */
 const PIECES = {
-  count: 150,
-  sets: 4, // sets that can be in the air at once
-  seconds: 1.5, // one flight
+  count: 340,
+  sets: 5, // sets that can be in the air at once
+  seconds: 2, // one flight
   gap: 0.45, // least time between two throws while the pointer stays on the bar, or a phone scrolls
   scroll: 24, // px of scrolling on a phone that throw a set
-  size: 11, // css pixels for the biggest
-  minSize: 4,
-  throw: 78, // world units, times a speed of its own for each piece
+  size: 20, // css pixels for the biggest
+  minSize: 7,
+  throw: 125, // world units, times a speed of its own for each piece
   stagger: 0.18,
   inset: 0.72,
   palette: [0x0a8f6a, 0x00c896, 0x20e7b7],
