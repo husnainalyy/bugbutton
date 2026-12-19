@@ -255,6 +255,22 @@ test("the demo shows the whole loop without an account", async () => {
   assert.equal(ok(await admin.from("reports").select("id")).length, before, "the demo saves nothing");
 });
 
+test("the demo goes on when Save is pressed before the example app has loaded", async () => {
+  const { page, problems } = await openWindow();
+  let load = () => {};
+  const pressed = new Promise<void>((resolve) => (load = resolve));
+  await page.route("**/widget.js", async (route) => {
+    await pressed; // a slow network
+    await route.continue();
+  });
+  await page.goto(`${APP}/#demo`, { waitUntil: "commit" });
+  const demo = page.getByRole("dialog", { name: "BugButton demo" });
+  await page.frameLocator('iframe[title="Recipe box, an example app"]').getByRole("button", { name: "Save recipe", exact: true }).click();
+  load();
+  await demo.getByRole("heading", { name: "It failed, and the owner has no idea" }).waitFor();
+  assert.deepEqual(problems, []);
+});
+
 test("an email to a visitor that cannot go out says so, keeps the words and leaves no history", async () => {
   const owner = await newOwner("pro");
   const { id } = await newReport(owner, (await newSite(owner)).id, { reporter_email: "ali@example.com" });
