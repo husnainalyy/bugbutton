@@ -40,13 +40,15 @@ svg{display:block;flex:none}
 h2{margin:0;font-size:21px;line-height:1.15;font-weight:600;letter-spacing:-.03em;overflow-wrap:anywhere}
 .round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none}
 .round:hover{background:var(--well)}
-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:8px 20px 18px;overflow-y:auto;overscroll-behavior:contain}
+form{display:flex;flex-direction:column;min-height:0;padding-bottom:18px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-height:0;padding:8px 20px 12px;overflow-y:auto;overscroll-behavior:contain}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:var(--well)}
 .kinds button{height:38px;border-radius:99px;font-size:13px;font-weight:600;color:var(--quiet);transition:background-color .2s,color .2s}
 .kinds button:hover{color:var(--ink)}
 .kinds button[aria-pressed=true]{background:var(--chip);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/12%)}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:15px;background:var(--paper);font-size:16px;outline:0;transition:border-color .2s}
 textarea{display:block;min-height:96px;padding:12px 14px;resize:vertical;line-height:1.45}
+textarea[data-short]{min-height:64px}
 .in{height:44px;padding:0 14px}
 textarea::placeholder,.in::placeholder{color:var(--quiet);opacity:1}
 textarea:focus,.in:focus{outline:0;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -79,9 +81,9 @@ summary::-webkit-details-marker{display:none}
 summary svg{transition:transform .25s var(--soft)}details[open] summary svg{transform:rotate(180deg)}
 dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:5px 12px;margin:0 0 6px;font-size:13px}
 dt{color:var(--quiet)}dd{margin:0;overflow-wrap:anywhere}
-.send{height:50px;border-radius:99px;background:var(--color);color:var(--on);font-weight:700;font-size:15.5px;transition:transform .2s var(--soft),opacity .2s}
+.send{flex:none;height:50px;margin:2px 20px 0;border-radius:99px;background:var(--color);color:var(--on);font-weight:700;font-size:15.5px;transition:transform .2s var(--soft),opacity .2s}
 .send:hover{transform:translateY(-1px)}.send:active{transform:scale(.98)}.send:disabled{opacity:.6;cursor:default;transform:none}
-.by{margin:0;text-align:center;font-size:12px;color:var(--quiet)}.by a{color:inherit;display:inline-block;padding:4px}
+.by{margin:8px 0 -6px;text-align:center;font-size:12px;color:var(--quiet)}.by a{color:inherit;display:inline-block;padding:4px}
 .done{display:grid;justify-items:center;gap:14px;padding:34px 28px 30px;text-align:center}
 .done .tick{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--color);color:var(--on);animation:pop .5s var(--soft)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}

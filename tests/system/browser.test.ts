@@ -149,3 +149,57 @@ test("the public pages fit a phone", async () => {
   await menu.getByRole("link", { name: "Start free" }).click();
   await page.waitForURL("**/signup");
 });
+
+test("the demo shows the whole loop without an account", async () => {
+  const before = ok(await admin.from("reports").select("id")).length;
+  // Once with the buttons the arrow points at, once with only Next.
+  for (const { onlyNext, ...size } of [{ width: 1280, height: 800, onlyNext: false }, { width: 360, height: 640, onlyNext: true }]) {
+    const { page, problems } = await openWindow();
+    await page.setViewportSize(size);
+    await page.goto(APP);
+    await page.getByRole("link", { name: "Try the demo" }).click();
+    const demo = page.getByRole("dialog", { name: "BugButton demo" });
+    const scene = (name: string) => demo.getByRole("heading", { name }).waitFor();
+    const app = page.frameLocator('iframe[title="Recipe box, an example app"]');
+    const press = async (name: string) => {
+      const button = app.getByRole("button", { name, exact: true });
+      await until(`${name} in view without scrolling`, async () => {
+        const place = await button.boundingBox();
+        return place && place.y >= 0 && place.y + place.height <= size.height;
+      });
+      await (onlyNext ? demo.getByRole("button", { name: "Next" }) : button).click();
+    };
+
+    await scene("This app has a bug");
+    await press("Save recipe");
+    await scene("It failed, and the owner has no idea");
+    await press("Report a bug");
+    await scene("The words are in");
+    await app.getByRole("button", { name: "Take the screenshot out" }).waitFor();
+    await press("Send");
+
+    await scene("You see what broke");
+    await demo.getByAltText("The screenshot that came with the report").waitFor();
+    await demo.getByText("POST /api/recipes 500").waitFor();
+    await demo.getByRole("button", { name: "Next" }).click();
+    await scene("Your fix is written");
+    assert.match(await demo.innerText(), /Evidence: Failed to save recipe/, "the prompt holds the error");
+
+    await demo.getByRole("button", { name: "Back" }).click();
+    await scene("You see what broke");
+    await demo.getByRole("button", { name: "Next" }).click();
+    await demo.getByRole("button", { name: "Paste the fix" }).click();
+    await scene("Fixed. Save it again");
+    await press("Save recipe");
+    await scene("10 reports are free");
+    assert.equal(await demo.getByRole("link", { name: "Start free" }).getAttribute("href"), "/signup");
+    assert.match((await demo.getByRole("link", { name: "Get Pro" }).getAttribute("href")) ?? "", /^\/signup\?next=/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), size.width);
+
+    await page.goBack();
+    await demo.waitFor({ state: "detached" });
+    assert.deepEqual(problems, []);
+    await page.context().close();
+  }
+  assert.equal(ok(await admin.from("reports").select("id")).length, before, "the demo saves nothing");
+});

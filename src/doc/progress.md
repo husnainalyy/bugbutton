@@ -10,7 +10,7 @@ Last updated: Sat 19 Dec 2026.
 
 ## 0. Foundation
 
-- [x] Landing page (the live demo is step 7)
+- [x] Landing page, with the demo of step 7
 - [x] CI in three workflows: security, tests and build. All green on `dev`
 - [x] Supabase project linked, `subscriptions` table live
 - [x] `sites` and `reports` tables live, with row level security
@@ -98,7 +98,7 @@ Checked with reports sent through the real widget.
 
 ## 7. Landing demo
 
-- [ ] LND-1, ING-6 Live demo on `/`, no account
+- [x] LND-1, ING-6 Live demo on `/`, no account (19 Dec): "Try the demo" in the hero opens it, and `/#demo` links to it. A story of seven scenes with an arrow on the thing to press, Next and Back: break the example app, report it with the real widget, read the report, get a fix prompt written by the AI (about 5 seconds), see the app fixed, see what Pro opens. Run in Chrome on desktop and phone sizes, not on a real phone
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
 - [x] Landing page on phones and tablets (19 Dec): no sideways scroll from 320px, 44px to press, sign-up in the menu, whole stats row and cards, film that follows a turned phone. Looked at in Chrome at 320 to 844px wide, not on a real phone. A system test now checks the widths
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -51,11 +52,17 @@ export function preflight(request: Request): Response {
   });
 }
 
-/** Counts one try. When the counter itself fails, the visitor is let through. */
-export async function withinLimit(admin: Admin, key: string, max: number, seconds: number): Promise<boolean> {
+/** Who sent it, without keeping their address. */
+export function visitorOf(request: Request): string {
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  return createHash("sha256").update(address).digest("hex").slice(0, 24);
+}
+
+/** Counts one try. When the counter itself fails, the visitor is let through, unless the caller says otherwise. */
+export async function withinLimit(admin: Admin, key: string, max: number, seconds: number, whenBroken = true): Promise<boolean> {
   const { data, error } = await admin.rpc("hit_limit", { limit_key: key, max_count: max, window_seconds: seconds });
   if (error) console.error("rate limit", error.message);
-  return error ? true : data;
+  return error ? whenBroken : data;
 }
 
 export async function planOf(admin: Admin, ownerId: string): Promise<"free" | "pro"> {

@@ -69,6 +69,7 @@ const SECTIONS: DocSection[] = [
       <>
         <p>The button asks our server how it should look, and we note when the site was last visited. The browser remembers those settings for the visit, where the visitor moved the button, and that they have seen it.</p>
         <p>When a report is sent, we turn the visitor&apos;s IP address into a code to limit how many one person can send. The address itself is not saved with the report.</p>
+        <p>The demo on our landing page works the same way, but we do not save its reports. The message and the errors go to OpenAI to write the fix prompt. The screenshot stays in your browser.</p>
       </>
     ),
   },
@@ -112,5 +113,5 @@ const SECTIONS: DocSection[] = [
 ];
 
 export default function PrivacyPage() {
-  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 18 December 2026." sections={SECTIONS} />;
+  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 19 December 2026." sections={SECTIONS} />;
 }

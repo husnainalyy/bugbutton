@@ -33,6 +33,8 @@ export type PromptDeps = {
   apiKey?: string;
   model?: string;
   fetchImpl?: typeof fetch;
+  /** How long to wait for the model before the template takes over. */
+  timeoutMs?: number;
   /** Force the template. Used by the merge-gate eval, which must not call the model. */
   templateOnly?: boolean;
   /** AI-4. Cursor gets an edit-and-test brief. Lovable gets a chat brief. */
@@ -51,7 +53,7 @@ async function fromModel(input: ReportInput, deps: PromptDeps): Promise<FixOutpu
   const call = deps.fetchImpl ?? fetch;
   const response = await call("https://api.openai.com/v1/chat/completions", {
     method: "POST",
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(deps.timeoutMs ?? 20_000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",

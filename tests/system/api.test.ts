@@ -148,3 +148,18 @@ test("visitors cannot turn a spreadsheet export into formulas", async () => {
   assert.match(answer.headers.get("content-type") ?? "", /text\/csv/);
   assert.ok(csv.includes(`"'=HYPERLINK(""https://evil.example"")"`) && csv.includes(`"'+cmd"`));
 });
+
+test("the demo writes a clean prompt, only for our own page", async () => {
+  const ask = (body: string, origin: string | null = APP) => fetch(`${APP}/api/v1/demo`, { method: "POST", body, headers: origin ? { origin } : {} });
+  const report = JSON.stringify({ key: "demo", message: "Save does nothing", page: "/recipes/new?token=abc", errors: ["Failed for sara@private.example"], requests: [{ method: "POST", path: "/api/recipes", status: 500 }] });
+  const answer = await ask(report);
+  assert.equal(answer.status, 200);
+  const { prompt, cause, byAi } = (await answer.json()) as { prompt: string; cause: string; byAi: boolean };
+  assert.match(prompt, /\/api\/recipes 500/);
+  assert.doesNotMatch(prompt + cause, /sara@private|token=abc/);
+  assert.equal(byAi, false, "without a key the template writes");
+  for (const origin of ["https://copycat.example", "null", null]) assert.equal((await ask(report, origin)).status, 403, String(origin));
+  assert.equal((await ask("not json")).status, 400);
+  assert.equal((await ask(JSON.stringify({ key: "demo", message: " " }))).status, 400);
+  assert.equal((await ask("x".repeat(40_001))).status, 413);
+});

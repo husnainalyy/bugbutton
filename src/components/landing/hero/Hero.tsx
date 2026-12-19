@@ -3,7 +3,9 @@
 import gsap from "gsap";
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { HandArrow } from "@/components/ui/hand-arrow";
 import { home } from "@/components/landing/content/home";
+import { DEMO_HREF, preloadDemo } from "@/components/landing/demo/Demo";
 import { softOut } from "@/lib/ease";
 import { groupLines } from "@/lib/split-lines";
 import HeroBackground from "./HeroBackground";
@@ -114,11 +116,22 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             {/* h-xs */}
             <div aria-hidden className="h-[14px] w-full shrink-0 md:h-[18px] lg:h-[24px]" />
 
-            <div data-hero-cta className="relative z-[3]">
-              <Button href={signedIn ? "/dashboard" : home.hero.ctaHref} variant="underline">
-                {signedIn ? "Your dashboard" : home.hero.cta}
-                <span aria-hidden="true">→</span>
-              </Button>
+            <div data-hero-cta className="relative z-[3] grid justify-items-center gap-3 max-md:pt-2">
+              <div className="relative flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+                <div aria-hidden="true" className="absolute top-[-46px] right-[calc(100%+6px)] hidden lg:block">
+                  <span className="absolute top-[36px] right-[100%] -rotate-3 text-[18px] font-bold tracking-[-0.02em] whitespace-nowrap">See it work</span>
+                  <HandArrow />
+                </div>
+                {/* Stopped here, so the smooth scrolling does not look for a section with this name. */}
+                <Button href={DEMO_HREF} variant="ink" onPointerEnter={preloadDemo} onFocus={preloadDemo} onClick={(event) => event.stopPropagation()}>
+                  {home.hero.demo}
+                  <span aria-hidden="true">→</span>
+                </Button>
+                <Button href={signedIn ? "/dashboard" : home.hero.ctaHref} variant="underline">
+                  {signedIn ? "Your dashboard" : home.hero.cta}
+                </Button>
+              </div>
+              <p className="text-[14px] leading-[20px] tracking-[-0.01em] text-[#545454]">{home.hero.demoNote}</p>
             </div>
           </div>
         </div>

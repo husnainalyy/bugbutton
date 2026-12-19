@@ -94,11 +94,13 @@ bugbutton/
    │  │     ├─ export/            # reports as CSV
    │  │     ├─ notices/           # the bell asks this route
    │  │     └─ _components/
+   │  ├─ demo/recipe-box/         # the example app in the demo
    │  ├─ confirm-address/         # "Yes, send the reports to me"
    │  ├─ unsubscribe/             # stops the tips
    │  └─ api/
    │     ├─ v1/widget/            # GET: the look
    │     ├─ v1/reports/           # POST: a report
+   │     ├─ v1/demo/              # POST: a report of the demo, answered with its prompt
    │     ├─ stripe/webhook/
    │     ├─ email/unsubscribe/    # the button in mail programs
    │     └─ cron/tips/
@@ -183,6 +185,8 @@ A month is a UTC calendar month. Locked reports count.
 
 `GET /api/v1/widget?key=` answers with the look and whether to show the badge. It also marks the site as seen, at most once a minute. The first time, the owner gets "your button is live". The look is read through `src/lib/widget/config.ts`, where each field has its own default, so an old or half-filled row still gives a working button.
 
+**The demo.** `/#demo` tells a story of seven scenes. The app in it is `/demo/recipe-box` in a frame of our own address, so the page can find its buttons, point at them, and press them for "Next". `POST /api/v1/demo` checks and cleans that report and writes the prompt with the same code as a real one, and answers with it. Nothing is saved or emailed, and the screenshot never leaves the browser. Only our own page may ask. The model is asked at most 8 times an hour for one visitor and `DEMO_DAILY_CAP` times a day for all. After that, or when the counter does not work, the template writes.
+
 ### 6.3 Writing the prompt (AI)
 
 1. `src/lib/prompt/save.ts` gives the evidence to `writeFixPrompt`: message, page, errors, failed requests, clicks and the element pointed at. No name, email, account or picture.
@@ -266,6 +270,8 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 **Preview:** with `data-preview` the same file runs in the phone on the site page. It gets its look by `postMessage` from the dashboard and sends nothing.
 
+**Demo:** with `data-demo="words"` the same file runs on Recipe box, the example app of the landing page, with the words filled in. It hands the report to the page around it by `postMessage` (`src/lib/widget/demo.ts`) instead of sending it.
+
 ## 8. Security and privacy rules
 
 1. The browser holds only Supabase's public key and the site's public key. Every other key exists only on the server. A system test looks for them in the built files.
@@ -295,7 +301,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 | `CRON_SECRET` | No daily tips. At least 16 characters |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | No Google Analytics. Vercel Analytics is always on |
 
-`DEMO_DAILY_CAP` is in the example file for the demo (LND-1), which is not built. Nothing reads it. Only `NEXT_PUBLIC_` values may reach the browser, and they are fixed when the app is built.
+`DEMO_DAILY_CAP` is how many times a day the demo (LND-1) may ask the model, 300 if it is not set. After that the template writes the prompt. Only `NEXT_PUBLIC_` values may reach the browser, and they are fixed when the app is built.
 
 ## 10. Testing
 

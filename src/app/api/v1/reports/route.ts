@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { PLANS, monthStart } from "@/lib/plans";
 import { savePrompt } from "@/lib/prompt/save";
@@ -6,7 +6,7 @@ import { emailOwner, thankVisitor } from "@/lib/reports/emails";
 import { payloadSchema, type Payload } from "@/lib/reports/payload";
 import { savePicture } from "@/lib/reports/pictures";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { checkOrigin, findSite, planOf, preflight, reply, withinLimit, type WidgetSite } from "@/lib/widget/site";
+import { checkOrigin, findSite, planOf, preflight, reply, visitorOf, withinLimit, type WidgetSite } from "@/lib/widget/site";
 
 /** The prompt and the emails are written after the visitor has their answer. */
 export const maxDuration = 60;
@@ -19,12 +19,6 @@ const PER_SITE = 60;
 export const OPTIONS = preflight;
 
 type Admin = ReturnType<typeof createAdminClient>;
-
-/** Who sent it, without keeping their address. */
-function visitorOf(request: Request): string {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  return createHash("sha256").update(address).digest("hex").slice(0, 24);
-}
 
 /**
  * How many reports the owner got this month, up to and including this ticket number.

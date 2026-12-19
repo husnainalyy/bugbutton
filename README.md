@@ -350,7 +350,7 @@ The app is live, and everything above works. This is what you should know:
 
 - **Payments are in test mode.** No real card can be charged.
 - **Tested in Chrome only.** Safari, Firefox and real phones have not been checked yet.
-- **Not built yet:** a demo on the landing page that works without an account, separate prompts for Lovable and for Cursor, and "Fix it" pull requests on GitHub.
+- **Not built yet:** separate prompts for Lovable and for Cursor, and "Fix it" pull requests on GitHub.
 
 [progress.md](src/doc/progress.md) has the full list.
 

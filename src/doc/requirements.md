@@ -4,7 +4,7 @@ Repository: https://github.com/husnainalyy/bugbutton.git
 
 Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.vercel.app.
 
-**Not built yet:** the demo without an account (LND-1, ING-6), the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
+**Not built yet:** the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
 
 ---
 
@@ -32,7 +32,7 @@ BugButton adds a "Report a bug" button to a website with one line of code. When 
 | **Sara** (our customer) | Solo builder. Made a recipe app in Lovable. Not a developer. | To know when something breaks, and what to tell her AI tool. |
 | **Ali** (reporter) | Visitor of Sara's app. Never signs up with us. | To say "it's broken" in 10 seconds and get on with his day. |
 
-Design for a new visitor's first minute. The landing page shows the idea in a 15 second film, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
+Design for a new visitor's first minute. The demo on the landing page shows the whole loop without an account, the film shows the idea in 15 seconds, sign-up needs no email confirmation, and the dashboard is full of sample numbers until a site is added.
 
 ## 4. Goals
 
@@ -40,7 +40,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 | Goal | How we meet it |
 |---|---|
-| Value within the first minute, no instructions | The film on `/`, a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. A demo on `/` without an account (LND-1) would be faster still. It is not built. |
+| Value within the first minute, no instructions | The demo on `/` (LND-1): break an app, report it and read the fix prompt without an account. Then a sign-up of seconds, a dashboard that shows sample numbers at once, and one line to paste. |
 | Fewer features, done well | One loop: report, evidence, prompt. Everything else is cut (section 5). |
 | Path to money built into the product | Free plan stops at 10 reports a month. Paywall sits on report 11, on the second site, and on tickets and answers to visitors. |
 | Working checkout | Stripe Checkout + webhook + customer portal, test mode. |
@@ -57,12 +57,16 @@ Paying visitors, or moving credits for an owner (MAIL-5 only writes about them).
 
 ## 6. User journeys
 
-### A. Visitor tries the demo (no account, not built yet)
-1. Visitor opens `/`. Next to the headline is a small "Recipe box" app. A line under it says the app is broken.
-2. They click "Save recipe". Nothing visible happens. The page throws a real error underneath.
-3. They click "Report a bug", type "Save does nothing", press Send.
-4. Within 15 seconds a panel shows: a plain summary, the likely cause, and a fix prompt with a Copy button.
-5. Below it: "Get this for your own app" with a Start free button.
+### A. Visitor tries the demo (no account)
+The demo is a story of seven scenes, like the stories on Instagram: one sentence and one thing to press, with a hand-drawn arrow on it. "Next" does that step for them and "Back" goes back.
+
+1. Visitor opens `/` and presses "Try the demo". They see "Recipe box", an example app with a bug. The arrow is on "Save recipe".
+2. They press it and nothing happens. The arrow moves to "Report a bug".
+3. "Save does nothing" is already written. They press Send.
+4. Now they are the owner: the visitor's words, the screenshot, and what really went wrong.
+5. The fix prompt, with a Copy button, within 15 seconds.
+6. They press "Paste the fix" and the app is loaded again without the bug. Saving works.
+7. The price: 10 reports are free, report 11 is saved but locked, and Pro opens it. "Start free" and "Get Pro".
 
 ### B. Sara signs up
 1. Sara clicks Start free and enters an email and a password, or uses Google or GitHub. There is no email to confirm.
@@ -108,7 +112,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 ### Landing (LND)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| LND-1 | `/` has a live demo: broken demo app, real widget, result panel (journey A). **Not built.** | P0 | A new visitor reaches a visible fix prompt in under 60 seconds, no sign-up, no help. Works at 390px width. |
+| LND-1 | `/` has a live demo: broken demo app, real widget, result panel (journey A). Every link to `/#demo` opens it. | P0 | A new visitor reaches a visible fix prompt in under 60 seconds, no sign-up, no help. Works at 390px width. |
 | LND-2 | Pricing block shows Free and Pro with exact limits and a Start button. | P0 | Numbers match section 8 and `src/lib/plans.ts`. |
 | LND-3 | A sample report is shown at real size, labelled "Example". **Not built.** | P0 | It is the same component as the dashboard report detail. |
 | LND-4 | `/docs/install` explains install for Lovable and for Cursor/Bolt/other, with copyable text. | P1 | Each path has a snippet and the sentence to paste into the AI tool. |
@@ -156,7 +160,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | ING-3 | Over the plan limit: save as locked, skip the AI call. | P0 | Report 11 is stored, locked, and costs us nothing. Also when many reports arrive at the same moment. |
 | ING-4 | Server-side redaction pass on every text field before saving. | P0 | Unit test with sample tokens, emails, JWTs. |
 | ING-5 | The widget asks for its look with `GET /api/v1/widget`. That also updates `last_seen_at`, at most once a minute. | P0 | Powers SITE-2. |
-| ING-6 | Demo key runs the pipeline without saving anything and returns the result in the response. **Not built.** | P0 | Powers LND-1. Daily cap with a fallback prompt. |
+| ING-6 | Demo key runs the pipeline without saving anything and returns the result in the response (`POST /api/v1/demo`). | P0 | Powers LND-1. Daily cap with a fallback prompt. |
 
 ### Reports (RPT)
 | ID | Requirement | Pri | Done when |

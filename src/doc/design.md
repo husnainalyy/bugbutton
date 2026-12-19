@@ -65,6 +65,7 @@ Shared component: `src/components/ui/button.tsx`.
 | --- | --- | --- |
 | `underline` | Black, bold, uppercase, mint underline | Hero and other text actions on white |
 | `nav` | Same underline, smaller, 44px high to press | Header “Start free” and “Menu” |
+| `ink` | Black pill, white type. Hover turns mint | “Try the demo” in the hero. The one filled button on white |
 | `solid` | White pill, black type. Hover turns mint | Primary action on the black closing panel |
 | `outline` | White hairline pill. Hover fills white | Second action on the black panel |
 
@@ -75,7 +76,7 @@ Eyebrows are `src/components/ui/eyebrow.tsx`. `ink` on white, `paper` on the bla
 The landing is `/`. The sections stay in this order:
 
 1. Header. Logo, links (How it works, Pricing, The loop, Builders, FAQ), “Log in”, “Start free”, “Menu”. Someone who is signed in sees their initials instead, which lead to the dashboard. It hides on the way down and comes back on the way up.
-2. Hero. “Report” / “the bug”. The WebGL scene stays as it is.
+2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. “Try the demo” is the main action, “Start free” the second.
 3. Tool band. Lovable, Cursor, Bolt, v0, Supabase. Names only. No customer logos.
 4. Statement. The film slot grows as you scroll, then “Paste” / “the fix” and the plan limits. `#paste`. Pressing the slot plays the film full screen with sound.
 5. How it works. Three cards: Report, Evidence, Prompt. `#how`.
@@ -87,6 +88,17 @@ The landing is `/`. The sections stay in this order:
 11. Footer. White, mint ridges, light wordmark. Links to the install guide and the privacy page.
 
 `/docs/install` and `/privacy` share one quiet layout (`src/app/(landing)/_components/doc-page.tsx`): a title, a list of sections, and text.
+
+## The demo
+
+It opens over the page while the address ends in `#demo`, so any link can open it and the Back button closes it. `src/components/landing/demo`, words in `content/demo.ts`.
+
+- A full-screen story. Seven bars at the top, one sentence in display type, one window, and Back and Next below it.
+- The color says who you are: yellow is the visitor, mint is the owner, black is the price.
+- A hand-drawn arrow with one loop (`src/components/ui/hand-arrow.tsx`) points at the only thing to press. Use it for that and nothing else. In the app it comes with a few words, and everything but the button goes darker. In the owner's scenes it lies between Back and Next, so it never covers what they read.
+- In the app's scenes Next is an outline, because the button in the app is the main one. Elsewhere it is solid.
+- The example app is Recipe box, the same one as in the film: tomato, yellow and green. Those colors stay inside its window.
+- What is shown was really captured by the widget. Only the server of Recipe box is pretended.
 
 ## Phones and tablets
 

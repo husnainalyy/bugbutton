@@ -25,6 +25,8 @@ type Options = {
   inline: boolean;
   /** The dashboard's preview takes no pictures and sends nothing. */
   preview: boolean;
+  /** Words that are already filled in. Then only Send is left to press. */
+  starter?: string;
   send: Send;
   onClose: () => void;
 };
@@ -38,7 +40,7 @@ const MAX_ADDED = 2;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function createPanel({ config, badge, root, inline, preview, send, onClose }: Options) {
+export function createPanel({ config, badge, root, inline, preview, starter = "", send, onClose }: Options) {
   let kind: string = KINDS[0][0];
   let screenshot: Blob | null = null;
   let picked: Picked | null = null;
@@ -49,7 +51,8 @@ export function createPanel({ config, badge, root, inline, preview, send, onClos
   const panel = h("section", { class: `panel ${inline ? "inline" : "float"}`, role: inline ? "form" : "dialog", "aria-label": config.title, "data-side": config.side });
 
   // What went wrong
-  const message = h("textarea", { name: "message", rows: 4, maxlength: 1000, placeholder: "I pressed Save and nothing happened.", "aria-label": config.title, "aria-describedby": "bb-bad" });
+  const message = h("textarea", { name: "message", rows: 4, maxlength: 1000, placeholder: "I pressed Save and nothing happened.", "data-short": Boolean(starter), "aria-label": config.title, "aria-describedby": "bb-bad" });
+  message.value = starter;
   const problem = h("p", { class: "bad", id: "bb-bad", role: "alert", hidden: true });
   const quiet = () => {
     problem.hidden = true;
@@ -192,9 +195,8 @@ export function createPanel({ config, badge, root, inline, preview, send, onClos
   const form = h(
     "form",
     { novalidate: true, submit: onSubmit },
-    kinds, message, problem,
-    config.screenshot ? proof : h("div", { class: "do" }, point, add, file),
-    added, who, contact, contactHint, details, submit,
+    h("div", { class: "fields" }, kinds, message, problem, config.screenshot ? proof : h("div", { class: "do" }, point, add, file), added, who, contact, contactHint, details),
+    submit, // under the fields, not in them: on a small screen the fields scroll and Send stays in view
     badge ? h("p", { class: "by" }, h("a", { href: badge, target: "_blank", rel: "noopener" }, "Powered by BugButton")) : null,
   );
   const header = h(
@@ -233,7 +235,7 @@ export function createPanel({ config, badge, root, inline, preview, send, onClos
   }
 
   function reset() {
-    message.value = "";
+    message.value = starter;
     picked = null;
     pictures = [];
     screenshot = null;
@@ -251,7 +253,8 @@ export function createPanel({ config, badge, root, inline, preview, send, onClos
     showWho();
     refreshDetails();
     if (config.screenshot && !screenshot) void takeShot();
-    if (focus) message.focus({ preventScroll: true });
+    // With the words filled in, the keyboard of a phone would only cover Send.
+    if (focus) (starter ? submit : message).focus({ preventScroll: true });
   }
 
   // Tab stays inside while it floats over the page. Escape closes it.

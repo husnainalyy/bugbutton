@@ -39,7 +39,7 @@ Scanner versions are pinned in `security.yml`, and every action is pinned to a c
 | `api.test.ts` | Widget and report endpoints, cleaning, limits, Stripe signature, daily run, unsubscribe, export |
 | `billing.test.ts` | Pro opens locked reports, the end of Pro locks them again |
 | `security.test.ts` | Login on every dashboard page, other people's data, locked words, redirects, headers, secrets in browser files |
-| `browser.test.ts` | Sign up, add a site, send a report with the widget, read it, log in with a wrong and a right password |
+| `browser.test.ts` | Sign up, add a site, send a report with the widget, read it, log in with a wrong and a right password, play the demo without an account |
 
 On your own computer, with Docker running:
 

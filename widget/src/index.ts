@@ -1,4 +1,5 @@
 import type { WidgetConfig } from "../../src/lib/widget/config";
+import type { DemoMessage } from "../../src/lib/widget/demo";
 import { describePage, identify } from "./about";
 import { pageFetch, quietly, seen, startCapture } from "./capture";
 import { h } from "./dom";
@@ -28,27 +29,26 @@ function inkOn(color: string): string {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#121212" : "#ffffff";
 }
 
+const payloadOf = (key: string, draft: Draft) => ({
+  key,
+  message: draft.message,
+  kind: draft.kind,
+  name: draft.name,
+  email: draft.email,
+  account: draft.account,
+  page: location.pathname,
+  viewport: { width: innerWidth, height: innerHeight },
+  errors: seen.errors,
+  requests: seen.requests,
+  clicks: seen.clicks,
+  picked: draft.picked && { selector: draft.picked.selector, text: draft.picked.text },
+  context: describePage(),
+});
+
 function makeSend(base: string, key: string): Send {
   return async (draft: Draft) => {
     const form = new FormData();
-    form.set(
-      "payload",
-      JSON.stringify({
-        key,
-        message: draft.message,
-        kind: draft.kind,
-        name: draft.name,
-        email: draft.email,
-        account: draft.account,
-        page: location.pathname,
-        viewport: { width: innerWidth, height: innerHeight },
-        errors: seen.errors,
-        requests: seen.requests,
-        clicks: seen.clicks,
-        picked: draft.picked && { selector: draft.picked.selector, text: draft.picked.text },
-        context: describePage(),
-      }),
-    );
+    form.set("payload", JSON.stringify(payloadOf(key, draft)));
     if (draft.screenshot) form.set("screenshot", draft.screenshot, "screenshot.jpg");
     draft.pictures.forEach((picture, i) => form.set(`picture${i + 1}`, picture, `picture${i + 1}.jpg`));
     try {
@@ -100,9 +100,9 @@ function makeRoot(config: WidgetConfig, into?: Element) {
   return { host, root };
 }
 
-type Place = { base: string; key: string; send: Send; preview: boolean; still?: boolean };
+type Place = { base: string; key: string; send: Send; preview: boolean; still?: boolean; starter?: string };
 
-function mount(answer: Answer, { base, key, send, preview, still = false }: Place) {
+function mount(answer: Answer, { base, key, send, preview, still = false, starter }: Place) {
   const { config } = answer;
   const badge = answer.badge ? `${base}/?ref=${encodeURIComponent(key)}` : null;
   const { host, root } = makeRoot(config);
@@ -120,7 +120,7 @@ function mount(answer: Answer, { base, key, send, preview, still = false }: Plac
     if (current && !current.panel.hidden) return;
     back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!current) {
-      current = createPanel({ config, badge, root, inline: false, preview, send, onClose: close });
+      current = createPanel({ config, badge, root, inline: false, preview, starter, send, onClose: close });
       root.append(current.panel);
     }
     current.panel.hidden = false;
@@ -174,15 +174,35 @@ function startPreview(base: string) {
   window.parent.postMessage({ type: "bugbutton:ready" }, origin);
 }
 
+const isOurs = (event: Event) => event.composedPath().some((node) => node instanceof Element && node.localName === "bugbutton-widget");
+
+/**
+ * The demo on the landing page: the real button on an example app that is broken. The report goes to
+ * the page around it instead of to a site, and the words are filled in.
+ */
+function startDemo(base: string, starter: string) {
+  const { origin } = self; // the example app is served by us, next to the page around it
+  const tell = (message: DemoMessage) => window.parent.postMessage(message, origin);
+  startCapture(isOurs);
+  window.addEventListener("bugbutton:look", () => tell({ type: "bugbutton:demo", what: "seen", errors: seen.errors, requests: seen.requests, clicks: seen.clicks }));
+  const send: Send = (draft) => {
+    tell({ type: "bugbutton:demo", what: "sent", report: payloadOf("demo", draft), screenshot: draft.screenshot });
+    return Promise.resolve(null);
+  };
+  mount({ config: { ...FALLBACK, style: "button", contact: false, account: false }, badge: false }, { base, key: "demo", send, preview: false, starter });
+}
+
 async function start(script: HTMLScriptElement) {
   const base = new URL(script.src).origin;
   picturesFrom(base);
   if (script.hasAttribute("data-preview")) return startPreview(base);
+  const demo = script.getAttribute("data-demo");
+  if (demo) return startDemo(base, demo);
 
   const key = script.getAttribute("data-key");
   const page = window as Window & { BugButton?: Api };
   if (!key || page.BugButton) return; // no key, or the line is there twice
-  startCapture((event) => event.composedPath().some((node) => node instanceof Element && node.localName === "bugbutton-widget"));
+  startCapture(isOurs);
 
   let shown: ReturnType<typeof mount> | null = null;
   let wanted = false;
