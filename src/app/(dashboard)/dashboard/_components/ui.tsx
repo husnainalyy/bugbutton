@@ -57,11 +57,11 @@ export function PageTitle({ children, beside, action }: { children: ReactNode; b
   );
 }
 
-type PaneProps = { i?: number; dark?: boolean; className?: string; title?: string; action?: ReactNode; children: ReactNode };
+type PaneProps = { id?: string; i?: number; dark?: boolean; className?: string; title?: string; action?: ReactNode; children: ReactNode };
 
-export function Pane({ i = 0, dark = false, className, title, action, children }: PaneProps) {
+export function Pane({ id, i = 0, dark = false, className, title, action, children }: PaneProps) {
   return (
-    <section aria-label={title} style={order(i)} className={cn("app-land min-w-0 p-5 max-sm:p-4", dark ? "app-dark" : "app-pane", className)}>
+    <section id={id} aria-label={title} style={order(i)} className={cn("app-land min-w-0 scroll-mt-6 p-5 max-sm:p-4", dark ? "app-dark" : "app-pane", className)}>
       {title ? (
         <header className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
           <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>
