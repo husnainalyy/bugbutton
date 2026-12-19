@@ -100,7 +100,7 @@ Checked with reports sent through the real widget.
 - [x] LND-2 Pricing section: sites, reports and how to pay always agree on one plan, price and button. Choosing Pro survives sign-up and login. The same component is on Billing
 - [x] Signed-in people see their avatar and "Dashboard" on the landing page instead of the sign-up links
 - [ ] LND-3 Example report at real size
-- [x] Our own 15 second film in the video slot under the hero, in place of another studio's showreel. The slot plays a silent copy, full screen plays it with sound. Drawn in `film/index.html`, rendered with `film/render.mjs`
+- [x] Our own 15 second film in the video slot under the hero, in place of another studio's showreel. The slot plays a silent copy, full screen plays it with sound. Visitors who ask for less motion see its end card as a still in the slot. Drawn in `film/index.html`, rendered with `film/render.mjs`
 - [x] LND-4, 5 `/docs/install` and `/privacy` (P1)
 
 ## 8. Billing

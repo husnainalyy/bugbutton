@@ -13,6 +13,8 @@ import { groupLines, NK_LINE_MASK_CLASS } from "@/lib/split-lines";
 import { StatementFullscreen } from "./StatementFullscreen";
 
 const SLOT_VIDEO = "/videos/bugbutton-film-slot.mp4";
+/* The end card, with the logo. It is the picture for visitors who ask for less motion. */
+const STILL_SECONDS = 14.9;
 const TRAMA_MASK = "linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%)";
 
 /* nk's DISPLAY_TEXT_VIDEO_SCROLL: the video starts moving when the slot's centre
@@ -24,7 +26,7 @@ const VIDEO_SCRUB = 0.1;
    as 5px, and the scroll code divides out the scale so it stays 5px while it moves. */
 const VIDEO_RADIUS = 5;
 
-/* The film is white on a white page, so a hairline shows where it ends. It is an outline
+/* The film's close-ups are white on a white page, so a hairline shows where it ends. It is an outline
    drawn over the video's edge, and it stays 1px on screen the same way as the radius. */
 const VIDEO_BORDER = 1;
 
@@ -51,23 +53,40 @@ export function StatementSection() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
   const placeholderRef = useRef<HTMLSpanElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [shown, setShown] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
-  /* The slot fades in once the video is actually playing (nk does the same with its iframe). */
+  /* The slot fades in once the video is actually playing (nk does the same with its iframe).
+     Visitors who ask for less motion get the film's end card as a still. They can still
+     press the slot to play the film full screen. */
   useLayoutEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-    const onPlaying = () => setPlaying(true);
-    video.addEventListener("playing", onPlaying);
+    const show = () => setShown(true);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const seek = () => {
+        video.currentTime = STILL_SECONDS;
+      };
+      video.pause();
+      video.addEventListener("seeked", show);
+      if (video.readyState >= 1) seek();
+      else video.addEventListener("loadedmetadata", seek);
+      return () => {
+        video.removeEventListener("seeked", show);
+        video.removeEventListener("loadedmetadata", seek);
+      };
+    }
+
+    video.addEventListener("playing", show);
     // The video can start before this listener exists (hydration), so check once too.
     const frame = requestAnimationFrame(() => {
-      if (!video.paused && video.readyState >= 3) setPlaying(true);
+      if (!video.paused && video.readyState >= 3) setShown(true);
     });
     return () => {
       cancelAnimationFrame(frame);
-      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("playing", show);
     };
   }, []);
 
@@ -194,7 +213,7 @@ export function StatementSection() {
                 preload="auto"
                 disablePictureInPicture
                 className={`pointer-events-none absolute inset-0 size-full rounded-[5px] object-cover outline-1 -outline-offset-1 outline-[var(--border)] will-change-transform transition-opacity duration-[1400ms] ease-[var(--ease-soft)] motion-reduce:transition-none ${
-                  playing ? "opacity-100" : "opacity-0"
+                  shown ? "opacity-100" : "opacity-0"
                 }`}
               />
               <button
