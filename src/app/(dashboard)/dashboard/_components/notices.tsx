@@ -122,7 +122,7 @@ export function NoticeBell({ notices }: { notices: Notice[] }) {
           <div role="dialog" aria-label="Notifications" className="app-pop app-float overflow-hidden rounded-[22px]">
             <div className="flex min-h-12 items-center justify-between border-b border-[var(--line)] px-4 py-2">
               <h2 className="text-[14px] font-bold">Notifications</h2>
-              <Link href="/dashboard/settings" onClick={close} className="app-link text-[12.5px]">
+              <Link href="/dashboard/settings#emails" onClick={close} className="app-link text-[12.5px]">
                 Email settings
               </Link>
             </div>

@@ -36,7 +36,7 @@ There is a test account on the live project. Its email and password are in `.env
 - [x] Our black, white and mint in the dashboard, light and dark
 - [x] Avatar menu: settings, billing, sites, help, log out. "Add site" next to the Dashboard title opens Sites
 - [x] All accounts, sites and reports were deleted on 19 Dec for a fresh start, with the demo data and the test account
-- [x] Settings: name, light or dark, email choices, test email, password
+- [x] Settings on one page since 20 Dec, no tabs: account card (plan, reports this month, sites, how you log in), name, light or dark shown as small pictures, email choices, test email, password
 - [x] Notifications: new reports show up within 15 seconds without a reload, with a pop-up. Opening the bell marks them read.
 - [x] Site page, calmer since 18 Dec: plain panels, no black or mint blocks. "Your button" with the phone preview beside it (Place always open, the rest in rows), then Settings in rows, then Reports with their figures in one line. A row shows its value and opens on its own
 - [x] Help center with search

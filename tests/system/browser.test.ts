@@ -172,6 +172,43 @@ test("on Free with more sites, the owner sees which one is on and can switch", a
   assert.deepEqual(problems, []);
 });
 
+test("settings are saved: name, emails, light or dark, password", async () => {
+  const owner = await newOwner();
+  const { page, problems } = await openWindow();
+  await page.context().addCookies(cookiesOf(owner));
+  await page.goto(`${APP}/dashboard/settings`);
+  const pane = (name: string) => page.getByRole("region", { name, exact: true });
+  for (const fact of ["Free plan", "0 of 10", "Email and password"]) await pane("Your account").getByText(fact, { exact: true }).waitFor();
+
+  await pane("Profile").getByLabel("Name").fill("Sara Khan");
+  await pane("Profile").getByRole("button", { name: "Save" }).click();
+  await pane("Your account").getByRole("heading", { name: "Sara Khan" }).waitFor();
+  await pane("Emails").getByRole("switch", { name: "New reports" }).click();
+  await page.getByText("Email choices saved").waitFor();
+  await pane("Appearance").getByRole("button", { name: "Dark" }).click();
+
+  const next = "another long password";
+  const change = async (current: string) => {
+    await page.getByLabel("Current password").fill(current);
+    await page.getByLabel("New password").fill(next);
+    await page.getByRole("button", { name: "Save the new password" }).click();
+  };
+  await change("not the password");
+  await page.getByText("Your current password is not right.").waitFor();
+  await change(owner.password);
+  await page.getByText("Password changed").waitFor();
+
+  for (const width of [1280, 768, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${APP}/dashboard/settings`);
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= width, `settings fit ${width}px`);
+  }
+  assert.equal(await page.getByRole("switch", { name: "New reports" }).getAttribute("aria-checked"), "false");
+  assert.equal(await page.getByRole("switch", { name: "Monthly limit" }).getAttribute("aria-checked"), "true");
+  assert.equal(await page.getByRole("button", { name: "Dark", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.deepEqual(problems, []);
+});
+
 test("the public pages open without an error", async () => {
   const { page, problems } = await openWindow();
   for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy"]) {

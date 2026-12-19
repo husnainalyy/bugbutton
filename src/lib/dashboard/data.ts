@@ -48,6 +48,8 @@ function must<T>(result: { data: T; error: { message: string } | null }): NonNul
   return result.data as NonNullable<T>;
 }
 
+const LOGINS: Record<string, string> = { email: "Email and password", google: "Google", github: "GitHub" };
+
 /** Everything the shell and the overview need. All reads use the owner's session, so RLS applies. */
 export const getAccount = cache(async () => {
   const claims = await requireClaims();
@@ -70,6 +72,7 @@ export const getAccount = cache(async () => {
   if (subscription.error) throw new Error(subscription.error.message);
   if (openThisMonth.error) throw new Error(openThisMonth.error.message);
 
+  const providers: string[] = user.data.user?.app_metadata.providers ?? ["email"];
   const plan: PlanId = subscription.data?.plan ?? "free";
   const end = subscription.data?.status === ENDING ? subscription.data.current_period_end : null;
   const rows = must(siteRows);
@@ -111,7 +114,9 @@ export const getAccount = cache(async () => {
   return {
     email: typeof claims.email === "string" ? claims.email : "",
     preferences: readPreferences(user.data.user?.user_metadata),
-    hasPassword: user.data.user?.app_metadata.providers?.includes("email") ?? true,
+    hasPassword: providers.includes("email"),
+    /** The ways they can log in, in words. */
+    logins: providers.map((provider) => LOGINS[provider] ?? provider).join(", "),
     plan,
     limits: PLANS[plan],
     /** Their plan in two to five words. A cancelled Pro says until when, so nobody thinks the cancelling failed. */
