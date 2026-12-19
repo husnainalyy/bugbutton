@@ -2,14 +2,14 @@
 
 Repository: https://github.com/husnainalyy/bugbutton.git
 
-This file is the test plan for two things. The first is the fix prompt Sara pastes into a builder. The second is the code that builder writes from the prompt. The landing page is already built. Auth and the dashboard come next. They will call the same prompt function this eval calls.
+This file explains how we test two things. The first is the fix prompt Sara pastes into a builder. The second is the code that builder writes from the prompt. The report endpoint and the dashboard use the same prompt code that this eval calls.
 
 ## What an eval is
 
 A normal test expects one exact answer. The fix prompt is written in words, and a model can phrase it differently each time. An eval still has a pass or fail. It checks the properties that matter for this product:
 
 1. A case is a realistic bug report, plus what must be true of the answer.
-2. The runner calls `generateFixPrompt`, the same function the ingest route will call.
+2. The runner calls `generateFixPrompt`. It runs the same code as the report endpoint, which calls `writeFixPrompt` to also learn who wrote the prompt, the model or the template.
 3. Rule graders score the exact things (quotes, secrets, format).
 4. A model judge is only for meaning that a rule cannot check. It is not part of the merge gate.
 
@@ -19,7 +19,7 @@ The product's AI job is small. A visitor reports a bug. Sara, who does not read 
 - `likely_cause`, hedged, at most 400 characters
 - `fix_prompt`, at most 1,800 characters, written to paste into Lovable, Cursor, Bolt, or v0
 
-The evidence is the message, the page path, console errors, failed requests, and the last clicks. Passwords, input values, cookies, and query strings are not in that evidence. If a secret still shows up, the answer must not repeat it.
+The evidence is the message, the page path, console errors, failed requests, the last clicks, and the element the visitor pointed at. Passwords, input values, cookies, and query strings are not in that evidence. If a secret still shows up, the answer must not repeat it.
 
 ## Where it lives
 
@@ -111,7 +111,7 @@ The judge graders named on the cases (`judge_grounded`, `judge_plain`, `judge_us
 
 ## Where it runs
 
-The merge pipeline (`.github/workflows/ci.yml`, job **BugButton Tests**) runs:
+The tests workflow (`.github/workflows/tests.yml`, job **Unit Tests**) runs these on every push. The required check **BugButton Tests** is green only when they pass:
 
 ```
 npm run eval -- --template --no-judge --runs 1
@@ -129,5 +129,6 @@ Run the model workflow after changing the system prompt, the template, or the mo
 - 25 cases show these situations. They do not show every bug.
 - CI grades the template, not a live model, unless someone starts the manual workflow.
 - The code eval uses five small fixtures. It does not open Cursor, and it does not prove a live Lovable app was fixed. That remains a manual test on one real app.
+- The full suite has only run on the template. On the live model, one injection case was run and passed.
 - There is no retrieval step, so there is no retrieval score.
 - The landing page copy is not part of this eval.

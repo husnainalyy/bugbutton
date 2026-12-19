@@ -58,10 +58,10 @@ Not covered, because the tests never leave the machine: Stripe's payment page, G
 
 | Branch | What it is |
 | --- | --- |
-| `main` | The branch that ships. The landing page is here. |
-| `staging` | The branch used to promote a finished slice before `main`. |
-| `dev` | The branch for the next work: auth, then the dashboard. |
+| `main` | What is live. Vercel puts each push to it on https://bugbutton.vercel.app |
+| `staging` | Kept on the same commit as `main` |
+| `dev` | Where work happens |
 
-Open the work on `dev`. Open a pull request into `staging` or `main`. Merge when Security Scan, BugButton Tests, and BugButton Build are green. GitHub requires exactly these three names before `main`, so keep them when a workflow changes. Do not push past a red check.
+Commit on `dev` and push. To ship, open a pull request from `dev` into `main`, merge it with a merge commit, then move `dev` and `staging` to the same commit. Do not delete them. Merge when Security Scan, BugButton Tests, and BugButton Build are green. GitHub requires exactly these three names before `main`, so keep them when a workflow changes. Do not push past a red check.
 
-The first commit went straight to `main` because the GitHub repository was empty and the landing was already finished. From here, new work goes through a pull request so this pipeline is the merge gate.
+Migrations in `supabase/migrations` do not run by themselves. Push them to the live database before the code that needs them.
