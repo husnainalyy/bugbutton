@@ -127,9 +127,11 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                   {home.hero.demo}
                   <span aria-hidden="true">→</span>
                 </Button>
-                <Button href={signedIn ? "/dashboard" : home.hero.ctaHref} variant="underline">
-                  {signedIn ? "Your dashboard" : home.hero.cta}
-                </Button>
+                {signedIn ? null : (
+                  <Button href={home.hero.ctaHref} variant="underline">
+                    {home.hero.cta}
+                  </Button>
+                )}
               </div>
               <p className="text-[14px] leading-[20px] tracking-[-0.01em] text-[#545454]">{home.hero.demoNote}</p>
             </div>
