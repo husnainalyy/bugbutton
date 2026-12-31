@@ -19,7 +19,7 @@ If these files disagree with a request in chat, say so and ask which wins. If th
 
 BugButton adds a "Report a bug" button to a website with one line of code. A visitor reports a problem. The site owner gets a screenshot, the page errors and a ready-to-paste prompt for their AI builder (Lovable, Cursor, Bolt, v0).
 
-It is live at https://bugbutton.vercel.app. What matters, in order: a clear and polished user experience, a clear path to money, then code quality. So: fewer features, done well. Do not add features that are not in `requirements.md`.
+It is live at https://bugbutton.click. What matters, in order: a clear and polished user experience, a clear path to money, then code quality. So: fewer features, done well. Do not add features that are not in `requirements.md`.
 
 ## 2. Stack
 

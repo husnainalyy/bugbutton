@@ -316,7 +316,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 ## 11. Deployment
 
-`main` goes live on https://bugbutton.vercel.app with each push. Previews of `dev` have no settings, so login does not work there. To set it up from nothing:
+`main` goes live on https://bugbutton.click with each push. Previews of `dev` have no settings, so login does not work there. To set it up from nothing:
 
 1. Make a Supabase project and run `npx supabase db push`. It creates the tables and the private bucket. Turn off email confirmation. Add `<address>/auth/callback` to the allowed redirects. Turn on Google and GitHub if you want them.
 2. Run `npm run paddle:setup -- --address=<address>` with the key of the Paddle account. Put the token it prints in `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, and the secret of the webhook (Paddle, Developer tools > Notifications) in `PADDLE_WEBHOOK_SECRET`.

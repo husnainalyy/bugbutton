@@ -11,7 +11,7 @@ One line of code adds a "Report a bug" button to any website. Each report comes 
 
 [![Build](https://github.com/husnainalyy/bugbutton/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/husnainalyy/bugbutton/actions/workflows/ci.yml) [![Tests](https://github.com/husnainalyy/bugbutton/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/husnainalyy/bugbutton/actions/workflows/tests.yml) [![Security](https://github.com/husnainalyy/bugbutton/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/husnainalyy/bugbutton/actions/workflows/security.yml)
 
-**[Open the live app](https://bugbutton.vercel.app)** · [Watch the 15 second film](https://bugbutton.vercel.app/videos/bugbutton-film.mp4) · [Install guide](https://bugbutton.vercel.app/docs/install) · [Privacy](https://bugbutton.vercel.app/privacy)
+**[Open the live app](https://bugbutton.click)** · [Watch the 15 second film](https://bugbutton.click/videos/bugbutton-film.mp4) · [Install guide](https://bugbutton.click/docs/install) · [Privacy](https://bugbutton.click/privacy)
 
 <img src=".github/images/report.webp" alt="A report in the dashboard: what the visitor wrote, the screenshot, the error, the failed request and the fix prompt" width="900">
 
@@ -52,17 +52,17 @@ One line of code adds a "Report a bug" button to any website. Each report comes 
 
 ## Start in a few minutes
 
-**See it first.** Press **Try the demo** on [bugbutton.vercel.app](https://bugbutton.vercel.app). You report a bug as a visitor, then read the fix as the owner. It takes about 30 seconds and needs no account.
+**See it first.** Press **Try the demo** on [bugbutton.click](https://bugbutton.click). You report a bug as a visitor, then read the fix as the owner. It takes about 30 seconds and needs no account.
 
 **Then use it on your own site:**
 
-1. [Make a free account](https://bugbutton.vercel.app/signup). An email and a password are enough, and there is no email to confirm.
+1. [Make a free account](https://bugbutton.click/signup). An email and a password are enough, and there is no email to confirm.
 2. Add your site with the address people use to open it, such as `https://myapp.com`.
 3. Copy the message from the site's page and paste it into the chat of Lovable, Cursor, Bolt or v0. If you edit the code yourself, copy the one line instead.
 4. Publish your app and open it once. The dashboard changes from "Waiting for the first visit" to "Connected".
 5. Pull out the tab on the side of your app and send yourself a report. It opens in the dashboard with the screenshot, the last errors and the fix prompt.
 
-The [install guide](https://bugbutton.vercel.app/docs/install) shows the steps for each tool.
+The [install guide](https://bugbutton.click/docs/install) shows the steps for each tool.
 
 ## What you get
 
@@ -104,7 +104,7 @@ Reports over the limit are never thrown away. They are saved and locked, and the
 Each site in the dashboard has its own line. Put it just before `</body>`, on every page:
 
 ```html
-<script src="https://bugbutton.vercel.app/widget.js" data-key="bb_pk_..." defer></script>
+<script src="https://bugbutton.click/widget.js" data-key="bb_pk_..." defer></script>
 ```
 
 If an AI tool builds the app, press **Copy the message** on the site's page and paste that into its chat. The key is public by design. It only says which site a report belongs to, and it works only on the addresses you allow.
@@ -340,7 +340,7 @@ src/doc/            the documents below
 
 ## Status
 
-The app is live at [bugbutton.vercel.app](https://bugbutton.vercel.app). What is still open:
+The app is live at [bugbutton.click](https://bugbutton.click). What is still open:
 
 - **Payments:** the Pro checkout does not take real cards yet.
 - **Browsers:** checked in Chrome. Safari, Firefox and real phones come next.

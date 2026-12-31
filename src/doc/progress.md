@@ -116,7 +116,7 @@ Checked with reports sent through the real widget.
 - [ ] Paddle sandbox: key in `.env.local`, `npm run paddle:setup`, then the whole path by hand: pay, refused card, switch, cancel, Keep Pro, change card, PDF
 - [ ] Before this goes to `main`: run the migration `20261231120000_paddle_billing.sql` on the live database, and set the three Paddle values on Vercel. Without them nobody can pay
 - [ ] Paddle live account, only after the sandbox passed
-- [ ] Terms, a refund policy and contact details on the site. Paddle checks for these before it approves an account
+- [x] `/terms`, `/refunds` and a contact email in the footer (31 Dec). Paddle checks for these before it approves an account. The seller, the email and the 14 days are in `src/lib/contact.ts`
 - [ ] Drop the `stripe_` columns once `main` does not read them
 - [~] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
 - [~] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
@@ -129,6 +129,7 @@ Checked with reports sent through the real widget.
 ## 9. Ship
 
 - [x] Deployed to Vercel on the owner's own account (`husnainalyy`, project `bugbutton`), 18 Dec: https://bugbutton.vercel.app. Settings are stored for production only, so previews of `dev` have none. Run on the live site: sign-up, connecting the real Lovable page, 12 reports, locks and emails. Stripe reaches the live webhook and the plan changes
+- [x] Own address https://bugbutton.click (31 Dec): bought at Spaceship, A records for `@` and `www` point to Vercel. The old address keeps working, so buttons that load from it do too
 - Vercel puts `main` live on each push to it. Work goes in on `dev`, then through a pull request into `main` once the checks are green. `staging` is kept on the same commit
 - [~] Supabase sends Google, GitHub and password reset back to the live site, and to localhost while developing (checked 18 Dec). A real Google or GitHub login on the live site is still to be tried by hand
 - [ ] Pay by hand on the live site with the test card. Paddle in sandbox first
@@ -141,7 +142,7 @@ Checked with reports sent through the real widget.
 - [x] Found by the system tests and fixed: reports that arrived at the same moment could open more than the 10 free ones. Pages can no longer be framed by another site
 - [ ] Look at the emails in a real inbox (Gmail, Outlook, Apple Mail)
 - [~] Test on a real Lovable app and a plain HTML page: the HTML page runs on every push. The Lovable app has to be tried with the live address
-- [ ] The four quotes under "Builders" on the landing page are made up. Replace them, label them as examples, or take them out
+- [x] The four made up quotes under "Builders" are off the landing page (31 Dec). The section comes back with real ones
 
 Cut on 19 Dec, because they did not help with report, evidence, fix: credits for visitors (MAIL-5) and marketing emails with their unsubscribe page (MAIL-7, MAIL-8). `CRON_SECRET` and `MAIL_POSTAL_ADDRESS` can be removed on Vercel.
 

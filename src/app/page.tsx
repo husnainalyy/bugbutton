@@ -5,7 +5,6 @@ import { LogoMarquee } from "@/components/landing/marquee/LogoMarquee";
 import { StatementSection } from "@/components/landing/statement/StatementSection";
 import { ImpactSection } from "@/components/landing/impact/ImpactSection";
 import { IntegrationsSection } from "@/components/landing/integrations/IntegrationsSection";
-import { VoicesSection } from "@/components/landing/voices/VoicesSection";
 import { PricingSection } from "@/components/landing/pricing/PricingSection";
 import { LandingFaq } from "@/components/landing/faq/LandingFaq";
 import { ContactCta } from "@/components/landing/cta/ContactCta";
@@ -24,7 +23,6 @@ export default async function HomePage() {
         <StatementSection />
         <ImpactSection />
         <IntegrationsSection />
-        <VoicesSection />
         <PricingSection owner={viewer ? { plan: viewer.plan, paid: "unknown" } : null} />
         <LandingFaq signedIn={viewer !== null} />
         <ContactCta signedIn={viewer !== null} />

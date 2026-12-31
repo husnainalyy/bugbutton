@@ -2,7 +2,7 @@
 
 Repository: https://github.com/husnainalyy/bugbutton.git
 
-Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.vercel.app.
+Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.click.
 
 **Not built yet:** the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
 

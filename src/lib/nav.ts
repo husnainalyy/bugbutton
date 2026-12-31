@@ -14,8 +14,7 @@ export const primaryNav: NavItem[] = [
   },
   { number: "02", label: "Pricing", href: "/#pricing" },
   { number: "03", label: "The loop", href: "/#loop" },
-  { number: "04", label: "Builders", href: "/#examples" },
-  { number: "05", label: "FAQ", href: "/#faq" },
+  { number: "04", label: "FAQ", href: "/#faq" },
 ];
 
 export const moreNav: NavItem[] = [

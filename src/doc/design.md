@@ -75,19 +75,19 @@ Eyebrows are `src/components/ui/eyebrow.tsx`. `ink` on white, `paper` on the bla
 
 The landing is `/`. The sections stay in this order:
 
-1. Header. Logo, links (How it works, Pricing, The loop, Builders, FAQ), “Log in”, “Start free”, “Menu”. Someone who is signed in sees their initials instead, which lead to the dashboard. It hides on the way down and comes back on the way up.
+1. Header. Logo, links (How it works, Pricing, The loop, FAQ), “Log in”, “Start free”, “Menu”. Someone who is signed in sees their initials instead, which lead to the dashboard. It hides on the way down and comes back on the way up.
 2. Hero. “Report” / “the bug”. The WebGL scene stays as it is. Touching the bar shakes it and throws small solid mint dots, every time: on the way in, while the pointer moves along it, on a tap or swipe, and while a phone scrolls. With less motion asked for, it stays still. It stops drawing while a full-screen window, such as the demo, covers it. “Try the demo” is the only button, for everyone. “Start free” and the dashboard are in the header, and on a phone in the menu.
 3. Tool band. Lovable, Cursor, Bolt, v0, Supabase. Names only. No customer logos.
 4. Statement. The film slot grows as you scroll, then “Paste” / “the fix” and the plan limits. `#paste`. Pressing the slot plays the film full screen with sound.
 5. How it works. Three cards: Report, Evidence, Prompt. `#how`.
 6. The loop. Four pinned steps. The hub stays 188px and does not move. `#loop`.
-7. Builders. Four quotes. The people, the words and the portraits were made for this page. `#examples`.
+7. Builders is off the page since 31 Dec: its four quotes were made up. `VoicesSection` and `content/voices.ts` stay for real quotes, with the consent of the people in them.
 8. Pricing. Sites, reports and how to pay always agree on one plan, price and button. `#pricing`. Billing in the dashboard uses the same component.
 9. FAQ. The five product questions. `#faq`.
 10. Closing panel. Black, two white pills. `#start`.
-11. Footer. White, mint ridges, light wordmark. Links to the install guide and the privacy page.
+11. Footer. White, mint ridges, light wordmark. A contact email, and links to the install guide, terms, privacy and refunds.
 
-`/docs/install` and `/privacy` share one quiet layout (`src/app/(landing)/_components/doc-page.tsx`): a title, a list of sections, and text.
+`/docs/install`, `/privacy`, `/terms` and `/refunds` share one quiet layout (`src/app/(landing)/_components/doc-page.tsx`): a title, a list of sections, and text.
 
 ## The demo
 

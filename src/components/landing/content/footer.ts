@@ -1,5 +1,10 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
+
 export const footer = {
-  contacts: [{ label: "Start free", href: "/signup" }],
+  contacts: [
+    { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+    { label: "Start free", href: "/signup" },
+  ],
   nav: [
     {
       title: "Product",
@@ -7,7 +12,6 @@ export const footer = {
         { label: "Home", href: "/", current: true },
         { label: "How it works", href: "/#how" },
         { label: "The loop", href: "/#loop" },
-        { label: "Builders", href: "/#examples" },
         { label: "Install guide", href: "/docs/install" },
       ],
     },
@@ -21,6 +25,10 @@ export const footer = {
   ],
   legal: {
     copyright: "BugButton. All rights reserved.",
-    links: [{ label: "Privacy", href: "/privacy" }],
+    links: [
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Refunds", href: "/refunds" },
+    ],
   },
 };

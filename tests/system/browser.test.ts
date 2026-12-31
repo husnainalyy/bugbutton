@@ -211,7 +211,7 @@ test("settings are saved: name, emails, light or dark, password", async () => {
 
 test("the public pages open without an error", async () => {
   const { page, problems } = await openWindow();
-  for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy"]) {
+  for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy", "/terms", "/refunds"]) {
     const answer = await page.goto(`${APP}${route}`);
     assert.equal(answer?.status(), 200, route);
     await page.locator("h1").first().waitFor();
@@ -221,7 +221,7 @@ test("the public pages open without an error", async () => {
 
 test("the public pages fit a phone", async () => {
   const { page } = await openWindow();
-  for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy"]) {
+  for (const route of ["/", "/login", "/signup", "/docs/install", "/privacy", "/terms", "/refunds"]) {
     await page.setViewportSize({ width: 390, height: 700 });
     await page.goto(`${APP}${route}`);
     await page.locator("h1").first().waitFor();

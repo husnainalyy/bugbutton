@@ -59,7 +59,7 @@ Not covered, because the tests never leave the machine: Paddle's payment window,
 
 | Branch | What it is |
 | --- | --- |
-| `main` | What is live. Vercel puts each push to it on https://bugbutton.vercel.app |
+| `main` | What is live. Vercel puts each push to it on https://bugbutton.click |
 | `staging` | Kept on the same commit as `main` |
 | `dev` | Where work happens |
 
