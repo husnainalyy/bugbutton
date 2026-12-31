@@ -71,7 +71,7 @@ const copy: Record<
 };
 
 /** Sign-up on the way to paying for Pro. */
-const buyingPro = { title: "Get Pro", sub: "First your account, then you pay on Stripe." };
+const buyingPro = { title: "Get Pro", sub: "First your account, then you pay on Paddle." };
 
 const forms: Record<Mode, (prev: AuthFormState, formData: FormData) => Promise<AuthFormState>> = {
   login: signIn,

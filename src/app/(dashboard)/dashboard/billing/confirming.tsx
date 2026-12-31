@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const EVERY_MS = 1_500;
 const GIVE_UP_MS = 15_000;
 
-/** Back from Stripe before Stripe's message reached us. Looks again until the plan changes, then this unmounts. */
+/** Back from paying before Paddle's message reached us. Looks again until the plan changes, then this unmounts. */
 export function Confirming() {
   const router = useRouter();
   const [late, setLate] = useState(false);
@@ -26,7 +26,7 @@ export function Confirming() {
   return (
     <p role="status" className="text-[15px] font-semibold">
       {late
-        ? "We have not heard from Stripe yet. If you paid, reload this page in a minute. You will not be charged twice."
+        ? "We have not heard from Paddle yet. If you paid, reload this page in a minute. You will not be charged twice."
         : "Confirming payment..."}
     </p>
   );

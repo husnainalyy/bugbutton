@@ -31,12 +31,13 @@ export function perDay(times: string[], days: number, now = Date.now()): number[
   return counts;
 }
 
-/** A day from Stripe, which counts in seconds. */
-export function onDay(seconds: number, month: "long" | "short" = "long"): string {
-  return new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", timeZone: "UTC" });
+/** A day, from a time as Paddle and our database write it. */
+export function onDay(time: string, month: "long" | "short" = "long"): string {
+  return new Date(time).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", timeZone: "UTC" });
 }
 
-/** An amount from Stripe, which counts in cents. Whole dollars have no cents. */
-export function money(cents: number, currency: string): string {
-  return (cents / 100).toLocaleString("en-US", { style: "currency", currency, trailingZeroDisplay: "stripIfInteger" });
+/** An amount from Paddle, which counts in the smallest coin: cents for dollars, whole yen for yen. Whole amounts have no cents. */
+export function money(amount: string | number, currency: string): string {
+  const format = new Intl.NumberFormat("en-US", { style: "currency", currency, trailingZeroDisplay: "stripIfInteger" });
+  return format.format(Number(amount) / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
 }

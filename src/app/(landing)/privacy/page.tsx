@@ -82,7 +82,7 @@ const SECTIONS: DocSection[] = [
           ["Supabase", "Stores accounts, reports and pictures. Pictures are private."],
           ["OpenAI", "Writes the fix prompt. It gets the message, page path, errors, failed requests, clicks and the element pointed at. It does not get the name, email, account or pictures."],
           ["Resend", "Sends our emails. Site owners get a welcome, news about their plan, and new reports, with the message and the visitor's name and email. A visitor who left an email gets a thank you, and the site owner can send them answers about that report."],
-          ["Stripe", "Takes payments. Card numbers go to Stripe and never reach us."],
+          ["Paddle", "Sells Pro to you for us, takes the payment, and works out the tax. It gets your email, your country and your payment details. Card numbers go to Paddle and never reach us."],
           ["Vercel", "Runs this website and counts visits to it."],
         ]}
       />

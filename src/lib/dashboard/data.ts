@@ -8,7 +8,7 @@ import { onDay } from "@/lib/dashboard/format";
 import { buildStats, type ReportEvent } from "@/lib/dashboard/stats";
 import type { ReportKind, ReportPriority, ReportStatus } from "@/lib/dashboard/status";
 import { monthStart, PLANS, type PlanId } from "@/lib/plans";
-import { ENDING } from "@/lib/stripe";
+import { ENDING } from "@/lib/paddle";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -77,7 +77,7 @@ export const getAccount = cache(async () => {
   const end = subscription.data?.status === ENDING ? subscription.data.current_period_end : null;
   const rows = must(siteRows);
   const sites: Site[] = rows.map((site) => ({ ...site, paused: isPaused(plan, rows, site.id) }));
-  const proEndsOn = plan === "pro" && end ? onDay(Date.parse(end) / 1000, "short") : null;
+  const proEndsOn = plan === "pro" && end ? onDay(end, "short") : null;
   const locked = must(lockedRows);
   const names = new Map(sites.map((site) => [site.id, site.name]));
 

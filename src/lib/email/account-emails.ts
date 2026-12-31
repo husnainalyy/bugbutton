@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import type Stripe from "stripe";
+import type { Subscription } from "@paddle/paddle-node-sdk";
 import { activeSite } from "@/lib/active-site";
 import { money, onDay } from "@/lib/dashboard/format";
 import { readAppUrl } from "@/lib/env";
@@ -68,15 +68,16 @@ export function sendConnected(site: WidgetSite) {
   });
 }
 
-export type PlanChange = { userId: string; kind: "started" | "failed" | "ended"; subscription: Stripe.Subscription | null };
+export type PlanChange = { userId: string; kind: "started" | "failed" | "ended"; subscription: Subscription | null };
 
-/** Stripe reports one change in several events, sometimes at the same moment. One of them sends the email. */
+/** Paddle reports one change in several events, sometimes at the same moment. One of them sends the email. */
 export function sendPlanChange({ userId, kind, subscription }: PlanChange) {
   return quietly("plan email", async () => {
     const admin = createAdminClient();
-    const item = subscription?.items.data[0];
+    const item = subscription?.items[0];
+    const until = subscription?.currentBillingPeriod?.endsAt;
     const to = await emailOf(admin, userId);
-    if (!to || !(await claim(admin, `${kind}:${subscription?.id ?? userId}:${item?.current_period_end ?? ""}`))) return;
+    if (!to || !(await claim(admin, `${kind}:${subscription?.id ?? userId}:${until ?? ""}`))) return;
 
     const appUrl = readAppUrl();
     if (kind === "ended") {
@@ -84,8 +85,8 @@ export function sendPlanChange({ userId, kind, subscription }: PlanChange) {
       if (error) throw new Error(error.message);
       return void (await sendEmail({ to, ...proEndedEmail({ appUrl, active: activeSite(sites)?.name ?? null, paused: Math.max(0, sites.length - PLANS.free.sites) }) }));
     }
-    if (!item) return;
-    const price = `${money(item.price.unit_amount ?? 0, item.price.currency)} a ${item.price.recurring?.interval ?? "month"}`;
-    await sendEmail({ to, ...(kind === "started" ? proStartedEmail({ appUrl, price, nextOn: onDay(item.current_period_end) }) : paymentFailedEmail({ appUrl, price })) });
+    if (!subscription || !item) return;
+    const price = `${money(item.price.unitPrice.amount, item.price.unitPrice.currencyCode)} a ${subscription.billingCycle.interval}, plus tax where it applies`;
+    await sendEmail({ to, ...(kind === "started" ? proStartedEmail({ appUrl, price, nextOn: until ? onDay(until) : "See Billing" }) : paymentFailedEmail({ appUrl, price })) });
   });
 }

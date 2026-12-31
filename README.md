@@ -133,7 +133,7 @@ flowchart LR
   AI["OpenAI<br/>fix prompt"]
   M["Resend<br/>emails"]
   DB[("Supabase<br/>data, login, pictures")]
-  S["Stripe<br/>checkout and webhook"]
+  S["Paddle<br/>checkout and webhook"]
   W -- "look and reports" --> API
   API --> AI
   API --> M
@@ -169,7 +169,7 @@ sequenceDiagram
 - **The visitor never waits for the model.** The prompt and the emails are made after the answer.
 - **It works without a model.** Without a key, or when the model does not answer, a template writes the prompt from the same evidence.
 
-**Built with** Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, login, storage), Stripe, Resend, OpenAI and Vercel. The reasons behind each choice are in [architecture.md](src/doc/architecture.md).
+**Built with** Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, login, storage), Paddle, Resend, OpenAI and Vercel. The reasons behind each choice are in [architecture.md](src/doc/architecture.md).
 
 ## Privacy and security
 
@@ -179,7 +179,7 @@ sequenceDiagram
 - **Pictures are private.** A link to one works for 60 seconds.
 - **Visitor text is never trusted.** It is shown as text, and the model gets it as data, not as instructions.
 - **Public endpoints are limited.** Address check, size limit, and a number of tries for each visitor and site. Only a hash of the visitor's IP address is used for counting.
-- **The Stripe webhook** checks the signature, and reads the subscription from Stripe again instead of trusting the event.
+- **The Paddle webhook** checks the signature, and reads the subscription from Paddle again instead of trusting the event.
 
 Found a security problem? Please keep the details out of public issues. [Open an issue](https://github.com/husnainalyy/bugbutton/issues/new) that only asks for a private contact.
 
@@ -212,7 +212,7 @@ supabase status -o env            # copy API_URL, ANON_KEY and SERVICE_ROLE_KEY 
 npm run dev
 ```
 
-**Payments, optional.** Put a Stripe test key in `.env.local` and run `npm run stripe:setup` once. Then keep `npm run stripe:listen` open next to the app (it needs the [Stripe CLI](https://docs.stripe.com/stripe-cli)) and put the secret it prints in `STRIPE_WEBHOOK_SECRET`.
+**Payments, optional.** Put a Paddle sandbox key in `PADDLE_API_KEY` in `.env.local` and run `npm run paddle:setup`. Put the token it prints in `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`. Paddle can only reach your computer through a public https address, so start a tunnel to port 3000, run `npm run paddle:setup -- --address=<the address>`, and copy the secret of the webhook from Paddle into `PADDLE_WEBHOOK_SECRET`.
 
 ## Settings
 
@@ -226,7 +226,8 @@ Only the three Supabase values are needed. Each of the others switches on one pa
 | `NEXT_PUBLIC_APP_URL` | The address in the install line and in emails | The address on your own computer |
 | `OPENAI_API_KEY` | Prompts by a model. **Secret** | The template writes them |
 | `OPENAI_MODEL` | Which model | `gpt-5.4-mini` |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments. **Secret.** Test keys only, a live key is refused | No payments |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` | Payments. **Secret.** The key decides if it is the sandbox or real money | No payments |
+| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Opens the payment window. Of the same Paddle account as the key | No payments |
 | `RESEND_API_KEY`, `RESEND_FROM` | Emails. **Secret.** The sender needs a verified domain | No emails |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | Google Analytics or Tag Manager | Off |
 
@@ -245,7 +246,7 @@ Values that start with `NEXT_PUBLIC_` reach the browser and are fixed when the a
 | `npm run eval:code` | Checks that the grader can tell a right patch from a wrong one |
 | `npm run build:widget` | Only the widget. Fails over 20 KB gzipped |
 | `npm run emails` | Writes every email to `.next/emails/index.html` to look at |
-| `npm run stripe:setup`, `npm run stripe:listen` | Makes the prices in Stripe, and sends its events to your computer |
+| `npm run paddle:setup` | Makes the product, the prices and the browser token in Paddle. With `-- --address=<address>` also the webhook |
 
 ## Tests and checks
 
@@ -272,7 +273,7 @@ They run only on your own computer, and never send an email or charge a card. Mo
 The app is made for Vercel and a hosted Supabase project.
 
 1. **Database.** Run `npx supabase link` and `npx supabase db push`. Turn off "Confirm email" and add `<address>/auth/callback` to the redirect addresses. Google and GitHub login are optional.
-2. **Payments.** Run `npm run stripe:setup`. In Stripe, add a webhook to `<address>/api/stripe/webhook` with the events listed in [`scripts/stripe-listen.sh`](scripts/stripe-listen.sh).
+2. **Payments.** Run `npm run paddle:setup -- --address=<address>`, and add `--live` with a live key. Put the token it prints and the secret of the webhook in the settings.
 3. **App.** Import the repository into Vercel, add the variables from [Settings](#settings) and deploy.
 4. **Check it.** Sign up, add a site, send a report from it, and go through the checkout once.
 
@@ -310,7 +311,7 @@ widget/             the button, built into public/widget.js
 supabase/           database migrations
 tests/system/       tests of the whole app
 evals/              tests of the fix prompt
-scripts/            Stripe setup and the email preview
+scripts/            Paddle setup and the email preview
 film/               the film on the landing page, drawn in code
 src/doc/            the documents below
 ```
@@ -334,7 +335,7 @@ src/doc/            the documents below
 | The page has a Content Security Policy | Allow BugButton's address in `script-src` and `connect-src`, and inline styles in `style-src` |
 | Pictures are missing in the screenshot | Browsers do not let a page copy some images from other addresses |
 | The report says "Basic prompt" | The template wrote it, because the model has no key or did not answer. Press "Write it with AI" to try again |
-| A local payment does not change the plan | Keep `npm run stripe:listen` open, and check `STRIPE_WEBHOOK_SECRET` |
+| A local payment does not change the plan | Check that the tunnel is open, that its address is the one in Paddle under Notifications, and `PADDLE_WEBHOOK_SECRET` |
 | A changed `NEXT_PUBLIC_` value does nothing | Build or deploy again |
 
 ## Status

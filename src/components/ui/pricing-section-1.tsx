@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useActionState, useState } from "react";
-import { openPortal, startCheckout } from "@/lib/billing/actions";
+import { changePlan, openPortal, startCheckout } from "@/lib/billing/actions";
 import { offerFor, type Offer, type Owner } from "@/lib/billing/offer";
 import { PLANS, type Period, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -109,15 +109,18 @@ const BUTTON =
 const LIVE = "hover:bg-accent-muted hover:text-black focus-visible:ring-2 focus-visible:ring-accent-muted focus-visible:ring-offset-2";
 const NOTE = cn("mt-2 text-center text-[13px] leading-[18px] text-balance sm:min-h-9", QUIET);
 
-/** Goes to Stripe: the payment page, or the owner's own billing pages. */
-export function StripeButton({ offer, period, className }: { offer: Exclude<Offer, { kind: "link" | "none" }>; period: Period; className?: string }) {
-  const [state, formAction, pending] = useActionState(offer.kind === "checkout" ? startCheckout : openPortal, { error: null });
+const ACTIONS = { checkout: startCheckout, portal: openPortal, change: changePlan };
+
+/** Goes to the payment page or the owner's own pages on Paddle, or changes the plan right here. */
+export function BillingButton({ offer, period, className }: { offer: Exclude<Offer, { kind: "link" | "none" }>; period: Period; className?: string }) {
+  const [state, formAction, pending] = useActionState(ACTIONS[offer.kind], { error: null });
   return (
     <form action={formAction}>
       <input type="hidden" name="period" value={period} />
       {offer.kind === "portal" ? <input type="hidden" name="intent" value={offer.intent} /> : null}
+      {offer.kind === "change" ? <input type="hidden" name="change" value={offer.change} /> : null}
       <button type="submit" disabled={pending} className={cn(className ?? cn(BUTTON, LIVE), pending && "cursor-wait opacity-70")}>
-        {pending ? "Opening Stripe" : offer.label}
+        {pending ? (offer.kind === "change" ? "Saving" : "Opening Paddle") : offer.label}
       </button>
       {state.error ? (
         <p role="alert" className={cn(NOTE, INK, "font-semibold")}>
@@ -132,7 +135,7 @@ export function StripeButton({ offer, period, className }: { offer: Exclude<Offe
 
 function Action({ offer, period }: { offer: Offer; period: Period }) {
   // The key drops an old error when the choice changes.
-  if (offer.kind === "checkout" || offer.kind === "portal") return <StripeButton key={offer.label + period} offer={offer} period={period} />;
+  if (offer.kind !== "link" && offer.kind !== "none") return <BillingButton key={offer.label + period} offer={offer} period={period} />;
   return (
     <div>
       {offer.kind === "link" ? (
@@ -151,7 +154,7 @@ function Action({ offer, period }: { offer: Offer; period: Period }) {
 
 const { month, year } = PLANS.pro.priceUsd;
 const YEARLY_HINT = `Yearly saves you $${month * 12 - year} a year.`;
-const YEARLY_LINE = `That is ${(year / 12).toLocaleString("en-US", { style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger" })} a month.`;
+const YEARLY_LINE = `That is ${(year / 12).toLocaleString("en-US", { style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger" })} a month, plus tax where it applies.`;
 
 type PickerProps = {
   place: "landing" | "billing";
@@ -235,7 +238,7 @@ export function PricingPicker({ place, owner, start, className }: PickerProps) {
               </span>
               <span className={cn("text-[15px]", QUIET)}>a {plan === "free" ? "month" : period}</span>
             </p>
-            <p className={cn("min-h-[18px] text-[13px] leading-[18px]", QUIET)}>{plan === "pro" && period === "year" ? YEARLY_LINE : null}</p>
+            <p className={cn("min-h-[18px] text-[13px] leading-[18px]", QUIET)}>{plan === "pro" ? (period === "year" ? YEARLY_LINE : "Plus tax where it applies.") : null}</p>
           </div>
           <Action offer={offerFor(place, plan, period, owner)} period={period} />
         </div>

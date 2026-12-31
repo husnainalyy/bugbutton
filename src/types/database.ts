@@ -223,6 +223,8 @@ export type Database = {
       subscriptions: {
         Row: {
           current_period_end: string | null
+          paddle_customer_id: string | null
+          paddle_subscription_id: string | null
           plan: Database["public"]["Enums"]["plan_tier"]
           status: string
           stripe_customer_id: string | null
@@ -233,6 +235,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           current_period_end?: string | null
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
           plan?: Database["public"]["Enums"]["plan_tier"]
           status?: string
           stripe_customer_id?: string | null
@@ -242,6 +246,8 @@ export type Database = {
         }
         Update: {
           current_period_end?: string | null
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
           plan?: Database["public"]["Enums"]["plan_tier"]
           status?: string
           stripe_customer_id?: string | null

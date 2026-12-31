@@ -110,23 +110,28 @@ Checked with reports sent through the real widget.
 
 ## 8. Billing
 
-- [x] Stripe sandbox: "New business", chosen by the owner on 18 Dec. It also holds another app (FollowUp Timer), so leave everything there that is not tagged `bugbutton`
-- [x] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
-- [x] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
-- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
-- On this computer, payments only reach the app while `npm run stripe:listen` runs. The deployed app needs its own webhook endpoint
+**Moved from Stripe to Paddle on 31 Dec 2026.** The code is on `dev`. The ticks for BILL-1, 2, 3 and 6 below were earned with Stripe, so they are open again until they are run on the Paddle sandbox.
+
+- [x] Paddle code: payment page, webhook, portal, switch with its price first, Keep Pro, invoices, setup script. Unit tests, system tests and a walk through the built app in a browser, all with a stand-in for Paddle
+- [ ] Paddle sandbox: key in `.env.local`, `npm run paddle:setup`, then the whole path by hand: pay, refused card, switch, cancel, Keep Pro, change card, PDF
+- [ ] Before this goes to `main`: run the migration `20261231120000_paddle_billing.sql` on the live database, and set the three Paddle values on Vercel. Without them nobody can pay
+- [ ] Paddle live account, only after the sandbox passed
+- [ ] Terms, a refund policy and contact details on the site. Paddle checks for these before it approves an account
+- [ ] Drop the `stripe_` columns once `main` does not read them
+- [~] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
+- [~] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
+- [~] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
 - [x] BILL-4 Usage meter
 - [x] Whole path on the real Lovable app with a new account (18 Dec, app on localhost, Stripe test mode): sign up, connect, 10 open reports, 11 and 12 locked and blurred, emails and notifications, declined card, paid card, both reports open with their prompts. The words of a locked report are not in the pages, the emails, the export or the database answer
 - [x] BILL-5 Paywalls lead to Billing with Pro already chosen: report 11, second site, tickets, answers to visitors. The badge has none of its own
-- [x] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (three quarters) sits beside Monthly reports (a quarter), then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
-- [x] A card changed on Stripe's page is also used for renewals (`customer.updated`): run with a real test card change. The deployed webhook endpoint needs this event too
+- [~] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (three quarters) sits beside Monthly reports (a quarter), then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
 
 ## 9. Ship
 
 - [x] Deployed to Vercel on the owner's own account (`husnainalyy`, project `bugbutton`), 18 Dec: https://bugbutton.vercel.app. Settings are stored for production only, so previews of `dev` have none. Run on the live site: sign-up, connecting the real Lovable page, 12 reports, locks and emails. Stripe reaches the live webhook and the plan changes
 - Vercel puts `main` live on each push to it. Work goes in on `dev`, then through a pull request into `main` once the checks are green. `staging` is kept on the same commit
 - [~] Supabase sends Google, GitHub and password reset back to the live site, and to localhost while developing (checked 18 Dec). A real Google or GitHub login on the live site is still to be tried by hand
-- [ ] Pay by hand on the live site with the test card. Stripe's payment page did not load in the automated browser, also without our app
+- [ ] Pay by hand on the live site with the test card. Paddle in sandbox first
 - [ ] The Lovable app still loads the button from localhost. Change its address to the live one
 - [~] MAIL-1 New report email (P1): goes out for each report, answering it writes to the visitor. Resend accepted the test emails, a real inbox is not checked
 - [~] MAIL-3 Automatic thank you to the visitor, on every plan. MAIL-3 and 4 were run in a browser with a stand-in for Resend, so a real inbox is not checked

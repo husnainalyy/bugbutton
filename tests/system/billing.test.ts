@@ -1,25 +1,31 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import type Stripe from "stripe";
+import type { Paddle, SubscriptionStatus } from "@paddle/paddle-node-sdk";
 import { writeMissingPrompts } from "@/lib/billing/reports";
-import { chargeNewCard, syncPlan } from "@/lib/billing/sync";
+import { syncPlan } from "@/lib/billing/sync";
 import { admin, APP, newOwner, newReport, newSite, ok, ORIGIN, readReport, send, type Owner } from "./help";
 
-/* What a payment does to an owner's plan and reports. Stripe's answers are made up, the database is real. */
-type Status = Stripe.Subscription.Status;
+/* What a payment does to an owner's plan and reports. Paddle's answers are made up, the database is real. */
+const PERIOD_END = "2027-01-15T08:00:00.000Z";
+const EARLIER = "2026-09-21T14:13:20.000Z";
 
-function stripeSays(customer: string, owner: Owner | null, status: Status | null, cancel: { cancel_at?: number; cancel_at_period_end?: boolean } = {}) {
-  const updates: unknown[] = [];
-  const subscription = { id: `sub_${customer}`, status, items: { data: [{ current_period_end: 1_800_000_000 }] }, default_payment_method: "pm_old", ...cancel };
-  const stripe = {
-    customers: { retrieve: async () => ({ id: customer, metadata: owner ? { user_id: owner.id } : {}, invoice_settings: { default_payment_method: "pm_new" } }) },
-    subscriptions: { list: async () => ({ data: status ? [subscription] : [] }), update: async (...change: unknown[]) => void updates.push(change) },
-  } as unknown as Stripe;
-  return { stripe, updates };
+function paddleSays(customer: string, owner: Owner | null, status: SubscriptionStatus | null, cancelOn: string | null = null) {
+  const subscription = {
+    id: `sub_${customer}`,
+    status,
+    createdAt: "2026-12-15T08:00:00.000Z",
+    items: [],
+    currentBillingPeriod: { startsAt: "2026-12-15T08:00:00.000Z", endsAt: PERIOD_END },
+    scheduledChange: cancelOn ? { action: "cancel", effectiveAt: cancelOn } : null,
+  };
+  return {
+    customers: { get: async () => ({ id: customer, customData: owner ? { user_id: owner.id } : null }) },
+    subscriptions: { list: () => ({ next: async () => (status ? [subscription] : []) }) },
+  } as unknown as Paddle;
 }
-const planOf = async (owner: Owner) => ok(await admin.from("subscriptions").select("plan, status, stripe_customer_id").eq("user_id", owner.id).single());
-const newCustomer = () => `cus_${randomUUID().slice(0, 12)}`;
+const planOf = async (owner: Owner) => ok(await admin.from("subscriptions").select("plan, status, paddle_customer_id").eq("user_id", owner.id).single());
+const newCustomer = () => `ctm_${randomUUID().slice(0, 12)}`;
 
 test("paying opens the locked reports and writes their prompts. Ending Pro locks what is over the limit", async () => {
   const owner = await newOwner();
@@ -29,19 +35,19 @@ test("paying opens the locked reports and writes their prompts. Ending Pro locks
   const locked = async () => ok(await admin.from("reports").select("ticket_no").eq("owner_id", owner.id).eq("locked", true).order("ticket_no")).map((row) => row.ticket_no);
   assert.deepEqual(await locked(), [11, 12]);
 
-  const paid = await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
-  assert.deepEqual(await planOf(owner), { plan: "pro", status: "active", stripe_customer_id: customer });
+  const paid = await syncPlan(paddleSays(customer, owner, "active"), customer);
+  assert.deepEqual(await planOf(owner), { plan: "pro", status: "active", paddle_customer_id: customer });
   assert.deepEqual([paid.change?.kind, paid.opened.length, await locked()], ["started", 2, []]);
   await writeMissingPrompts(paid.opened);
   for (const report of paid.opened) assert.ok((await readReport(report.id)).fix_prompt);
 
-  const again = await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
-  assert.deepEqual([again.change, again.opened], [null, []], "Stripe repeats events, the second one changes nothing");
+  const again = await syncPlan(paddleSays(customer, owner, "active"), customer);
+  assert.deepEqual([again.change, again.opened], [null, []], "Paddle repeats events, the second one changes nothing");
 
-  const late = await syncPlan(stripeSays(customer, owner, "past_due").stripe, customer);
+  const late = await syncPlan(paddleSays(customer, owner, "past_due"), customer);
   assert.deepEqual([late.change?.kind, (await planOf(owner)).plan], ["failed", "pro"]);
 
-  const ended = await syncPlan(stripeSays(customer, owner, "canceled").stripe, customer);
+  const ended = await syncPlan(paddleSays(customer, owner, "canceled"), customer);
   assert.deepEqual([ended.change?.kind, (await planOf(owner)).plan, await locked()], ["ended", "free", [11, 12]]);
 });
 
@@ -50,19 +56,18 @@ test("a cancelled plan stays Pro until the day it is paid for, and knows that da
   const customer = newCustomer();
   const saved = async () => {
     const row = ok(await admin.from("subscriptions").select("plan, status, current_period_end").eq("user_id", owner.id).single());
-    return [row.plan, row.status, Date.parse(row.current_period_end ?? "") / 1000];
+    return [row.plan, row.status, row.current_period_end && new Date(row.current_period_end).toISOString()];
   };
-  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+  await syncPlan(paddleSays(customer, owner, "active"), customer);
 
-  // Stripe says it in two ways: at the end of the period, or on a day.
-  const cancelled = await syncPlan(stripeSays(customer, owner, "active", { cancel_at_period_end: true }).stripe, customer);
-  assert.deepEqual([cancelled.change, await saved()], [null, ["pro", "ending", 1_800_000_000]]);
-  await syncPlan(stripeSays(customer, owner, "active", { cancel_at: 1_790_000_000 }).stripe, customer);
-  assert.deepEqual(await saved(), ["pro", "ending", 1_790_000_000]);
+  const cancelled = await syncPlan(paddleSays(customer, owner, "active", PERIOD_END), customer);
+  assert.deepEqual([cancelled.change, await saved()], [null, ["pro", "ending", PERIOD_END]]);
+  await syncPlan(paddleSays(customer, owner, "active", EARLIER), customer);
+  assert.deepEqual(await saved(), ["pro", "ending", EARLIER]);
 
-  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
-  assert.deepEqual(await saved(), ["pro", "active", 1_800_000_000], "they kept Pro after all");
-  await syncPlan(stripeSays(customer, owner, "canceled", { cancel_at: 1_790_000_000 }).stripe, customer);
+  await syncPlan(paddleSays(customer, owner, "active"), customer);
+  assert.deepEqual(await saved(), ["pro", "active", PERIOD_END], "they kept Pro after all");
+  await syncPlan(paddleSays(customer, owner, "canceled"), customer);
   assert.deepEqual((await saved()).slice(0, 2), ["free", "canceled"]);
 });
 
@@ -81,8 +86,8 @@ test("when Pro ends one site stays on, the owner chooses which, and Pro turns th
   assert.equal((await look(sites[1].public_key)).status, 200); // only the live app has had a visit
   await newReport(owner, sites[2].id, { message: "kept" });
 
-  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
-  await syncPlan(stripeSays(customer, owner, "canceled").stripe, customer);
+  await syncPlan(paddleSays(customer, owner, "active"), customer);
+  await syncPlan(paddleSays(customer, owner, "canceled"), customer);
   assert.deepEqual(await on(), [false, true, false], "the connected site, not the older test site");
   const refused = await send(sites[0].public_key);
   assert.deepEqual([refused.status, await refused.json()], [403, { error: "This site does not take reports right now." }]);
@@ -96,31 +101,19 @@ test("when Pro ends one site stays on, the owner chooses which, and Pro turns th
   assert.deepEqual(await on(), [false, false, true]);
   assert.match((await owner.db.from("sites").insert({ name: "Fourth", url: ORIGIN, allowed_origins: [ORIGIN] })).error?.message ?? "", /site_limit_reached/);
 
-  await syncPlan(stripeSays(customer, owner, "active").stripe, customer);
+  await syncPlan(paddleSays(customer, owner, "active"), customer);
   assert.deepEqual(await on(), [true, true, true]);
 });
 
-test("customers of another app in the same Stripe account change nothing", async () => {
+test("customers of another app in the same Paddle account change nothing", async () => {
   const customer = newCustomer();
-  const { stripe, updates } = stripeSays(customer, null, "active");
-  assert.deepEqual(await syncPlan(stripe, customer), { opened: [], change: null });
-  await chargeNewCard(stripe, customer);
-  assert.deepEqual(updates, []);
+  assert.deepEqual(await syncPlan(paddleSays(customer, null, "active"), customer), { opened: [], change: null });
 });
 
 test("an old customer without a subscription does not end the plan of the new one", async () => {
   const owner = await newOwner();
   const [current, old] = [newCustomer(), newCustomer()];
-  await syncPlan(stripeSays(current, owner, "active").stripe, current);
-  await syncPlan(stripeSays(old, owner, null).stripe, old);
-  assert.deepEqual(await planOf(owner), { plan: "pro", status: "active", stripe_customer_id: current });
-});
-
-test("a new card is used for the next payments", async () => {
-  const owner = await newOwner();
-  const customer = newCustomer();
-  const { stripe, updates } = stripeSays(customer, owner, "active");
-  await syncPlan(stripe, customer);
-  await chargeNewCard(stripe, customer);
-  assert.deepEqual(updates, [[`sub_${customer}`, { default_payment_method: "pm_new" }]]);
+  await syncPlan(paddleSays(current, owner, "active"), current);
+  await syncPlan(paddleSays(old, owner, null), old);
+  assert.deepEqual(await planOf(owner), { plan: "pro", status: "active", paddle_customer_id: current });
 });

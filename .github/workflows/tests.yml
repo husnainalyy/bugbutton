@@ -47,7 +47,7 @@ jobs:
         run: npm run eval:code
 
   # The parts together: a real database, the built app and a real browser.
-  # It needs no secrets. The database lives and dies with the job, and Stripe, Resend and OpenAI are never called.
+  # It needs no secrets. The database lives and dies with the job, and Paddle, Resend and OpenAI are never called.
   system:
     name: System Tests
     runs-on: ubuntu-latest

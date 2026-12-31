@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { before, test } from "node:test";
-import Stripe from "stripe";
 import { admin, APP, newOwner, newReport, newSite, ok, ORIGIN, readReport, send, until, visit, type Owner } from "./help";
 
-/* What the widget and Stripe ask our server, sent to the running app. */
+/* What the widget and Paddle ask our server, sent to the running app. */
 let sara: Owner;
 let site: Awaited<ReturnType<typeof newSite>>;
 before(async () => {
@@ -113,17 +113,26 @@ test("one visitor can send 20 reports an hour, then has to wait", async () => {
   assert.equal((await send(own.public_key, {}, { from: "203.0.113.8" })).status, 202, "someone else still can");
 });
 
-test("only Stripe can send us Stripe events", async () => {
+test("only Paddle can send us Paddle events", async () => {
   const post = (body: string, signature?: string) =>
-    fetch(`${APP}/api/stripe/webhook`, { method: "POST", body, headers: signature ? { "stripe-signature": signature } : {} });
-  const body = JSON.stringify({ id: "evt_1", object: "event", type: "product.created", data: { object: {} } });
-  const signed = (secret: string, timestamp?: number) => Stripe.webhooks.generateTestHeaderString({ payload: body, secret, timestamp });
-  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+    fetch(`${APP}/api/paddle/webhook`, { method: "POST", body, headers: signature ? { "paddle-signature": signature } : {} });
+  const body = JSON.stringify({ event_id: "evt_1", event_type: "product.created", data: { id: "pro_1" } });
+  const signed = (secret: string, time = Math.floor(Date.now() / 1000)) => `ts=${time};h1=${createHmac("sha256", secret).update(`${time}:${body}`).digest("hex")}`;
+  const secret = process.env.PADDLE_WEBHOOK_SECRET ?? "";
   assert.equal((await post(body)).status, 400);
+  assert.equal((await post(body, "nonsense")).status, 400);
   assert.equal((await post(body, signed("wrong_secret"))).status, 400);
   assert.equal((await post(body.replace("evt_1", "evt_2"), signed(secret))).status, 400, "changed on the way");
   assert.equal((await post(body, signed(secret, Math.floor(Date.now() / 1000) - 3600))).status, 400, "an old one again");
   assert.equal((await post(body, signed(secret))).status, 200);
+});
+
+test("the payment page says so when there is nothing to pay, and invoices need a login", async () => {
+  assert.match(await (await fetch(`${APP}/pay`)).text(), /There is no payment here/);
+  assert.match(await (await fetch(`${APP}/pay?payment=txn_01h2b0qpjc0xt8k5aw6nsdec4p`)).text(), /Opening the payment window/);
+  const invoice = await fetch(`${APP}/dashboard/billing/invoice/txn_01h2b0qpjc0xt8k5aw6nsdec4p`, { redirect: "manual" });
+  assert.match(invoice.headers.get("location") ?? "", /\/login/);
+  assert.equal((await visit("/dashboard/billing/invoice/txn_01h2b0qpjc0xt8k5aw6nsdec4p", sara)).status, 404);
 });
 
 test("visitors cannot turn a spreadsheet export into formulas", async () => {

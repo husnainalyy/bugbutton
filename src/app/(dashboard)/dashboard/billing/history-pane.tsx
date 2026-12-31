@@ -1,5 +1,5 @@
 import { Check, CircleAlert, Minus, Plus } from "lucide-react";
-import { StripeButton } from "@/components/ui/pricing-section-1";
+import { BillingButton } from "@/components/ui/pricing-section-1";
 import type { History } from "@/lib/billing/data";
 import type { InvoiceRow, InvoiceStatus } from "@/lib/billing/invoices";
 import type { Period } from "@/lib/plans";
@@ -34,8 +34,8 @@ function FileLink({ href, label, invoice }: { href: string; label: string; invoi
   );
 }
 
-function Row({ invoice }: { invoice: InvoiceRow }) {
-  const { date, about, number, amount, status, pageUrl, pdfUrl } = invoice;
+function Row({ invoice, period }: { invoice: InvoiceRow; period: Period }) {
+  const { date, about, number, amount, status, pdfUrl } = invoice;
   return (
     <tr className="border-t border-[var(--line)] [&>td]:py-2">
       <td className="pr-4 pl-5 max-sm:pl-4">
@@ -57,7 +57,9 @@ function Row({ invoice }: { invoice: InvoiceRow }) {
       </td>
       <td className="pr-5 max-sm:pr-4">
         <span className="flex justify-end gap-4">
-          {pageUrl && status !== "cancelled" ? <FileLink href={pageUrl} label={status === "unpaid" ? "Pay" : "View"} invoice={invoice} /> : null}
+          {status === "unpaid" ? (
+            <BillingButton offer={{ kind: "portal", intent: "card", label: "Pay", note: "" }} period={period} className="app-link min-h-11 cursor-pointer" />
+          ) : null}
           {pdfUrl ? <FileLink href={pdfUrl} label="PDF" invoice={invoice} /> : null}
         </span>
       </td>
@@ -65,7 +67,7 @@ function Row({ invoice }: { invoice: InvoiceRow }) {
   );
 }
 
-/** Every payment so far, newest first, with Stripe's invoice for each. */
+/** Every payment so far, newest first, with Paddle's invoice for each. */
 export function HistoryPane({ history, period }: { history: History | null; period: Period }) {
   return (
     <Pane
@@ -74,12 +76,12 @@ export function HistoryPane({ history, period }: { history: History | null; peri
       className="px-0 pb-2 max-sm:px-0 lg:col-span-4 [&>header]:px-5 max-sm:[&>header]:px-4"
       action={
         history?.more ? (
-          <StripeButton offer={{ kind: "portal", intent: "manage", label: "See all on Stripe", note: "" }} period={period} className="app-btn min-h-11" />
+          <BillingButton offer={{ kind: "portal", intent: "manage", label: "See all on Paddle", note: "" }} period={period} className="app-btn min-h-11" />
         ) : null
       }
     >
       {!history ? (
-        <EmptyState title="Your invoices could not be loaded">Stripe did not answer. Reload this page in a minute.</EmptyState>
+        <EmptyState title="Your invoices could not be loaded">Paddle did not answer. Reload this page in a minute.</EmptyState>
       ) : history.rows.length === 0 ? (
         <EmptyState title="No payments yet">Your invoices show up here after your first payment.</EmptyState>
       ) : (
@@ -105,7 +107,7 @@ export function HistoryPane({ history, period }: { history: History | null; peri
           </thead>
           <tbody>
             {history.rows.map((invoice) => (
-              <Row key={invoice.id} invoice={invoice} />
+              <Row key={invoice.id} invoice={invoice} period={period} />
             ))}
           </tbody>
         </table>

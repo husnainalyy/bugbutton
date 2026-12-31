@@ -194,7 +194,7 @@ export function connectedEmail({ appUrl, siteId, siteName, siteUrl, label, color
   };
 }
 
-/** The first payment went through. Stripe's invoice is under Billing. */
+/** The first payment went through. Paddle's invoice is under Billing. */
 export function proStartedEmail({ appUrl, price, nextOn }: { appUrl: string; price: string; nextOn: string }): Content {
   return {
     subject: "You are on Pro",
@@ -226,7 +226,7 @@ export function paymentFailedEmail({ appUrl, price }: { appUrl: string; price: s
     subject: "Your payment for Pro did not go through",
     ...simple({
       title: "Your payment did not go through",
-      body: `Your bank refused the payment of ${price}. Nothing has changed yet: you keep Pro while Stripe tries the card again. Change your card to be sure.`,
+      body: `Your bank refused the payment for Pro (${price}). Nothing has changed yet: you keep Pro while Paddle tries the card again. Change your card to be sure.`,
       button: "Change your card",
       href: `${appUrl}/dashboard/billing`,
       foot: "You get this because you pay for BugButton Pro.",
