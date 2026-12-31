@@ -36,7 +36,7 @@ Scanner versions are pinned in `security.yml`, and every action is pinned to a c
 | File in `tests/system` | What it checks |
 | --- | --- |
 | `database.test.ts` | Access rules, the site limit, ticket numbers, private pictures |
-| `api.test.ts` | Widget and report endpoints, cleaning, limits, Stripe signature, export |
+| `api.test.ts` | Widget and report endpoints, cleaning, limits, Paddle signature, export |
 | `billing.test.ts` | Pro opens locked reports, the end of Pro locks them again |
 | `security.test.ts` | Login on every dashboard page, other people's data, locked words, redirects, headers, secrets in browser files |
 | `browser.test.ts` | Sign up, add a site, send a report with the widget, read it, log in with a wrong and a right password, play the demo without an account |
@@ -51,15 +51,15 @@ npm run test:system
 supabase stop
 ```
 
-They refuse to run on any address but localhost. The keys for Stripe, Resend and OpenAI are replaced, also when `.env.local` has real ones, so no email goes out and nothing is charged.
+They refuse to run on any address but localhost. The keys for Paddle, Resend and OpenAI are replaced, also when `.env.local` has real ones, so no email goes out and nothing is charged.
 
-Not covered, because the tests never leave the machine: Stripe's payment page, Google and GitHub login, how emails look in an inbox, and what the live model writes.
+Not covered, because the tests never leave the machine: Paddle's payment window, Google and GitHub login, how emails look in an inbox, and what the live model writes.
 
 ## Branches
 
 | Branch | What it is |
 | --- | --- |
-| `main` | What is live. Vercel puts each push to it on https://bugbutton.vercel.app |
+| `main` | What is live. Vercel puts each push to it on https://bugbutton.click |
 | `staging` | Kept on the same commit as `main` |
 | `dev` | Where work happens |
 

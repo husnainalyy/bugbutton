@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Public Supabase values only. Server secrets (service role, Stripe, OpenAI)
+ * Public Supabase values only. Server secrets (service role, Paddle, OpenAI)
  * must not be added here: client components import this module.
  */
 const publicSchema = z

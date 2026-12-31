@@ -4,7 +4,7 @@ Repository: https://github.com/husnainalyy/bugbutton.git
 
 How the product is built, as it is in the code. IDs such as ING-3 refer to `requirements.md`. What is still open is in `progress.md`.
 
-Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Auth, Storage), Stripe (test mode), Resend, OpenAI. The app and its API run on Vercel, the data is on hosted Supabase. There are no other servers.
+Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Auth, Storage), Paddle, Resend, OpenAI. The app and its API run on Vercel, the data is on hosted Supabase. There are no other servers.
 
 ---
 
@@ -21,7 +21,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Post
                   ┌──────────────────────────────────┐
                   │ Next.js on Vercel                │
                   │  /api/v1/widget, /api/v1/reports │
-                  │  /api/stripe/webhook             │◄── Stripe
+                  │  /api/paddle/webhook             │◄── Paddle
                   │  landing, login, dashboard       │
                   └───┬───────────┬───────────┬──────┘
                       ▼           ▼           ▼
@@ -72,7 +72,7 @@ bugbutton/
 ├─ supabase/
 │  ├─ config.toml                 # the local database
 │  └─ migrations/                 # the real schema, in order
-├─ scripts/                       # stripe-setup, stripe-listen, preview-emails
+├─ scripts/                       # paddle-setup, preview-emails
 ├─ tests/system/                  # database, API, billing, security, browser
 ├─ evals/                         # grading the fix prompt, see eval.md
 ├─ film/                          # the landing film, drawn and rendered in code
@@ -98,7 +98,7 @@ bugbutton/
    │     ├─ v1/widget/            # GET: the look
    │     ├─ v1/reports/           # POST: a report
    │     ├─ v1/demo/              # POST: a report of the demo, answered with its prompt
-   │     └─ stripe/webhook/
+   │     └─ paddle/webhook/
    ├─ components/
    │  ├─ landing/                 # one folder for each section, words in content/
    │  ├─ providers/, analytics/
@@ -106,7 +106,7 @@ bugbutton/
    └─ lib/
       ├─ plans.ts                 # the one place limits are defined
       ├─ redact.ts                # shared with the widget
-      ├─ env.ts, stripe.ts, signature.ts
+      ├─ env.ts, paddle.ts, signature.ts
       ├─ supabase/                # client, server, admin, proxy, fetch
       ├─ auth/, account/          # login, settings
       ├─ dashboard/               # reading and changing sites and reports
@@ -125,7 +125,7 @@ The real SQL is in `supabase/migrations`. Do not copy it here. This is what it h
 
 | Table | Holds | The owner may |
 |---|---|---|
-| `subscriptions` | Plan, Stripe customer and subscription, end of the period. One row for each user, made by a trigger at sign-up | Read |
+| `subscriptions` | Plan, Paddle customer and subscription, end of the period. One row for each user, made by a trigger at sign-up | Read |
 | `sites` | Name, address, public key, allowed addresses, the last unknown address, first and last visit, the look (`widget`), the confirmed email for reports | Read and delete. Add and change the name, address, allowed addresses and look. Choose it for Free (`chosen_at`) |
 | `reports` | What the visitor sent, pictures, kind, status, priority, number, lock, and the prompt | Read and delete. Change status and priority |
 | `report_events` | Notes, status and priority changes, and emails to the visitor | Read, add, and delete own notes |
@@ -147,7 +147,7 @@ The real SQL is in `supabase/migrations`. Do not copy it here. This is what it h
 
 ## 5. Plans in one file
 
-`src/lib/plans.ts` is the only place numbers live. Prices, paywalls, Stripe setup and the report endpoint all read it.
+`src/lib/plans.ts` is the only place numbers live. Prices, paywalls, Paddle setup and the report endpoint all read it.
 
 | | Free | Pro |
 |---|---|---|
@@ -201,14 +201,17 @@ There is no daily cap on model calls. The plan limit and the rate limits bound t
 
 ### 6.4 Paying (BILL)
 
-1. `startCheckout` finds or makes the Stripe customer, closes other open payment pages, and opens Checkout for the monthly or yearly price. Someone who already pays goes to the portal instead.
-2. Prices are found by name (`bugbutton_pro_month`, `bugbutton_pro_year`). `npm run stripe:setup` makes them and the portal settings from `plans.ts`. It can be run again. A live key is refused everywhere.
-3. Stripe calls `POST /api/stripe/webhook`. The signature is checked on the raw body.
-4. For `checkout.session.completed`, `customer.subscription.created`, `.updated` and `.deleted`, and `invoice.payment_failed`, the subscription is read from Stripe again and copied into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no table of events.
-5. `active`, `trialing` and `past_due` are Pro. Everything else is Free. A cancelled plan stays Pro until the day it is paid for. Until then its `status` is `ending` and `current_period_end` is that day, so every page can say "Pro until 18 Dec 2027". The locks follow the plan (`src/lib/billing/reports.ts`): Pro opens every report up to its limit, also from earlier months. Free locks what is over 10 this month and leaves older reports open. Up to 50 missing prompts are written after the answer to Stripe.
-6. On `customer.updated` with another default card, the subscription gets that card too. The portal saves it on the customer only, and a subscription's own card is charged first.
-7. The Stripe account also holds another app. Customers without our `user_id` are ignored.
-8. The Billing page reads the plan from the database, and the payment details and the last 12 invoices from Stripe. If the webhook is slower than the way back from Stripe, the page says "Confirming payment" and looks again for up to 15 seconds.
+1. `startCheckout` finds or makes the Paddle customer, makes a payment (a Paddle "transaction") for the monthly or yearly price, and goes to `/pay`, where Paddle.js opens the payment window. A payment that was started before and not finished is used again, so two open tabs are one payment. Someone who already pays goes to the portal instead.
+2. Paddle allows an email only once. A customer that is not marked with this user's `user_id` is never taken over, because sign-up does not prove who owns an email and the portal shows invoices. The owner is told to use another email.
+3. `/pay` works without a login. It is also Paddle's "default payment link", which Paddle needs before it makes any payment and puts in its own emails.
+4. Prices are found by a name in their custom data (`bugbutton_pro_month`, `bugbutton_pro_year`), so no Paddle ID is in the code. `npm run paddle:setup` makes the product, the prices and the browser token from `plans.ts`, and with `--address` the webhook and the payment link. It can be run again and never deletes. In a live account it changes nothing that is already there.
+5. The API key decides the account: `pdl_sdbx_` is the sandbox, `pdl_live_` is live. A browser token of the other account is refused. Tax comes on top of the price.
+6. Paddle calls `POST /api/paddle/webhook`. The signature is checked on the raw body, and a message older than 5 seconds is refused.
+7. For the `subscription.` events in `PLAN_EVENTS` (`src/lib/paddle.ts`), the subscription is read from Paddle again and copied into `subscriptions`. The event's own data is not used, so events that repeat or arrive in the wrong order end in the same place. That is why there is no table of events.
+8. `active`, `trialing` and `past_due` are Pro. Everything else is Free. A cancelled plan stays Pro until the day it is paid for. Until then its `status` is `ending` and `current_period_end` is that day, so every page can say "Pro until 18 Dec 2027". The locks follow the plan (`src/lib/billing/reports.ts`): Pro opens every report up to its limit, also from earlier months. Free locks what is over 10 this month and leaves older reports open. Up to 50 missing prompts are written after the answer to Paddle.
+9. The card, the invoices and cancelling are on Paddle's portal. Switching between monthly and yearly, and taking back a cancellation, are ours (`src/lib/billing/change.ts`): the owner sees today's price first, and a refused card leaves the plan as it was.
+10. Customers without our `user_id` are ignored, so the account can hold other apps.
+11. The Billing page reads the plan from the database, and the payment details and the last 12 invoices from Paddle. Links to PDFs work for an hour, so `/dashboard/billing/invoice/[id]` makes one on each click, for the owner's own invoices only. If the webhook is slower than the way back from paying, the page says "Confirming payment" and looks again for up to 15 seconds.
 
 ### 6.5 Emails (MAIL)
 
@@ -271,7 +274,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 3. A report is only taken from an address on the site's list. A script outside a browser can fake that header, so the limits are the real protection.
 4. Reporter text and captured text are untrusted. They are shown as text, go to the AI only as data inside `<report>` tags, and cannot become a formula in the CSV export.
 5. Cleaning happens twice, in the browser and on the server.
-6. Stripe: the signature on the raw body, handlers that can repeat, the plan only from `subscriptions`.
+6. Paddle: the signature on the raw body, handlers that can repeat, the plan only from `subscriptions`.
 7. Access rules on every table, rights on single columns, limits as triggers (section 4).
 8. `next.config.ts` sends `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` and `Referrer-Policy` with every page. There is no Content Security Policy yet.
 9. Secrets never go into the repository. `.env.example` has names only, and each push is scanned (`ci.md`).
@@ -287,7 +290,7 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 | `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `..._ANON_KEY`) | No login and no dashboard |
 | `SUPABASE_SERVICE_ROLE_KEY` | No reports, no webhook |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | The template prompt. Without the second, the default model |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | No payments. Test keys only |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | No payments. All three have to be of the same Paddle account, sandbox or live |
 | `RESEND_API_KEY`, `RESEND_FROM` | No emails. The sender needs a verified domain |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | No Google Analytics. Vercel Analytics is always on |
 
@@ -313,10 +316,10 @@ The page's own code always runs first. Ours runs inside `quietly()`, so a mistak
 
 ## 11. Deployment
 
-`main` goes live on https://bugbutton.vercel.app with each push. Previews of `dev` have no settings, so login does not work there. To set it up from nothing:
+`main` goes live on https://bugbutton.click with each push. Previews of `dev` have no settings, so login does not work there. To set it up from nothing:
 
 1. Make a Supabase project and run `npx supabase db push`. It creates the tables and the private bucket. Turn off email confirmation. Add `<address>/auth/callback` to the allowed redirects. Turn on Google and GitHub if you want them.
-2. Run `npm run stripe:setup` with the test key. Add a webhook for `<address>/api/stripe/webhook` with the events in `scripts/stripe-listen.sh`, and copy its secret.
+2. Run `npm run paddle:setup -- --address=<address>` with the key of the Paddle account. Put the token it prints in `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, and the secret of the webhook (Paddle, Developer tools > Notifications) in `PADDLE_WEBHOOK_SECRET`.
 3. Import the repository into Vercel, add the variables from section 9 and deploy.
 4. Publish the Google login app "In production", or only test users can use it.
 5. Go through the list by hand in section 10.
@@ -335,9 +338,12 @@ Supabase migrations do not run by themselves. Push them before the code that nee
 | Copy the prompt, no direct connection | It works with every AI builder, and the owner stays in control |
 | The start of a failed answer (300 characters) | The reason is often only there, for example "signups not allowed" |
 | Emails are optional | Resend needs a verified domain to write to other people |
+| Paddle instead of Stripe (31 Dec 2026) | Paddle is the seller, so it works out and pays sales tax and VAT in every country |
+| Tax on top of the price | The owner chose it. Every place that names the price a buyer will pay says "plus tax where it applies" |
+| The `stripe_` columns stay for now | The version that is live still reads them. Drop them once it does not |
 | Lock report 11, do not refuse it | The report is a real person with a real problem. That is the reason to upgrade |
 | Limits as database triggers and rights | They hold when someone skips the app |
-| The webhook reads Stripe again | Repeated and late events end in the same state |
+| The webhook reads Paddle again | Repeated and late events end in the same state |
 | A report counts its own place after saving | Counting first let reports that arrived together pass the limit |
 | Counting rows without `head: true` | With many requests at once it made the database API drop other requests |
 | On Free one site is on, and which one is worked out every time (`src/lib/active-site.ts`) | The plan and the owner's choice are enough. No row has to change when a plan starts or ends, so nothing can be left in the wrong state |

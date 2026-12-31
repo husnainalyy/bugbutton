@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { DocPage, Facts, Points, type DocSection } from "../_components/doc-page";
+import { CONTACT_EMAIL, SELLER } from "@/lib/contact";
+import { DocPage, Facts, LINK, Points, type DocSection } from "../_components/doc-page";
 
 export const metadata: Metadata = {
   title: "Privacy · BugButton",
@@ -82,7 +83,7 @@ const SECTIONS: DocSection[] = [
           ["Supabase", "Stores accounts, reports and pictures. Pictures are private."],
           ["OpenAI", "Writes the fix prompt. It gets the message, page path, errors, failed requests, clicks and the element pointed at. It does not get the name, email, account or pictures."],
           ["Resend", "Sends our emails. Site owners get a welcome, news about their plan, and new reports, with the message and the visitor's name and email. A visitor who left an email gets a thank you, and the site owner can send them answers about that report."],
-          ["Stripe", "Takes payments. Card numbers go to Stripe and never reach us."],
+          ["Paddle", "Sells Pro to you for us, takes the payment, and works out the tax. It gets your email, your country and your payment details. Card numbers go to Paddle and never reach us."],
           ["Vercel", "Runs this website and counts visits to it."],
         ]}
       />
@@ -95,6 +96,13 @@ const SECTIONS: DocSection[] = [
       <>
         <p>We keep your email, your name, your sites, your settings and your plan. Cookies keep you logged in and remember your time zone and whether you use light or dark.</p>
         <p>We email you about your account, your plan and your reports. We do not send marketing emails.</p>
+        <p>
+          {SELLER} runs BugButton. To see, correct or delete what we keep about you, write to{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
       </>
     ),
   },
@@ -111,5 +119,5 @@ const SECTIONS: DocSection[] = [
 ];
 
 export default function PrivacyPage() {
-  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 19 December 2026." sections={SECTIONS} />;
+  return <DocPage title="Privacy" intro="What the Report a bug button collects, what it leaves alone, and who sees it. Last changed on 31 December 2026." sections={SECTIONS} />;
 }

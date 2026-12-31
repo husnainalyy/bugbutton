@@ -19,18 +19,18 @@ If these files disagree with a request in chat, say so and ask which wins. If th
 
 BugButton adds a "Report a bug" button to a website with one line of code. A visitor reports a problem. The site owner gets a screenshot, the page errors and a ready-to-paste prompt for their AI builder (Lovable, Cursor, Bolt, v0).
 
-It is live at https://bugbutton.vercel.app. What matters, in order: a clear and polished user experience, a clear path to money, then code quality. So: fewer features, done well. Do not add features that are not in `requirements.md`.
+It is live at https://bugbutton.click. What matters, in order: a clear and polished user experience, a clear path to money, then code quality. So: fewer features, done well. Do not add features that are not in `requirements.md`.
 
 ## 2. Stack
 
-Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind 4, Supabase (Postgres, Auth, Storage), Stripe (test mode), Resend, OpenAI, Vercel.
+Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind 4, Supabase (Postgres, Auth, Storage), Paddle, Resend, OpenAI, Vercel.
 
 - **This Next.js is newer than what you know.** Read the guide in `node_modules/next/dist/docs/` before you use an API. The file that runs before a request is `src/proxy.ts`, not `middleware.ts`.
 - OpenAI and Resend are called with `fetch`. There is no SDK for them, and none is needed.
 - `gsap` and `three` are for the landing page and the login background, `lenis` for smooth scrolling. Do not bring them into the dashboard.
 - Ask before adding a package.
 
-Commands (npm only): `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:system`, `npm run build:widget`, `npm run eval`, `npm run emails`, `npm run stripe:setup`, `npm run stripe:listen`.
+Commands (npm only): `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:system`, `npm run build:widget`, `npm run eval`, `npm run emails`, `npm run paddle:setup`.
 
 ## 3. Folder rules
 
@@ -48,13 +48,13 @@ The full tree is in `architecture.md`, section 3.
 
 1. Server components by default. Add `"use client"` only for state, effects or browser APIs.
 2. Validate the input of every route handler and server action, with Zod wherever it has a shape.
-3. Never expose `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` or `RESEND_API_KEY` to the browser. Only `NEXT_PUBLIC_` values may reach it.
+3. Never expose `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` or `RESEND_API_KEY` to the browser. Only `NEXT_PUBLIC_` values may reach it.
 4. Dashboard reads use the user's session, so the database's access rules apply. `createAdminClient()` skips those rules. Use it only for:
-   - the widget endpoints, the Stripe webhook, pictures and the rate limiter
+   - the widget endpoints, the Paddle webhook, pictures and the rate limiter
    - after the owner's session has read the row: saving a rewritten fix prompt, the confirmed report address of a site, marking that a visitor was told, taking back the history entry of an email that was not sent
    - our own emails: who gets one, and noting in `app_metadata` what was sent
    - the confirm page, which trusts the signed link in the email instead of a session
-5. The plan comes from the `subscriptions` table, never from the client. Stripe webhooks: verify the signature on the raw body and make handlers safe to repeat.
+5. The plan comes from the `subscriptions` table, never from the client. Paddle webhooks: verify the signature on the raw body and make handlers safe to repeat.
 6. Anything a reporter typed, and anything the widget captured, is untrusted. Render it as text, never as HTML. In AI prompts it goes inside `<report>` tags as data.
 7. Redact before saving, with `src/lib/redact.ts`. The widget and the server share this one file.
 8. Rate limit every public endpoint. Return plain-language errors. No stack traces to users.

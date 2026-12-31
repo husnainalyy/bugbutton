@@ -2,7 +2,7 @@
 
 Repository: https://github.com/husnainalyy/bugbutton.git
 
-Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.vercel.app.
+Version 1. Written Fri 18 Dec 2026, brought in line with the product on Sat 19 Dec 2026. Live at https://bugbutton.click.
 
 **Not built yet:** the example report on the landing page (LND-3), the choice between a Lovable and a Cursor prompt (AI-4), and GitHub "Fix it" (GH-1 to GH-4). They are marked below. What is built but not fully checked is in `progress.md`.
 
@@ -43,7 +43,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 | Value within the first minute, no instructions | The demo on `/` (LND-1): break an app, report it and read the fix prompt without an account. Then a sign-up of seconds, a dashboard that starts with the form for the first site, and one line to paste. |
 | Fewer features, done well | One loop: report, evidence, prompt. Everything else is cut (section 5). |
 | Path to money built into the product | Free plan stops at 10 reports a month. Paywall sits on report 11, on the second site, and on tickets and answers to visitors. |
-| Working checkout | Stripe Checkout + webhook + customer portal, test mode. |
+| Working checkout | Paddle checkout + webhook + customer portal. |
 | Code quality | Typed, validated inputs, RLS on every table, unit tests, and tests of the whole app on every push. |
 | Clear scope and honesty | Written list of what we do not build, privacy rules, honest words about competitors. |
 
@@ -51,7 +51,7 @@ In order: a clear and polished user experience, a clear path to money, then code
 
 Paying visitors or promising them credits (MAIL-5) and marketing emails (MAIL-7, MAIL-8): all three were built, and cut on 19 Dec 2026 because they do not help with report, evidence, fix. Video or session replay, team seats, roles, Slack/Jira/Linear integrations, a mobile SDK, a public API, an admin panel, other languages, statistics about an owner's visitors, white label, on-premise.
 
-**Lowest priority first:** GitHub "Fix it" PRs, prompt variants, the demo. Always kept: widget, ingest, report detail, prompt, limits, Stripe checkout.
+**Lowest priority first:** GitHub "Fix it" PRs, prompt variants, the demo. Always kept: widget, ingest, report detail, prompt, limits, checkout.
 
 ---
 
@@ -95,7 +95,7 @@ The demo is a story of seven scenes, like the stories on Instagram: one sentence
 ### G. Sara hits the free limit
 1. Report 11 arrives. It is saved, but locked. In the list it shows a placeholder and the page and time only.
 2. She opens it and sees: "10 of 10 free reports used this month. Upgrade to read this one."
-3. She clicks Upgrade, pays on Stripe Checkout (test card), returns to the dashboard.
+3. She clicks Upgrade, pays on Paddle (test card), returns to the dashboard.
 4. Her plan reads Pro. Every locked report opens and gets its prompt.
 
 ### H. Stretch: Sara connects GitHub (Pro, not built)
@@ -190,7 +190,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 ### Billing (BILL)
 | ID | Requirement | Pri | Done when |
 |---|---|---|---|
-| BILL-1 | Stripe Checkout (subscription, test mode) for Pro, by the month or by the year (yearly added 18 Dec 2026), from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
+| BILL-1 | Paddle checkout (subscription) for Pro, by the month or by the year (yearly added 18 Dec 2026), from the pricing block and from every paywall. | P0 | Test card `4242 4242 4242 4242` completes a purchase. |
 | BILL-2 | Webhook updates the `subscriptions` table. Plan changes show within seconds of returning. Every locked report opens. | P0 | Signature checked; repeated events do nothing twice. |
 | BILL-3 | Customer portal link to cancel or change card. | P0 | Cancelling moves the plan to Free at period end. |
 | BILL-4 | Usage meter: "7 of 10 reports used this month". | P0 | Counts locked reports too and shows "4 waiting" when over. |
@@ -204,7 +204,7 @@ Priority: **P0** must ship. **P1** should ship. **P2** stretch.
 | MAIL-2 | Welcome email after sign-up: what BugButton does, an example report and three steps (built 18 Dec 2026). | P2 | Once per account, with email, Google and GitHub. It says what to do if it was not you, because sign-up does not confirm the address. |
 | MAIL-3 | Thank the visitor automatically for each report with an address, on every plan (added 18 Dec 2026). At most 3 a day to one address. | P1 | It repeats nothing the visitor wrote and does not show the owner's address, because anyone can type any address. |
 | MAIL-4 | The owner answers a visitor with a ready email: we found the bug, it is fixed, thank you, something to try, more details, not a bug. The words can be changed (added 18 Dec 2026, Pro). | P1 | The visitor's answer reaches the owner. Every email is in the history. A failed one says so and keeps the text. |
-| MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Stripe or a browser reports the same thing several times. |
+| MAIL-6 | Emails about the account (asked for by the owner, 18 Dec 2026): the button is live, Pro started, a payment failed, Pro ended. | P2 | Each goes out once, also when Paddle or a browser reports the same thing several times. |
 
 ### GitHub "Fix it" (GH, stretch, not built)
 | ID | Requirement | Pri | Done when |
@@ -299,7 +299,7 @@ Channels that fit this product:
 - [ ] Live URL works in a private window with no setup.
 - [x] The repository is public. The scan of the whole history finds no secrets.
 - [x] README: what it is, how to start, the plans, how to run it, env variable names.
-- [ ] Stripe checkout tested end to end on the live URL.
+- [ ] Checkout tested end to end on the live URL.
 - [ ] Widget tested on a real Lovable app with the live address. A plain HTML page is tested on every push.
 
 ## 13. Decisions taken

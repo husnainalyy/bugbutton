@@ -50,8 +50,8 @@ test("browsers and devices are recognised", () => {
 test("times and money read well", () => {
   const ago = (ms: number) => relativeTime(new Date(NOW - ms).toISOString(), NOW);
   assert.deepEqual([ago(5_000), ago(5 * 60_000), ago(3 * 3_600_000), ago(DAY), ago(4 * DAY)], ["just now", "5 min ago", "3 h ago", "yesterday", "4 days ago"]);
-  assert.deepEqual([money(900, "usd"), money(850, "usd")], ["$9", "$8.50"]);
-  assert.equal(onDay(NOW / 1000), "18 December 2026");
+  assert.deepEqual([money(900, "usd"), money("850", "USD"), money("1300", "JPY")], ["$9", "$8.50", "¥1,300"]);
+  assert.equal(onDay(new Date(NOW).toISOString()), "18 December 2026");
   assert.deepEqual(perDay(["2026-12-18T01:00:00Z", "2026-12-18T09:00:00Z", "2026-12-16T09:00:00Z", "2020-01-01T00:00:00Z"], 3, NOW), [1, 0, 2]);
 });
 

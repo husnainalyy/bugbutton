@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { StripeButton } from "@/components/ui/pricing-section-1";
+import { BillingButton } from "@/components/ui/pricing-section-1";
 import type { Billing, Payment } from "@/lib/billing/data";
 import type { Offer, PortalIntent } from "@/lib/billing/offer";
 import type { Period, PlanId } from "@/lib/plans";
@@ -14,10 +14,10 @@ function factsOf({ price, nextOn, card, credit, failed }: Payment, endsOn: strin
   const next: Fact = endsOn
     ? { label: "Pro ends", value: endsOn, note: "Nothing more is charged" }
     : failed
-      ? { label: "Next payment", value: "Due now", note: "Stripe tries your card again" }
+      ? { label: "Next payment", value: "Due now", note: "Paddle tries your card again" }
       : { label: "Next payment", value: nextOn };
   return [
-    { label: endsOn ? "You paid" : "You pay", value: price },
+    { label: endsOn ? "You paid" : "You pay", value: price, note: "Plus tax where it applies" },
     next,
     { label: "Paid with", value: card?.label ?? "No card saved", note: card?.note },
     ...(credit ? [{ label: "Credit", value: credit, note: "Used before your card" }] : []),
@@ -31,7 +31,7 @@ const NOTHING_TO_PAY: Fact[] = [
 ];
 
 function sentenceOf({ paid, payment, hasCustomer }: Billing, plan: PlanId): string | null {
-  if (paid === "unknown") return "Stripe did not answer, so payment details are missing here. Your plan is not affected.";
+  if (paid === "unknown") return "Paddle did not answer, so payment details are missing here. Your plan is not affected.";
   if (!payment) {
     if (plan === "pro") return "Pro was added to this account by hand. Nothing is charged.";
     return hasCustomer ? "You have no active payment." : "You are on Free.";
@@ -44,7 +44,7 @@ function sentenceOf({ paid, payment, hasCustomer }: Billing, plan: PlanId): stri
 /** `freeSite` is the site that stays on when the plan is Free, for owners with more than one. */
 type Props = { billing: Billing; plan: PlanId; period: Period; justPaid: boolean; freeSite: string | null };
 
-/** What the owner pays now, like a receipt, and the buttons to change it. The buttons open Stripe's own pages. */
+/** What the owner pays now, like a receipt, and the buttons to change it. Most buttons open Paddle's own pages. */
 export function PaymentPane({ billing, plan, period, justPaid, freeSite }: Props) {
   const { paid, payment, hasCustomer } = billing;
   const endsOn = typeof paid === "object" ? paid.endsOn : null;
@@ -60,6 +60,7 @@ export function PaymentPane({ billing, plan, period, justPaid, freeSite }: Props
             <dl>
               <dt className="app-quiet text-[13px] font-semibold">{price.label}</dt>
               <dd className="mt-1 text-[34px] leading-tight font-semibold tracking-[-0.035em] lg:text-[44px]">{price.value}</dd>
+              {price.note ? <dd className="app-faint text-[12.5px]">{price.note}</dd> : null}
             </dl>
           ) : null}
           <div aria-live="polite" className={cn("grid max-w-[44ch] gap-1 text-[14px] empty:hidden", price && "mt-2")}>
@@ -91,9 +92,10 @@ export function PaymentPane({ billing, plan, period, justPaid, freeSite }: Props
       </div>
       {hasCustomer ? (
         <div className="mt-auto flex flex-wrap gap-2 pt-5">
-          {payment ? <StripeButton offer={portal("card", "Change card")} {...button} /> : null}
-          <StripeButton offer={portal("manage", endsOn ? "Keep Pro" : "Billing details")} {...button} />
-          {payment && !endsOn ? <StripeButton offer={portal("cancel", "Cancel Pro")} {...button} /> : null}
+          {payment ? <BillingButton offer={portal("card", "Change card")} {...button} /> : null}
+          {payment && endsOn ? <BillingButton offer={{ kind: "change", change: "keep", label: "Keep Pro", note: "" }} {...button} /> : null}
+          <BillingButton offer={portal("manage", "Billing details")} {...button} />
+          {payment && !endsOn ? <BillingButton offer={portal("cancel", "Cancel Pro")} {...button} /> : null}
         </div>
       ) : null}
     </Pane>

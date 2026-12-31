@@ -1,4 +1,4 @@
-/** The one place plan numbers live. The UI, the paywalls, Stripe setup and the report endpoint all read this. */
+/** The one place plan numbers live. The UI, the paywalls, Paddle setup and the report endpoint all read this. */
 export const PLANS = {
   free: { name: "Free", sites: 1, reportsPerMonth: 10, badge: true, tickets: false, priceUsd: { month: 0, year: 0 } },
   pro: { name: "Pro", sites: Infinity, reportsPerMonth: 500, badge: false, tickets: true, priceUsd: { month: 9, year: 84 } },

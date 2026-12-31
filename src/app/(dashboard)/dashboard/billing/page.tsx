@@ -9,6 +9,7 @@ import { UsagePane } from "../_components/usage-pane";
 import { Confirming } from "./confirming";
 import { HistoryPane } from "./history-pane";
 import { PaymentPane } from "./payment-pane";
+import { SwitchPane } from "./switch-pane";
 
 export const metadata: Metadata = { title: "Billing · BugButton" };
 
@@ -17,6 +18,7 @@ type Search = Record<string, string | string[] | undefined>;
 const choiceSchema = z.object({
   plan: z.enum(["free", "pro"]).optional().catch(undefined),
   period: z.enum(PERIODS).optional().catch(undefined),
+  switch: z.enum(PERIODS).optional().catch(undefined),
   paid: z.literal("1").optional().catch(undefined),
 });
 
@@ -39,6 +41,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         Billing
       </PageTitle>
       <div className="grid gap-4 lg:grid-cols-4">
+        {choice.switch && typeof paid === "object" && choice.switch !== paid.period ? <SwitchPane to={choice.switch} /> : null}
         {confirming ? (
           <Pane className="lg:col-span-3">
             <Confirming />

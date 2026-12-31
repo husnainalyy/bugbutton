@@ -1,4 +1,4 @@
-import type Stripe from "stripe";
+import type { Transaction } from "@paddle/paddle-node-sdk";
 import { money, onDay } from "@/lib/dashboard/format";
 
 export type InvoiceStatus = "paid" | "credit" | "unpaid" | "cancelled";
@@ -11,53 +11,39 @@ export type InvoiceRow = {
   about: string;
   amount: string;
   status: InvoiceStatus;
-  /** Stripe's page for this invoice. An unpaid one can be paid there. */
-  pageUrl: string | null;
+  /** Our own address for the PDF. Paddle's links work for an hour, so one is made on each click. */
   pdfUrl: string | null;
 };
 
-const LONGER_THAN_A_MONTH_S = 40 * 86_400;
+const LONGER_THAN_A_MONTH_MS = 40 * 86_400_000;
 
-/** What the money was for, in our words. A switch has two lines: the unused time given back, then the new time. */
-function aboutOf(invoice: Stripe.Invoice): string {
-  const line = invoice.lines.data.findLast((item) => item.amount > 0) ?? invoice.lines.data.at(-1);
-  if (!line) return "BugButton";
-  const every = line.period.end - line.period.start > LONGER_THAN_A_MONTH_S ? "yearly" : "monthly";
-  switch (invoice.billing_reason) {
-    case "subscription_create":
-    case "subscription_cycle":
-      return `Pro, paid ${every}`;
-    case "subscription_update":
-      return `Switch to paying ${every}`;
-    default:
-      return line.description ?? "BugButton";
-  }
+/** What the money was for, in our words. */
+function aboutOf({ billingPeriod, origin }: Transaction): string {
+  if (!billingPeriod) return "BugButton";
+  const every = Date.parse(billingPeriod.endsAt) - Date.parse(billingPeriod.startsAt) > LONGER_THAN_A_MONTH_MS ? "yearly" : "monthly";
+  return origin === "subscription_update" ? `Switch to paying ${every}` : `Pro, paid ${every}`;
 }
 
-/** What left the card, or still has to. Less than zero is money Stripe keeps for the next payment. */
-function amountOf(invoice: Stripe.Invoice): string {
-  if (invoice.total < 0) return money(-invoice.total, invoice.currency);
-  if (invoice.status === "paid") return money(invoice.amount_paid, invoice.currency);
-  return money(invoice.status === "void" ? invoice.total : invoice.amount_remaining, invoice.currency);
+/** A switch to a cheaper period gives money back as credit, which Paddle keeps for the next payments. */
+const creditOf = ({ details }: Transaction) => (Number(details?.totals?.grandTotal ?? 0) > 0 ? 0 : Number(details?.totals?.creditToBalance ?? 0));
+
+function statusOf(transaction: Transaction): InvoiceStatus {
+  if (transaction.status === "canceled") return "cancelled";
+  if (transaction.status !== "paid" && transaction.status !== "completed") return "unpaid";
+  return creditOf(transaction) > 0 ? "credit" : "paid";
 }
 
-function statusOf({ status, total }: Stripe.Invoice): InvoiceStatus {
-  if (status === "paid") return total < 0 ? "credit" : "paid";
-  return status === "void" ? "cancelled" : "unpaid";
-}
+/** Payment pages that were only opened, and changes of the card, are not payments. */
+const counts = ({ billedAt, origin }: Transaction) => Boolean(billedAt) && origin !== "subscription_payment_method_change";
 
-/** Drafts are left out: Stripe can still change them. */
-export function toRows(invoices: Stripe.Invoice[]): InvoiceRow[] {
-  return invoices
-    .filter((invoice) => invoice.status !== "draft")
-    .map((invoice) => ({
-      id: invoice.id,
-      number: invoice.number,
-      date: onDay(invoice.created),
-      about: aboutOf(invoice),
-      amount: amountOf(invoice),
-      status: statusOf(invoice),
-      pageUrl: invoice.hosted_invoice_url ?? null,
-      pdfUrl: invoice.invoice_pdf ?? null,
-    }));
+export function toRows(transactions: Transaction[]): InvoiceRow[] {
+  return transactions.filter(counts).map((transaction) => ({
+    id: transaction.id,
+    number: transaction.invoiceNumber,
+    date: onDay(transaction.billedAt ?? transaction.createdAt),
+    about: aboutOf(transaction),
+    amount: money(creditOf(transaction) || (transaction.details?.totals?.grandTotal ?? 0), transaction.currencyCode),
+    status: statusOf(transaction),
+    pdfUrl: transaction.invoiceNumber ? `/dashboard/billing/invoice/${transaction.id}` : null,
+  }));
 }

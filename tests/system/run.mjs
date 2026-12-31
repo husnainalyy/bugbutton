@@ -1,7 +1,7 @@
 // Checks the whole system: the real database rules, the built app, and the widget in a browser.
 //   supabase start        once, starts the local database from supabase/migrations (needs Docker)
 //   npm run test:system   builds the app, starts it, runs every test in this folder
-// Add --no-build to use the last build. Nothing here reaches the live database, Stripe, Resend or OpenAI.
+// Add --no-build to use the last build. Nothing here reaches the live database, Paddle, Resend or OpenAI.
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -24,8 +24,9 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.ANON_KEY,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY,
-  STRIPE_SECRET_KEY: ["sk", "test", "local_only_not_a_real_key"].join("_"),
-  STRIPE_WEBHOOK_SECRET: ["whsec", "local_only_not_a_real_secret"].join("_"),
+  PADDLE_API_KEY: ["pdl", "sdbx", "apikey", "local_only_not_a_real_key"].join("_"),
+  PADDLE_WEBHOOK_SECRET: ["pdl", "ntfset", "local_only_not_a_real_secret"].join("_"),
+  NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "test_local_only_not_a_real_token",
   // Empty, not missing: Next.js would fill a missing one from .env.local and then send real emails.
   OPENAI_API_KEY: "",
   RESEND_API_KEY: "",
