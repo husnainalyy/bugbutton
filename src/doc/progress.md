@@ -110,11 +110,12 @@ Checked with reports sent through the real widget.
 
 ## 8. Billing
 
-**Moved from Stripe to Paddle on 31 Dec 2026.** The code is on `dev`. The ticks for BILL-1, 2, 3 and 6 below were earned with Stripe, so they are open again until they are run on the Paddle sandbox.
+**Moved from Stripe to Paddle on 31 Dec 2026.** The ticks for BILL-1, 2, 3 and 6 below were earned with Stripe, so they are open again until they are run on the Paddle sandbox.
 
 - [x] Paddle code: payment page, webhook, portal, switch with its price first, Keep Pro, invoices, setup script. Unit tests, system tests and a walk through the built app in a browser, all with a stand-in for Paddle
 - [ ] Paddle sandbox: key in `.env.local`, `npm run paddle:setup`, then the whole path by hand: pay, refused card, switch, cancel, Keep Pro, change card, PDF
-- [ ] Before this goes to `main`: run the migration `20261231120000_paddle_billing.sql` on the live database, and set the three Paddle values on Vercel. Without them nobody can pay
+- [x] On `main` since 31 Dec, with the migration `20261231120000_paddle_billing.sql` on the live database
+- [ ] Set the three Paddle values on Vercel. Until then Billing says that payments are not set up, and nothing is charged
 - [ ] Paddle live account, only after the sandbox passed
 - [x] `/terms`, `/refunds` and a contact email in the footer (31 Dec). Paddle checks for these before it approves an account. The seller, the email and the 14 days are in `src/lib/contact.ts`
 - [ ] Drop the `stripe_` columns once `main` does not read them

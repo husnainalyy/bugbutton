@@ -21,7 +21,8 @@ async function ensureProduct(paddle: Paddle) {
   return paddle.products.create({
     name: NAME,
     description: `Unlimited sites, ${PLANS.pro.reportsPerMonth} reports a month, no BugButton badge.`,
-    taxCategory: "standard", // the one every account may use. "saas" needs Paddle's approval first
+    // "saas" is what BugButton is, and the live account is approved for it. A new sandbox only has "standard".
+    taxCategory: live ? "saas" : "standard",
     customData: { app: APP_TAG },
   });
 }
