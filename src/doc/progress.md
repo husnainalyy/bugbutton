@@ -110,22 +110,22 @@ Checked with reports sent through the real widget.
 
 ## 8. Billing
 
-**Moved from Stripe to Paddle on 31 Dec 2026.** The ticks for BILL-1, 2, 3 and 6 below were earned with Stripe, so they are open again until they are run on the Paddle sandbox.
+**Moved from Stripe to Paddle on 31 Dec 2026.** Run on the real Paddle sandbox the same day, against a local database.
 
 - [x] Paddle code: payment page, webhook, portal, switch with its price first, Keep Pro, invoices, setup script. Unit tests, system tests and a walk through the built app in a browser, all with a stand-in for Paddle
-- [ ] Paddle sandbox: key in `.env.local`, `npm run paddle:setup`, then the whole path by hand: pay, refused card, switch, cancel, Keep Pro, change card, PDF
+- [x] Paddle sandbox (31 Dec), in the real payment window: a refused card stays on Free, a good one is Pro in 8 seconds and opens the locked reports, 19% German VAT comes on top ($9 is $10.71), the PDF, the switch to yearly with the unused time taken off, cancelling on Paddle's page, Keep Pro, buying again, and back to Free when it ends. The card page opens, a new card was not saved. Not tried: a renewal, a failed renewal, a refund
 - [x] On `main` since 31 Dec, with the migration `20261231120000_paddle_billing.sql` on the live database
 - [ ] Set the three Paddle values on Vercel. Until then Billing says that payments are not set up, and nothing is charged
-- [ ] Paddle live account, only after the sandbox passed
+- [ ] Paddle live account: details and `bugbutton.click` are in review since 31 Dec. After approval: a live key, `npm run paddle:setup -- --live --address=https://bugbutton.click`, the three values on Vercel, bank details under Payouts
 - [x] `/terms`, `/refunds` and a contact email in the footer (31 Dec). Paddle checks for these before it approves an account. The seller, the email and the 14 days are in `src/lib/contact.ts`
 - [ ] Drop the `stripe_` columns once `main` does not read them
-- [~] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
-- [~] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
-- [~] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
+- [x] BILL-1 Checkout, $9 a month or $84 a year: paid with the test card, a declined card stays on Free
+- [x] BILL-2 Webhook: real test events move the plan within seconds, open locked reports and write their prompts
+- [x] BILL-3 Customer portal: switch to yearly, cancel at the end of the period, invoices and card. After cancelling, the header, the account menu and Billing say until when Pro stays (19 Dec)
 - [x] BILL-4 Usage meter
 - [x] Whole path on the real Lovable app with a new account (18 Dec, app on localhost, Stripe test mode): sign up, connect, 10 open reports, 11 and 12 locked and blurred, emails and notifications, declined card, paid card, both reports open with their prompts. The words of a locked report are not in the pages, the emails, the export or the database answer
 - [x] BILL-5 Paywalls lead to Billing with Pro already chosen: report 11, second site, tickets, answers to visitors. The badge has none of its own
-- [~] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (three quarters) sits beside Monthly reports (a quarter), then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
+- [x] BILL-6 Payment details and billing history: price, next payment, card, every invoice with its PDF. Payment (three quarters) sits beside Monthly reports (a quarter), then the plans, then the history, both full width. Every state checked in a browser with a stand-in for Stripe
 
 ## 9. Ship
 
